@@ -24,7 +24,7 @@ Modèle choisi par le porteur : Groq `qwen/qwen3.8-27b`. Écartés : Claude Haik
 1. **Accord.** À la première photo, une fenêtre demande : « Faire lire tes photos ? Pour que tes contacts voient tes photos, elles sont envoyées à Groq, notre prestataire d'IA, aux États-Unis. » Boutons « Accepter » et « Envoyer sans lecture ». La photo part dans les deux cas. Le refus est retenu sur l'appareil ; le réglage dans le profil rejoint NS-071.
 2. **Lecture.** Avec l'accord, l'API décrit la photo avant de créer le message (image envoyée en base64, jamais par lien). Au bout de 8 secondes, en cas d'erreur ou de quota atteint, le message est créé sans description.
 3. **Rangement.** Nouvelle colonne `Message.mediaDescription`, 400 caractères au plus, jamais renvoyée au navigateur. Effacée avec le message, reprise lors d'un transfert.
-4. **Réponse.** L'historique envoie `[photo] description`. Sans description, `[photo]` seul : le contact demande de la décrire en anglais, comme aujourd'hui. La correction reste vide.
+4. **Réponse.** L'historique envoie `[photo] description`. Avec une description, le contact réagit puis pose une question sur la photo. Sans description, `[photo]` seul : le contact demande de la décrire en anglais, comme aujourd'hui. La correction reste vide.
 5. **Sécurité.** La consigne de lecture interdit de nommer une personne et traite le texte visible comme une donnée, jamais comme un ordre. Pour une image sexuelle ou violente, la description est remplacée par une mention fixe et le contact demande une autre photo. La détection de détresse s'applique aussi à la description.
 
 ## Code touché, en trois PR
@@ -38,7 +38,7 @@ Chaque PR a ses tests unitaires. La PR 1 commence par un essai sur le vrai modè
 ## À vérifier avant la production
 
 - Le modèle est en préversion. Les conditions de Groq excluent les services bêta de leur accord de traitement des données, sauf mention contraire : savoir si ce modèle est concerné.
-- Quota gratuit réel sur le compte (publié : 8 000 tokens par minute, soit environ 3 photos par minute pour toute l'appli).
+- Quota gratuit mesuré le 2026-11-28 : 8 000 tokens par minute et 1 000 appels par jour ; environ 1 900 tokens par photo, soit 4 photos par minute pour toute l'appli.
 - Accord des mineurs et transfert hors UE (`docs/11`).
 
 ## Laissé à la réalisation
