@@ -25,3 +25,7 @@
 ## NS-405 — Contacts par thème · M
 
 - [ ] Créer 5 contacts par thème (45 au total) sur le modèle des fiches existantes, relus pour la sécurité et la qualité.
+
+## NS-406 — Statuts des contacts IA · L (à découper)
+
+- [ ] Après NS-307. Phrase du jour des contacts et nos annonces ; « Répondre » ouvre la discussion. Aucun statut publié par les utilisateurs, aucune publicité.

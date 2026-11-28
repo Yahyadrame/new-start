@@ -477,3 +477,8 @@ _Ajouté le 2026-11-28 : les conditions de l'API Gemini réservent son usage aux
 
 - [ ] Réglages réels de staging vérifiés (Gemini activé ou non).
 - [ ] 2 à 4 remplaçants présentés avec coûts, choix noté dans `docs/decisions.md`, ADR 0001 mis à jour.
+
+## NS-080 — Liste des discussions : « Hier » et les jours de la semaine · S
+
+- [ ] Heure pour aujourd'hui, « Hier », nom du jour de 2 à 6 jours, puis la date (« 17/11/2026 »), dans la liste et la recherche.
+- [ ] Tests unitaires : minuit, changement d'heure, changement d'année.

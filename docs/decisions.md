@@ -210,3 +210,13 @@ Choix du porteur du projet.
 - Rien de payant pour l'instant : on branche et on teste des outils gratuits. Le budget IA reste à 0 € par mois.
 - Les API payantes viendront quand l'application sera vivante, pour la rendre complète et capable d'accueillir des milliers d'utilisateurs ou plus.
 - L'assistant guide et recommande ; chaque dépense reste soumise à l'accord du porteur.
+
+## 2026-11-28 — Statuts, jeux et publicité
+
+Choix du porteur du projet.
+
+- Jeux et Série sont regroupés dans un seul onglet. La place libérée accueille un onglet Statuts. Les maquettes sont mises à jour et validées avant le code (NS-307).
+- Statuts publiés par les contacts IA et nos annonces seulement (option A). Pas de statuts d'utilisateurs. Les statuts, prévus en V2, passent avant le lancement.
+- Pas de publicité au premier lancement ; à rediscuter ensuite.
+- Jeux : des animations de personnages vivantes, comme celles qu'on voit sur Duolingo, sans 3D lourde. Nos propres visuels et sons : on s'inspire, on ne copie pas.
+- Liste des discussions : heure aujourd'hui, puis « Hier », le jour de la semaine, et la date au-delà (NS-080).
