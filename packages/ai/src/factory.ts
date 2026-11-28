@@ -1,16 +1,17 @@
-import { FakeLlm, FakeStt, FakeTts } from './fake.js';
+import { FakeLlm, FakeStt, FakeTts, FakeVision } from './fake.js';
 import { GeminiLlm, GeminiTts } from './providers/gemini.js';
-import { GroqLlm, GroqStt } from './providers/groq.js';
+import { GroqLlm, GroqStt, GroqVision } from './providers/groq.js';
 import type { FetchLike } from './providers/http.js';
 import {
   reliableLlm,
   reliableStt,
   reliableTts,
+  reliableVision,
   UsageCap,
   type FallbackOptions,
 } from './fallback.js';
 import type { RetryOptions } from './retry.js';
-import type { LlmProvider, SttProvider, TtsProvider } from './types.js';
+import type { LlmProvider, SttProvider, TtsProvider, VisionProvider } from './types.js';
 
 export type AiEnv = Record<string, string | undefined>;
 
@@ -25,6 +26,7 @@ export interface AiProviders {
   llm: LlmProvider;
   stt: SttProvider;
   tts: TtsProvider;
+  vision: VisionProvider;
 }
 
 /** Plafond par défaut : prudent, pour que des crédits d'essai ne partent pas sur une boucle. */
@@ -39,7 +41,7 @@ function maxCalls(env: AiEnv): number {
 
 /**
  * Choisit les fournisseurs d'après l'environnement : `LLM_PROVIDER` (groq, gemini), `STT_PROVIDER`
- * (groq), `TTS_PROVIDER` (gemini). Valeur vide, inconnue ou clé manquante : adaptateur factice.
+ * (groq), `TTS_PROVIDER` (gemini), `VISION_PROVIDER` (groq). Valeur vide, inconnue ou clé manquante : adaptateur factice.
  */
 export function createAiProviders(env: AiEnv, options: AiOptions = {}): AiProviders {
   const base = options.fetch ? { fetch: options.fetch } : {};
@@ -61,10 +63,14 @@ export function createAiProviders(env: AiEnv, options: AiOptions = {}): AiProvid
         : undefined;
   const primaryStt = env.STT_PROVIDER === 'groq' && groq ? new GroqStt(groq) : undefined;
   const primaryTts = env.TTS_PROVIDER === 'gemini' && gemini ? new GeminiTts(gemini) : undefined;
+  const primaryVision = env.VISION_PROVIDER === 'groq' && groq ? new GroqVision(groq) : undefined;
 
   return {
     llm: primaryLlm ? reliableLlm(primaryLlm, new FakeLlm(), guard) : new FakeLlm(),
     stt: primaryStt ? reliableStt(primaryStt, new FakeStt(), guard) : new FakeStt(),
     tts: primaryTts ? reliableTts(primaryTts, new FakeTts(), guard) : new FakeTts(),
+    vision: primaryVision
+      ? reliableVision(primaryVision, new FakeVision(), guard)
+      : new FakeVision(),
   };
 }

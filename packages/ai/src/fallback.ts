@@ -10,6 +10,9 @@ import type {
   TtsProvider,
   TtsRequest,
   TtsResponse,
+  VisionProvider,
+  VisionRequest,
+  VisionResponse,
 } from './types.js';
 
 /**
@@ -123,6 +126,25 @@ export function reliableTts(
         { ...o, retry },
         () => primary.synthesize(r),
         () => fallback.synthesize(r),
+      ),
+  };
+}
+
+export function reliableVision(
+  primary: VisionProvider,
+  fallback: VisionProvider,
+  o: FallbackOptions,
+): VisionProvider {
+  // Aucun second essai : l'envoi de la photo attend la réponse.
+  const retry = { ...o.retry, retries: 0 };
+  return {
+    name: primary.name,
+    describe: (r: VisionRequest): Promise<VisionResponse> =>
+      guarded(
+        primary.name,
+        { ...o, retry },
+        () => primary.describe(r),
+        () => fallback.describe(r),
       ),
   };
 }

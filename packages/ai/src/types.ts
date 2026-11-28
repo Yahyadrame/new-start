@@ -1,4 +1,4 @@
-/** Interfaces des trois briques IA (docs/09-ia-agents.md). Chaque fournisseur en implémente une. */
+/** Interfaces des briques IA (docs/09-ia-agents.md). Chaque fournisseur en implémente une. */
 
 export interface LlmMessage {
   role: 'user' | 'assistant';
@@ -68,4 +68,24 @@ export interface TtsResponse {
 export interface TtsProvider {
   readonly name: string;
   synthesize(request: TtsRequest): Promise<TtsResponse>;
+}
+
+export interface VisionRequest {
+  image: Uint8Array;
+  /** Type MIME de l'image, par exemple `image/jpeg`. */
+  mimeType: string;
+  signal?: AbortSignal;
+}
+
+export interface VisionResponse {
+  /** En anglais ; vide quand l'image est refusée ou n'a pas été lue. */
+  description: string;
+  inappropriate: boolean;
+  /** Vrai quand la réponse vient de l'adaptateur factice : l'image n'a pas été regardée. */
+  fake?: true;
+}
+
+export interface VisionProvider {
+  readonly name: string;
+  describe(request: VisionRequest): Promise<VisionResponse>;
 }
