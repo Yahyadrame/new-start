@@ -190,3 +190,15 @@ Choix du porteur du projet.
 - Lecteur vocal (option B) : l'onde est calculée à l'enregistrement et gardée avec le message, puis dessinée par wavesurfer.js. Rien n'est téléchargé avant la lecture et le bucket ne demande aucun réglage CORS.
 - L'API ajoute `media.expired` : « Vocal expiré » ne s'affiche que dans ce cas, « Vocal indisponible » pour un fichier dont le stockage n'est plus configuré.
 - Texte d'un vocal (option C) : la bulle montre le lecteur, comme la maquette, et un bouton « Voir le texte » déplie ce qui a été compris.
+
+## 2026-11-28 — Lecture des photos (NS-078)
+
+Choix du porteur du projet.
+
+- Le contact comprendra les photos : Groq `qwen/qwen3.8-27b` les décrit (modèle en préversion, offre gratuite). Remplace « ne voit pas les photos » du 2026-11-27 une fois NS-078 livré.
+- Conditions de Groq lues le 2026-11-28 : 18 ans pour utiliser leurs services en tant que client, obligations envers les mineurs à la charge de l'appli, entraînement sur les données interdit sans permission.
+- Gemini écarté pour les photos (conditions d'âge et d'usage des données). Son usage actuel est traité par NS-079.
+
+## 2026-11-28 — Stockage de staging (NS-047)
+
+- Backblaze B2 d'abord. La région du bucket (est des États-Unis) est gardée pour staging seulement ; à revoir avant la production (`docs/11`, transferts hors UE).
