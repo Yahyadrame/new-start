@@ -220,3 +220,4 @@ Choix du porteur du projet.
 - Pas de publicité au premier lancement ; à rediscuter ensuite.
 - Jeux : des animations de personnages vivantes, comme celles qu'on voit sur Duolingo, sans 3D lourde. Nos propres visuels et sons : on s'inspire, on ne copie pas.
 - Liste des discussions : heure aujourd'hui, puis « Hier », le jour de la semaine, et la date au-delà (NS-080).
+- Animations : motion design réalisé dans le code (Motion et SVG). Rive n'est pas utilisé.
