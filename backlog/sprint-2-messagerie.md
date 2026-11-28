@@ -473,7 +473,7 @@ _Ajouté le 2026-11-28 à la demande du porteur du projet. Conception : `docs/su
 
 ## NS-079 — Remplacer Gemini pour la voix et l'IA de secours · S
 
-_Ajouté le 2026-11-28 : les conditions de l'API Gemini réservent son usage aux applis qui ne risquent pas d'être utilisées par des moins de 18 ans, et l'offre gratuite peut servir à améliorer les produits de Google. L'ADR 0001 l'utilise pour la voix (provisoire) et en secours du LLM. L'âge minimum de New Start est de 13 ans._
+_Ajouté le 2026-11-28 : les conditions de l'API Gemini réservent son usage aux applis qui ne risquent pas d'être utilisées par des moins de 18 ans, et l'offre gratuite peut servir à améliorer les produits de Google. L'ADR 0001 l'utilise pour la voix (provisoire) et en secours du LLM. L'âge minimum de New Start est de 13 ans. Dans le code, l'API n'appelle pas encore la voix, le repli est l'adaptateur factice et Gemini ne sert que si `LLM_PROVIDER=gemini`._
 
 - [ ] Réglages réels de staging vérifiés (Gemini activé ou non).
 - [ ] 2 à 4 remplaçants présentés avec coûts, choix noté dans `docs/decisions.md`, ADR 0001 mis à jour.
