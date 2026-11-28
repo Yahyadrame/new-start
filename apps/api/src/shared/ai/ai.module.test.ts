@@ -16,10 +16,19 @@ async function build(env: object) {
 describe('AiModule', () => {
   it('sans fournisseur ni clé, donne des adaptateurs factices', async () => {
     const ai = await build({});
-    expect([ai.llm.name, ai.stt.name, ai.tts.name]).toEqual(['fake', 'fake', 'fake']);
+    expect([ai.llm.name, ai.stt.name, ai.tts.name, ai.vision.name]).toEqual([
+      'fake',
+      'fake',
+      'fake',
+      'fake',
+    ]);
   });
   it('choisit Groq quand le fournisseur et la clé sont donnés', async () => {
     const ai = await build({ LLM_PROVIDER: 'groq', GROQ_API_KEY: 'k' });
     expect(ai.llm.name).not.toBe('fake');
+  });
+  it('transmet le réglage de lecture des photos', async () => {
+    const ai = await build({ VISION_PROVIDER: 'groq', GROQ_API_KEY: 'k' });
+    expect(ai.vision.name).toMatch(/^groq\//);
   });
 });

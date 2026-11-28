@@ -57,6 +57,8 @@ const schema = z.object({
   LLM_PROVIDER: z.preprocess(emptyToUndefined, z.string().optional()),
   STT_PROVIDER: z.preprocess(emptyToUndefined, z.string().optional()),
   TTS_PROVIDER: z.preprocess(emptyToUndefined, z.string().optional()),
+  // Lecture des photos envoyées au contact (groq). Vide : il demande qu'on les lui décrive.
+  VISION_PROVIDER: z.preprocess(emptyToUndefined, z.string().optional()),
   GROQ_API_KEY: z.preprocess(emptyToUndefined, z.string().optional()),
   GEMINI_API_KEY: z.preprocess(emptyToUndefined, z.string().optional()),
   // Limite d'usage du lancement : messages envoyés par personne et par jour (docs/02-fonctionnalites.md).
