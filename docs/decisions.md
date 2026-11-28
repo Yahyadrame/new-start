@@ -202,3 +202,11 @@ Choix du porteur du projet.
 ## 2026-11-28 — Stockage de staging (NS-047)
 
 - Backblaze B2 d'abord. La région du bucket (est des États-Unis) est gardée pour staging seulement ; à revoir avant la production (`docs/11`, transferts hors UE).
+
+## 2026-11-28 — Outils gratuits jusqu'au lancement
+
+Choix du porteur du projet.
+
+- Rien de payant pour l'instant : on branche et on teste des outils gratuits. Le budget IA reste à 0 € par mois.
+- Les API payantes viendront quand l'application sera vivante, pour la rendre complète et capable d'accueillir des milliers d'utilisateurs ou plus.
+- L'assistant guide et recommande ; chaque dépense reste soumise à l'accord du porteur.
