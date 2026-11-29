@@ -32,13 +32,23 @@ export function matchesQuery(items: ConversationItem[], query: string): Conversa
   return items.filter((i) => fold(`${i.agent.name} ${i.lastMessage?.text ?? ''}`).includes(q));
 }
 
-/** L'heure pour aujourd'hui, sinon le jour et le mois ("17 nov."). */
+/** Nombre de jours de calendrier entre `date` et `now` ; l'arrondi absorbe les changements d'heure. */
+function daysAgo(date: Date, now: Date): number {
+  const midnight = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  return Math.round((midnight(now) - midnight(date)) / 86_400_000);
+}
+
+/** Dans la liste et la recherche : l'heure, "Hier", le jour de la semaine, puis la date ("17/11/2026"). */
 export function formatWhen(iso: string, now = new Date()): string {
   const date = new Date(iso);
-  const sameDay = date.toDateString() === now.toDateString();
-  return sameDay
-    ? date.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
-    : date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+  const days = daysAgo(date, now);
+  if (days <= 0) return formatHour(iso);
+  if (days === 1) return 'Hier';
+  if (days < 7) {
+    const weekday = date.toLocaleDateString('fr-FR', { weekday: 'long' });
+    return weekday.charAt(0).toUpperCase() + weekday.slice(1);
+  }
+  return date.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' });
 }
 
 /** L'heure d'un message ("09:14"), sans le jour : le séparateur de la conversation le donne. */
@@ -49,11 +59,7 @@ export function formatHour(iso: string): string {
 /** Le jour d'un message pour le séparateur : "Aujourd'hui", "Hier", sinon "17 nov." (avec l'année si ce n'est pas la même). */
 export function dayLabel(iso: string, now = new Date()): string {
   const date = new Date(iso);
-  const days = Math.round(
-    (new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime() -
-      new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime()) /
-      86_400_000,
-  );
+  const days = daysAgo(date, now);
   if (days === 0) return "Aujourd'hui";
   if (days === 1) return 'Hier';
   return date.toLocaleDateString('fr-FR', {
