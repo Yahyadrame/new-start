@@ -221,3 +221,10 @@ Choix du porteur du projet.
 - Jeux : des animations de personnages vivantes, comme celles qu'on voit sur Duolingo, sans 3D lourde. Nos propres visuels et sons : on s'inspire, on ne copie pas.
 - Liste des discussions : heure aujourd'hui, puis « Hier », le jour de la semaine, et la date au-delà (NS-080).
 - Animations : motion design réalisé dans le code (Motion et SVG). Rive n'est pas utilisé.
+
+## 2026-11-29 — Lecture des photos activée sur staging (NS-078)
+
+- Choix du porteur du projet : fusionner la fenêtre d'accord (#394) et activer la lecture à la suite. `VISION_PROVIDER=groq` ajouté à l'API de staging sur Render. Vider la variable éteint la lecture.
+- Essai du porteur du projet le même jour : un dessin d'abeille envoyé à Jade, qui a répondu sur l'abeille. « Ne voit pas les photos » (2026-11-27) ne vaut plus sur staging pour les personnes qui ont accepté.
+- Avant la production : les points de NS-081.
+
