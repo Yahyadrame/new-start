@@ -82,6 +82,13 @@ describe('listNotebook', () => {
     await expect(listNotebook('tok')).rejects.toBeInstanceOf(ProfileError);
   });
 
+  it('logout oublie le refus de lecture des photos, même sans réseau', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('réseau')));
+    localStorage.setItem('ns.photo-consent-declined', '1');
+    await logout();
+    expect(localStorage.getItem('ns.photo-consent-declined')).toBeNull();
+  });
+
   it('logout appelle la route de déconnexion et ignore un échec réseau', async () => {
     const fetchMock = vi.fn().mockRejectedValue(new Error('réseau'));
     vi.stubGlobal('fetch', fetchMock);

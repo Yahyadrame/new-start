@@ -17,10 +17,15 @@ const getChatBackground = vi.fn();
 const scrollIntoView = vi.fn();
 const getVoiceConsent = vi.fn();
 const getVoiceAvailability = vi.fn();
+const getPhotoConsent = vi.fn();
+const setPhotoConsent = vi.fn();
 const recorder = vi.hoisted(() => ({ onClip: null as null | ((clip: unknown) => void) }));
 const router = { replace };
 vi.mock('next/navigation', () => ({ useRouter: () => router }));
-vi.mock('../../shared/auth/session', () => ({ ensureSession }));
+vi.mock('../../shared/auth/session', () => ({
+  ensureSession,
+  getSession: () => ({ user: { id: 'u1' } }),
+}));
 const deleteMessage = vi.fn();
 const editMessage = vi.fn();
 vi.mock('./chats-api', () => ({
@@ -50,6 +55,9 @@ vi.mock('./use-voice-recorder', async (original) => ({
 vi.mock('../../shared/voice-consent/voice-consent-api', () => ({
   getVoiceConsent,
   setVoiceConsent: vi.fn(),
+  getPhotoConsent,
+  setPhotoConsent,
+  PHOTO_DECLINED_KEY: 'ns.photo-consent-declined',
 }));
 const { ConversationScreen } = await import('./conversation-screen');
 const { CHATS_CHANGED } = await import('./chats-merge');
@@ -96,6 +104,8 @@ beforeEach(() => {
   markConversationRead.mockResolvedValue(undefined);
   getChatBackground.mockResolvedValue('NONE');
   getVoiceAvailability.mockReset().mockResolvedValue({ available: true });
+  getPhotoConsent.mockReset().mockResolvedValue(true);
+  setPhotoConsent.mockReset().mockResolvedValue(undefined);
   Element.prototype.scrollIntoView = scrollIntoView;
 });
 
@@ -617,6 +627,30 @@ describe('ConversationScreen', () => {
         await screen.findByText(fr.conversation.photoLimit);
         await write('Hello');
         await waitFor(() => expect(screen.queryByText(fr.conversation.photoLimit)).toBeNull());
+      });
+
+      it('montre la photo en attente et ne l’envoie qu’après le choix sur sa lecture', async () => {
+        getPhotoConsent.mockResolvedValue(false);
+        sendMedia.mockResolvedValue(msg('m3', 'USER', 'Envoyée'));
+        await sendPhoto();
+        const t = fr.conversation.photoConsent;
+        expect(await screen.findByRole('dialog', { name: t.title })).toBeTruthy();
+        expect(screen.getByRole('img', { name: fr.conversation.photo, hidden: true })).toBeTruthy();
+        expect(sendMedia).not.toHaveBeenCalled();
+        await act(async () => {
+          fireEvent.click(screen.getByRole('button', { name: t.accept }));
+        });
+        await screen.findByText('Envoyée');
+        expect(setPhotoConsent).toHaveBeenCalledWith('tok', true);
+        expect(sendMedia).toHaveBeenCalledWith('tok', 'c1', expect.any(String), small);
+      });
+
+      it('envoie la photo quand l’accord ne se lit pas', async () => {
+        getPhotoConsent.mockRejectedValue(new Error('réseau'));
+        sendMedia.mockResolvedValue(msg('m3', 'USER', 'Envoyée'));
+        await sendPhoto();
+        await screen.findByText('Envoyée');
+        expect(screen.queryByRole('dialog')).toBeNull();
       });
 
       it('réessaie la même photo avec le même clientId après un échec réseau', async () => {

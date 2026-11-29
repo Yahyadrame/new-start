@@ -416,6 +416,12 @@
       "accept": "J'accepte, activer le micro",
       "decline": "Écrire plutôt"
     },
+    "photoConsent": {
+      "title": "Faire lire tes photos ?",
+      "body": "Pour que tes contacts voient tes photos, elles sont envoyées à Groq, notre prestataire d'IA, aux États-Unis.",
+      "accept": "Accepter",
+      "decline": "Envoyer sans lecture"
+    },
     "voiceConsentFailed": "Ton accord n'a pas pu être vérifié. Réessaie.",
     "micBlocked": {
       "disabled": "Les vocaux sont coupés pour le moment. Tu peux écrire.",

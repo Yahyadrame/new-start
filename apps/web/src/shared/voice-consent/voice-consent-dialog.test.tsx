@@ -25,6 +25,19 @@ describe('VoiceConsentDialog', () => {
     expect(onDecline).toHaveBeenCalledTimes(2);
   });
 
+  it('distingue fermer de refuser quand on lui donne `onDismiss`', () => {
+    const onDecline = vi.fn();
+    const onDismiss = vi.fn();
+    const props = { texts: t, onAccept: vi.fn(), onDecline, onDismiss };
+    render(<VoiceConsentDialog {...props} open />);
+    fireEvent.click(screen.getByRole('button', { name: 'Fermer' }));
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
+    expect(onDismiss).toHaveBeenCalledTimes(2);
+    expect(onDecline).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: t.decline }));
+    expect(onDecline).toHaveBeenCalledTimes(1);
+  });
+
   it('rend le focus au bouton qui l’a ouverte', async () => {
     function Host() {
       const [open, setOpen] = useState(false);

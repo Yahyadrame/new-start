@@ -1,4 +1,5 @@
 import type { Me, MePatch, NotebookEntryItem } from '@newstart/shared';
+import { PHOTO_DECLINED_KEY } from '../../shared/voice-consent/voice-consent-api';
 
 export class ProfileError extends Error {
   constructor(readonly status: number) {
@@ -43,6 +44,12 @@ export async function deleteMe(token: string): Promise<void> {
 
 /** Ferme la session : l'API efface le cookie de rafraîchissement (best effort, la session locale part de toute façon). */
 export async function logout(): Promise<void> {
+  // Le prochain compte sur cet appareil sera interrogé à son tour.
+  try {
+    localStorage.removeItem(PHOTO_DECLINED_KEY);
+  } catch {
+    // Stockage bloqué : rien n'a pu y être retenu.
+  }
   await fetch('/api/auth/logout', { method: 'POST' }).catch(() => undefined);
 }
 
