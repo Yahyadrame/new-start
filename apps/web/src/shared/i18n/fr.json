@@ -361,6 +361,7 @@
   },
   "conversation": {
     "back": "Retour aux discussions",
+    "menu": "Menu de la conversation",
     "online": "en ligne",
     "notFound": "Ce contact n'existe pas dans tes discussions.",
     "messagesLabel": "Messages",
@@ -737,6 +738,9 @@
   },
   "chatBackground": {
     "title": "Fond des conversations",
+    "menuItem": "Fond de la conversation",
+    "scope": "Le fond choisi s'applique à toutes tes conversations.",
+    "saveError": "Le fond n'a pas pu être enregistré. Réessaie.",
     "names": {
       "NONE": "Uni",
       "TINT": "Citron doux",

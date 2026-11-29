@@ -15,10 +15,10 @@ export function SheetContent({
 }: ComponentProps<typeof Drawer.Content>) {
   return (
     <Drawer.Portal>
-      <Drawer.Overlay className="fixed inset-0 bg-black/60" />
+      <Drawer.Overlay className="fixed inset-0 z-40 bg-black/60" />
       <Drawer.Content
         className={cn(
-          'fixed inset-x-0 bottom-0 rounded-t-3xl bg-surface-1 p-6 pt-3 text-text',
+          'fixed inset-x-0 bottom-0 z-40 rounded-t-3xl bg-surface-1 p-6 pt-3 text-text',
           className,
         )}
         {...props}

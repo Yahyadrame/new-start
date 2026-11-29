@@ -104,11 +104,11 @@ _Ajouté le 2026-11-24 : plusieurs motifs de fond, comme WhatsApp, pour rendre l
 - [x] Dix fonds (liste dans `docs/decisions.md`) qui respectent les thèmes clair et sombre et gardent les contrastes 4,5:1 sur les bulles.
       _Décidé le 2026-11-24 : le choix est gardé sur le compte (option B)._
 - [x] Migration additive : un champ `chatBackground` sur `User`, avec une valeur par défaut. Route `PATCH` du profil mise à jour et documentée dans `docs/08-api.md`.
-- [ ] Le choix se fait depuis le menu « ⋮ » de l'en-tête de la conversation (maquette), et aussi au Profil ; il s'applique à toutes les conversations.
-- [ ] Le « ⋮ » est un vrai bouton (cible ≥ 44 px, menu au clavier) : il ouvre au minimum « Fond de la conversation ».
+- [x] Le choix se fait depuis le menu « ⋮ » de l'en-tête de la conversation (maquette), et aussi au Profil ; il s'applique à toutes les conversations.
+- [x] Le « ⋮ » est un vrai bouton (cible ≥ 44 px, menu au clavier) : il ouvre au minimum « Fond de la conversation ».
 - [x] Le motif est décoratif, sans aucun texte dans l'image ; tests unitaires.
 
-_Tri du 2026-11-29 : les fonds se choisissent au Profil. Il manque le menu « ⋮ » dans l'en-tête de la conversation (décision du 2026-11-24)._
+_Menu « ⋮ » ajouté le 2026-11-29 : il ouvre le choix du fond depuis la conversation._
 
 ## NS-039 — Messagerie responsive et barre d'écriture façon WhatsApp · M
 

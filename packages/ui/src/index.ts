@@ -36,6 +36,12 @@ export {
 export { Toaster, toast } from './components/toast';
 export { Popover, PopoverContent, PopoverTrigger } from './components/popover';
 export {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from './components/dropdown-menu';
+export {
   Command,
   CommandEmpty,
   CommandInput,
