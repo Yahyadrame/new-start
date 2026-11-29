@@ -9,7 +9,7 @@ _Fonctions pures dans `packages/shared/src/game-questions.ts` (faites, 2026-11-2
 
 ## NS-302 — Écran Jeux (7) · S
 
-- [ ] Défi du jour, série de jours, grille ; les jeux V2 affichés comme « Bientôt ». _Série de jours faite le 2026-11-21 (ligne sous le titre, lue dans le progrès). Grille des jeux V2 « Bientôt » faite (8 jeux de `docs/02`). Défi du jour : API faite (`GET /games/daily`, `POST /games/daily/results`, bonus de 20 XP la première fois du jour) ; reste la carte sur l'écran Jeux._
+- [ ] Défi du jour, série de jours, grille ; les jeux V2 affichés comme « Bientôt ». _Série de jours faite le 2026-11-21 (ligne sous le titre, lue dans le progrès). Grille des jeux V2 « Bientôt » faite (8 jeux de `docs/02`). Défi du jour : API faite (`GET /games/daily`, `POST /games/daily/results`, bonus de 20 XP la première fois du jour) ; reste la carte sur l'écran Jeux. Depuis NS-308, l'écran est l'onglet « Jeux » de « Jouer » : remplacer les trois boutons de mode par la grille en tuiles et passer à deux colonnes sur ordinateur (<https://claude.ai/artifact/ADnaFktHuH1hw4uG4vfKMh>)._
 
 ## NS-303 — Jeu en cours (8) · L
 
@@ -45,9 +45,9 @@ _Maquettes : <https://claude.ai/artifact/ADnaFktHuH1hw4uG4vfKMh>. Choix du 2026-
 
 ## NS-308 — Onglet « Jouer » : jeux et série au même endroit · M
 
-_Maquette retenue : deux onglets, « Jeux » puis « Série ». La nouvelle adresse est à fixer au début du ticket._
+_Maquette retenue : deux onglets, « Jeux » puis « Série ». Fait le 2026-11-29 : adresse `/play`, onglet « Série » en « Bientôt ». La grille en tuiles des maquettes reste dans NS-302._
 
-- [ ] Après NS-307. Les anciennes adresses `/games` et `/series` redirigent vers le nouvel écran.
+- [x] Après NS-307. Les anciennes adresses `/games` et `/series` redirigent vers le nouvel écran.
 
 ## NS-309 — Personnages animés, retours et sons dans les jeux · L (à découper)
 

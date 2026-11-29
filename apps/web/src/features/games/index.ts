@@ -1,1 +1,1 @@
-export { GamesScreen } from './games-screen';
+export { PlayScreen } from './play-screen';

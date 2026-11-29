@@ -243,3 +243,10 @@ Choix du porteur du projet sur les maquettes <https://claude.ai/artifact/ADnaFkt
 - Écran « Jouer » (B) : deux onglets, « Jeux » puis « Série ». La recommandation était A (tout sur une page).
 - Statuts (A) : une liste (annonces, nouveaux, déjà vus), puis le statut en plein écran avec « Répondre », comme sur WhatsApp.
 
+## 2026-11-29 — Onglet « Jouer » (NS-308)
+
+Choix du porteur du projet : NS-308 est le ticket suivant, avec les points ci-dessous.
+
+- Adresse `/play`, en anglais comme les autres. `/games` et `/series` y redirigent, `/series` sur l'onglet « Série » (`/play?tab=series`).
+- L'onglet « Série » affiche « Bientôt » tant que son écran n'est pas construit.
+- La barre compte d'abord 4 onglets : Discussions, Jouer, Progrès, Profil. « Statuts » s'ajoutera avec son écran (NS-406).
