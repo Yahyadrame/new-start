@@ -14,7 +14,7 @@ Légende : **MVP** = première version web ; **V2** = applis mobiles et voix tem
 | Réponses suggérées               | Choisit une phrase proposée quand il bloque                                                                            | MVP                 |
 | Dictée                           | Parle au lieu d'écrire, le message s'écrit tout seul                                                                   | MVP                 |
 | Carnet                           | Ajoute une correction ou une expression à son carnet personnel                                                         | MVP                 |
-| Statuts                          | Voit la phrase du jour de ses contacts et y répond                                                                     | V2 (maquette prête) |
+| Statuts | Voit la phrase du jour de ses contacts et nos annonces, répond à un contact | MVP |
 | Notes vocales                    | Envoie et reçoit des messages vocaux, avec note de prononciation                                                       | V2                  |
 | Appel vocal                      | Parle en temps réel avec un contact, sous-titres EN/FR, astuces                                                        | V2 (maquette prête) |
 | Appel vidéo                      | Parle face à un avatar animé, sous-titres, expression du moment                                                        | V3 (maquette prête) |

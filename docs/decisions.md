@@ -235,3 +235,11 @@ Choix du porteur du projet (option A, après le tri du sprint 2).
 - Le menu « ⋮ » de la conversation (fin de NS-038) puis les heures de la liste des discussions (NS-080), en deux petites PR. Les maquettes de la nouvelle navigation (NS-307) viennent ensuite.
 - Le menu utilise le `dropdown-menu` de Radix, la bibliothèque déjà retenue dans `docs/04-design-system.md` (gratuite). Il ne contient pour l'instant que « Fond de la conversation ».
 
+## 2026-11-29 — Navigation avec « Jouer » et « Statuts » (NS-307)
+
+Choix du porteur du projet sur les maquettes <https://claude.ai/artifact/ADnaFktHuH1hw4uG4vfKMh>.
+
+- Ordre de la barre (A) : Discussions, Statuts, Jouer, Progrès, Profil. Le rail de l'ordinateur garde cet ordre, avec Notifications et Profil en bas.
+- Écran « Jouer » (B) : deux onglets, « Jeux » puis « Série ». La recommandation était A (tout sur une page).
+- Statuts (A) : une liste (annonces, nouveaux, déjà vus), puis le statut en plein écran avec « Répondre », comme sur WhatsApp.
+

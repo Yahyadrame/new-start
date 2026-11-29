@@ -7,6 +7,8 @@
 
 ## NS-402 — Écran Série (6) · S
 
+_L'écran est l'onglet « Série » de « Jouer » (NS-307, NS-308)._
+
 - [ ] Épisode du jour, liste fait / en cours / verrouillé ; déblocage du suivant le lendemain et après la variante libre.
 
 ## NS-403 — Lecteur d'épisode (14) · L
@@ -27,5 +29,7 @@
 - [ ] Créer 5 contacts par thème (45 au total) sur le modèle des fiches existantes, relus pour la sécurité et la qualité.
 
 ## NS-406 — Statuts des contacts IA · L (à découper)
+
+_Maquette retenue (2026-11-29) : liste puis plein écran, écran 18 de `docs/05`._
 
 - [ ] Après NS-307. Phrase du jour des contacts et nos annonces ; « Répondre » ouvre la discussion. Aucun statut publié par les utilisateurs, aucune publicité.
