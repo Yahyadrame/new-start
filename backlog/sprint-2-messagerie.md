@@ -84,9 +84,9 @@ _Ajouté le 2026-11-20 : les onglets Série, Jeux et Progrès de la barre du bas
 
 _Ajouté le 2026-11-24 par le porteur du projet, en regardant l'aperçu de NS-034._
 
-- [ ] Sur ordinateur, le logo du rail, le titre « Discussions », le bouton « + » et l'en-tête de la conversation sont sur la même ligne, à la même hauteur. Le logo est plus grand.
-- [ ] La rangée de filtres montre trois choix (Toutes, Non lues, Quotidien) et un bouton « Plus » qui ouvre la liste des autres (Pro, Business, Voyage). Le filtre choisi dans la liste reste visible dans la rangée.
-- [ ] Tests unitaires, thèmes clair et sombre.
+- [x] Sur ordinateur, le logo du rail, le titre « Discussions », le bouton « + » et l'en-tête de la conversation sont sur la même ligne, à la même hauteur. Le logo est plus grand.
+- [x] La rangée de filtres montre trois choix (Toutes, Non lues, Quotidien) et un bouton « Plus » qui ouvre la liste des autres (Pro, Business, Voyage). Le filtre choisi dans la liste reste visible dans la rangée.
+- [x] Tests unitaires, thèmes clair et sombre.
 
 ## NS-037 — Rechercher dans les messages · M
 
@@ -101,12 +101,14 @@ _Décidé le 2026-11-24 : la recherche porte sur toutes les discussions (option 
 
 _Ajouté le 2026-11-24 : plusieurs motifs de fond, comme WhatsApp, pour rendre la conversation plus attirante._
 
-- [ ] Dix fonds (liste dans `docs/decisions.md`) qui respectent les thèmes clair et sombre et gardent les contrastes 4,5:1 sur les bulles.
+- [x] Dix fonds (liste dans `docs/decisions.md`) qui respectent les thèmes clair et sombre et gardent les contrastes 4,5:1 sur les bulles.
       _Décidé le 2026-11-24 : le choix est gardé sur le compte (option B)._
-- [ ] Migration additive : un champ `chatBackground` sur `User`, avec une valeur par défaut. Route `PATCH` du profil mise à jour et documentée dans `docs/08-api.md`.
+- [x] Migration additive : un champ `chatBackground` sur `User`, avec une valeur par défaut. Route `PATCH` du profil mise à jour et documentée dans `docs/08-api.md`.
 - [ ] Le choix se fait depuis le menu « ⋮ » de l'en-tête de la conversation (maquette), et aussi au Profil ; il s'applique à toutes les conversations.
 - [ ] Le « ⋮ » est un vrai bouton (cible ≥ 44 px, menu au clavier) : il ouvre au minimum « Fond de la conversation ».
-- [ ] Le motif est décoratif, sans aucun texte dans l'image ; tests unitaires.
+- [x] Le motif est décoratif, sans aucun texte dans l'image ; tests unitaires.
+
+_Tri du 2026-11-29 : les fonds se choisissent au Profil. Il manque le menu « ⋮ » dans l'en-tête de la conversation (décision du 2026-11-24)._
 
 ## NS-039 — Messagerie responsive et barre d'écriture façon WhatsApp · M
 
@@ -120,24 +122,24 @@ _Ajouté le 2026-11-25 par le porteur du projet, en testant l'application : elle
 
 _Ajouté le 2026-11-25 : le porteur du projet constate que l'application n'est pas 100 % responsive._
 
-- [ ] Passer en revue Discussions, Profil, Notifications, connexion et inscription à 320, 375, 768 et 1280 px, sans débordement horizontal.
-- [ ] Tests unitaires pour chaque correction, thèmes clair et sombre.
+- [x] Passer en revue Discussions, Profil, Notifications, connexion et inscription à 320, 375, 768 et 1280 px, sans débordement horizontal.
+- [x] Tests unitaires pour chaque correction, thèmes clair et sombre.
 
 ## NS-041 — Écran de démarrage animé · S
 
 _Ajouté le 2026-11-25 par le porteur du projet, avec la maquette `ecran-demarrage` (numérotée NS-015 dans son fichier, numéro déjà pris par les générateurs)._
 
-- [ ] Première ouverture : « La correction » (2,7 s) ; ouvertures suivantes : « La bulle s'ouvre » (1,3 s). Une fois par ouverture de l'appli.
-- [ ] Un toucher, Entrée ou Échap saute l'animation ; `prefers-reduced-motion` : icône et mot pendant 0,4 s.
-- [ ] Durées dans `features/splash/timeline.ts` ; tests unitaires et test e2e (durée maximale, enchaînement).
+- [x] Première ouverture : « La correction » (2,7 s) ; ouvertures suivantes : « La bulle s'ouvre » (1,3 s). Une fois par ouverture de l'appli.
+- [x] Un toucher, Entrée ou Échap saute l'animation ; `prefers-reduced-motion` : icône et mot pendant 0,4 s.
+- [x] Durées dans `features/splash/timeline.ts` ; tests unitaires et test e2e (durée maximale, enchaînement).
 - [ ] Réduction à 0,8 s « si les données sont prêtes » : non faite, aucun signal de chargement n'existe encore.
 
 ## NS-042 — La liste des discussions reste en place quand on fait défiler une conversation · S
 
 _Ajouté le 2026-11-25 par le porteur du projet : l'onglet des discussions bouge quand il parcourt les messages._
 
-- [ ] Dès 1024 px, la liste reste fixe à gauche pendant que les messages défilent ; elle défile seule si elle est plus haute que l'écran.
-- [ ] Test unitaire de la mise en page.
+- [x] Dès 1024 px, la liste reste fixe à gauche pendant que les messages défilent ; elle défile seule si elle est plus haute que l'écran.
+- [x] Test unitaire de la mise en page.
 
 ## NS-043 — L'écran de démarrage vient à chaque ouverture · S
 
@@ -159,7 +161,7 @@ _Ajouté le 2026-11-25 : la page Profil est « brute », tout y est regroupé. R
 
 - [x] En-tête (avatar, nom, niveau), puis lignes qui ouvrent chacune une page : Apprentissage, Notifications et rappels, Apparence et conversations, Mon carnet, Données et compte (`/profile/<rubrique>`).
 - [x] Rien ne disparaît : tous les réglages actuels se retrouvent. À découper en deux ou trois PR.
-- [ ] Les nouveaux réglages seront proposés dans des tickets à part. Maquette d'abord, tests unitaires, deux thèmes.
+- [x] Les nouveaux réglages seront proposés dans des tickets à part. Maquette d'abord, tests unitaires, deux thèmes.
 
 ## NS-046 — Barre d'écriture : +, micro et envoi · M
 
@@ -204,9 +206,11 @@ Décidé le 2026-11-27 : photos et vocaux seulement, Backblaze B2 et Cloudflare 
 - [ ] Plus tard : nouvel essai pour les fichiers que le stockage a refusé d'effacer (aujourd'hui, seul un avertissement est journalisé).
 - [ ] Plus tard : répondre à un message avec une photo ou un vocal. L'envoi de fichiers n'accepte pas encore `replyToId` (changement du contrat de l'API à faire valider) ; en attendant, la citation reste en place pour le prochain message écrit.
 - [ ] Plus tard : retirer la colonne inutilisée `Message.audioKey` (étendre puis contracter).
-- [ ] Le contact écoute le vocal (transcription) mais ne voit pas la photo : il demande de la décrire en anglais.
-- [ ] Au lancement, par personne et par jour : 30 vocaux et 10 photos.
+- [x] Le contact écoute le vocal (transcription) mais ne voit pas la photo : il demande de la décrire en anglais.
+- [x] Au lancement, par personne et par jour : 30 vocaux et 10 photos.
 - [x] La barre d'écriture ne propose plus « Fichier ».
+
+_Tri du 2026-11-29 : l'avant-dernier critère est dépassé depuis NS-078, le contact lit les photos quand la personne a donné son accord._
 
 ## NS-048 — Se déconnecter · S
 
@@ -260,7 +264,7 @@ _Ajouté le 2026-11-25 : « Traduire en français » ne marche pas._
 - [x] Transférer (mention « transféré ») : API (#348) et web.
 - [x] Réactions : API (#350) et web (`PUT /messages/:id/reaction`).
 - [x] API de suppression (`DELETE /messages/:id`, colonne `deletedAt`). Reste : modification et transfert.
-- [ ] À découper en deux ou trois PR.
+- [x] À découper en deux ou trois PR.
 
 ## NS-055 — Émojis et stickers · M
 
@@ -358,7 +362,7 @@ _Ajouté le 2026-11-25. Source : `docs/18-avatars.md`, maquettes dans `design/av
 - [x] Partie 3a (#330) : écran de choix (silhouette, palette, style) dans Mon compte, avatar sur l’accueil du profil.
 - [x] Partie 3b : avatar des contacts dans les listes, la conversation, la recherche et Explorer (silhouette propre aux 12 contacts, sinon une de la bibliothèque, toujours la même pour un contact).
 - [ ] Repli du composant Avatar de shadcn/ui (plus utilisé dans l’appli, à retirer ou garder pour les photos).
-- [ ] Partie 4 : choix par contact (table dédiée) et silhouettes des 11 contacts NS-058.
+- [x] Partie 4 : choix par contact (table dédiée) et silhouettes des 11 contacts NS-058.
 - [x] Avatar par défaut à l’inscription : aucun choix enregistré = silhouette grise (rien à ajouter).
 - [x] Style et forme réglables par variables d’environnement (`NEXT_PUBLIC_AVATAR_CONTACT_STYLE`, `NEXT_PUBLIC_AVATAR_SHAPE`), option A.
 - [x] Les 11 contacts de NS-058 ont leur silhouette sur mesure, composée avec les pièces de la bibliothèque (planche validée par le porteur le 2026-11-25).
@@ -369,8 +373,10 @@ _Ajouté le 2026-11-25. Source : `docs/18-avatars.md`, maquettes dans `design/av
 _Ajouté le 2026-11-25. Après NS-062, et lié à NS-059 (stickers)._
 
 - [ ] Éditeur « Crée ton avatar » avec DiceBear `avataaars` côté client, choix enregistrés en petit JSON.
-- [ ] 8 stickers en anglais (Thanks!, Got it!, Well done!, Hmm…, Oops!, Sorry!, No way!, See you!) envoyables ; les agents les comprennent et y répondent.
+- [x] 8 stickers en anglais (Thanks!, Got it!, Well done!, Hmm…, Oops!, Sorry!, No way!, See you!) envoyables ; les agents les comprennent et y répondent.
 - [ ] Licence d'`avataaars` à reconfirmer avant l'intégration (« libre pour usage personnel et commercial »).
+
+_Tri du 2026-11-29 : les stickers sont livrés (NS-059, NS-061). Reste l'éditeur d'avatar._
 
 ## NS-064 — Portraits illustrés des contacts IA · M
 
@@ -383,10 +389,10 @@ _Ajouté le 2026-11-25. Contenu ; générer les images coûte des crédits : acc
 
 _Ajouté le 2026-11-25 à la demande du porteur du projet : les zip sont des exemples, il faut les multiplier dans le même style._
 
-- [ ] Étendre le générateur `design/avatars/avatars.js` avec de nouvelles pièces (coiffures, couvre-chefs, barbes, lunettes, tenues) dans le même trait monochrome, sans changer les tracés existants.
-- [ ] `design/avatars/bibliotheque.js` : au moins 300 silhouettes distinctes et 16 palettes, générées de façon déterministe (un identifiant suffit à les retrouver), avec les 7 variantes, 2 formes et 2 thèmes.
-- [ ] Planche de contact en HTML (`design/avatars/maquette-bibliotheque.html`), clair et sombre, validée par le porteur avant tout code dans l'appli.
-- [ ] Ensuite (NS-062) : chaque contact garde sa silhouette d'origine et la personne peut en choisir une autre dans la bibliothèque pour ce contact, et pour elle-même.
+- [x] Étendre le générateur `design/avatars/avatars.js` avec de nouvelles pièces (coiffures, couvre-chefs, barbes, lunettes, tenues) dans le même trait monochrome, sans changer les tracés existants.
+- [x] `design/avatars/bibliotheque.js` : au moins 300 silhouettes distinctes et 16 palettes, générées de façon déterministe (un identifiant suffit à les retrouver), avec les 7 variantes, 2 formes et 2 thèmes.
+- [x] Planche de contact en HTML (`design/avatars/maquette-bibliotheque.html`), clair et sombre, validée par le porteur avant tout code dans l'appli.
+- [x] Ensuite (NS-062) : chaque contact garde sa silhouette d'origine et la personne peut en choisir une autre dans la bibliothèque pour ce contact, et pour elle-même.
 
 ## NS-066 — Transférer un message à plusieurs contacts · S
 
