@@ -36,3 +36,28 @@ _Décidé le 2026-11-20 : les cartes ne viennent que des expressions ratées dan
 ## NS-306 — Argot récent · M
 
 - [ ] Ajouter 60 expressions récentes (réseaux, séries et animés récents) relues à la main, au même format que `data/expressions.csv`.
+
+## NS-307 — Maquettes de la navigation avec « Jouer » et « Statuts » · M
+
+- [ ] Barre du bas et barre latérale, thèmes clair et sombre, validées par le porteur avant tout code ; `docs/02`, `05` et `13` mis à jour.
+
+## NS-308 — Onglet « Jouer » : jeux et série au même endroit · M
+
+- [ ] Après NS-307. Les anciennes adresses `/games` et `/series` redirigent vers le nouvel écran.
+
+## NS-309 — Personnages animés, retours et sons dans les jeux · L (à découper)
+
+- [ ] Une démo validée par le porteur fixe le style (visuels originaux) avant de coder.
+- [ ] Réactions à chaque réponse et célébration de fin sur les jeux existants ; sons désactivables ; `prefers-reduced-motion` respecté.
+
+## NS-310 — Jeu « Écoute et choisis » · M
+
+- [ ] Jeu proposé, à valider avec le porteur. La source de la voix anglaise gratuite est testée avant de coder.
+
+## NS-311 — Jeu « Dis-le » · L (à découper)
+
+- [ ] Jeu proposé, à valider avec le porteur. Il indique si les mots ont été compris, sans noter finement la prononciation.
+
+## NS-312 — Jeu « Le bon temps » (accent tonique) · M
+
+- [ ] Jeu proposé, à valider avec le porteur.

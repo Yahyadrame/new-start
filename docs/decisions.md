@@ -190,3 +190,34 @@ Choix du porteur du projet.
 - Lecteur vocal (option B) : l'onde est calculée à l'enregistrement et gardée avec le message, puis dessinée par wavesurfer.js. Rien n'est téléchargé avant la lecture et le bucket ne demande aucun réglage CORS.
 - L'API ajoute `media.expired` : « Vocal expiré » ne s'affiche que dans ce cas, « Vocal indisponible » pour un fichier dont le stockage n'est plus configuré.
 - Texte d'un vocal (option C) : la bulle montre le lecteur, comme la maquette, et un bouton « Voir le texte » déplie ce qui a été compris.
+
+## 2026-11-28 — Lecture des photos (NS-078)
+
+Choix du porteur du projet.
+
+- Le contact comprendra les photos : Groq `qwen/qwen3.8-27b` les décrit (modèle en préversion, offre gratuite). Remplace « ne voit pas les photos » du 2026-11-27 une fois NS-078 livré.
+- Conditions de Groq lues le 2026-11-28 : 18 ans pour utiliser leurs services en tant que client, obligations envers les mineurs à la charge de l'appli, entraînement sur les données interdit sans permission.
+- Gemini écarté pour les photos (conditions d'âge et d'usage des données). Son usage actuel est traité par NS-079.
+
+## 2026-11-28 — Stockage de staging (NS-047)
+
+- Backblaze B2 d'abord. La région du bucket (est des États-Unis) est gardée pour staging seulement ; à revoir avant la production (`docs/11`, transferts hors UE).
+
+## 2026-11-28 — Outils gratuits jusqu'au lancement
+
+Choix du porteur du projet.
+
+- Rien de payant pour l'instant : on branche et on teste des outils gratuits. Le budget IA reste à 0 € par mois.
+- Les API payantes viendront quand l'application sera vivante, pour la rendre complète et capable d'accueillir des milliers d'utilisateurs ou plus.
+- L'assistant guide et recommande ; chaque dépense reste soumise à l'accord du porteur.
+
+## 2026-11-28 — Statuts, jeux et publicité
+
+Choix du porteur du projet.
+
+- Jeux et Série sont regroupés dans un seul onglet. La place libérée accueille un onglet Statuts. Les maquettes sont mises à jour et validées avant le code (NS-307).
+- Statuts publiés par les contacts IA et nos annonces seulement (option A). Pas de statuts d'utilisateurs. Les statuts, prévus en V2, passent avant le lancement.
+- Pas de publicité au premier lancement ; à rediscuter ensuite.
+- Jeux : des animations de personnages vivantes, comme celles qu'on voit sur Duolingo, sans 3D lourde. Nos propres visuels et sons : on s'inspire, on ne copie pas.
+- Liste des discussions : heure aujourd'hui, puis « Hier », le jour de la semaine, et la date au-delà (NS-080).
+- Animations : motion design réalisé dans le code (Motion et SVG). Rive n'est pas utilisé.

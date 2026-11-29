@@ -461,3 +461,24 @@ _Ajouté le 2026-11-28 à la demande du porteur du projet : à présenter plus t
 - [ ] Même chose pour l'hébergement, la base, le stockage des fichiers, les files de tâches et la supervision, pour une appli fluide et rapide avec des milliers de personnes.
 - [ ] Coût mensuel estimé pour 1 000 et 10 000 personnes actives ; choix notés dans `docs/decisions.md`.
 
+
+## NS-078 — Le contact comprend les photos · M
+
+_Ajouté le 2026-11-28 à la demande du porteur du projet. Conception : `docs/superpowers/specs/2026-11-28-lecture-photos-design.md`._
+
+- [ ] Avec l'accord de la personne, le contact réagit à ce que montre la photo.
+- [ ] Sans accord, ou si la lecture échoue, la photo part et le contact demande de la décrire en anglais.
+- [ ] La description n'apparaît ni à l'écran ni dans les logs, et disparaît avec le message.
+- [ ] Une image sexuelle ou violente n'est pas commentée.
+
+## NS-079 — Remplacer Gemini pour la voix et l'IA de secours · S
+
+_Ajouté le 2026-11-28 : les conditions de l'API Gemini réservent son usage aux applis qui ne risquent pas d'être utilisées par des moins de 18 ans, et l'offre gratuite peut servir à améliorer les produits de Google. L'ADR 0001 l'utilise pour la voix (provisoire) et en secours du LLM. L'âge minimum de New Start est de 13 ans. Dans le code, l'API n'appelle pas encore la voix, le repli est l'adaptateur factice et Gemini ne sert que si `LLM_PROVIDER=gemini`._
+
+- [ ] Réglages réels de staging vérifiés (Gemini activé ou non).
+- [ ] 2 à 4 remplaçants présentés avec coûts, choix noté dans `docs/decisions.md`, ADR 0001 mis à jour.
+
+## NS-080 — Liste des discussions : « Hier » et les jours de la semaine · S
+
+- [ ] Heure pour aujourd'hui, « Hier », nom du jour de 2 à 6 jours, puis la date (« 17/11/2026 »), dans la liste et la recherche.
+- [ ] Tests unitaires : minuit, changement d'heure, changement d'année.
