@@ -81,7 +81,16 @@ describe('Voice', () => {
   it('lit et écrit le consentement', async () => {
     const { voice, store } = setup({ consent: false });
     expect(await voice.consent('u')).toEqual({ accepted: false });
+    expect(store.hasConsent).toHaveBeenLastCalledWith('u', 'voice');
     await voice.setConsent('u', true);
-    expect(store.setConsent).toHaveBeenCalledWith('u', true);
+    expect(store.setConsent).toHaveBeenCalledWith('u', true, 'voice');
+  });
+
+  it('lit et écrit le consentement aux photos', async () => {
+    const { voice, store } = setup({ consent: false });
+    expect(await voice.consent('u', 'photo')).toEqual({ accepted: false });
+    expect(store.hasConsent).toHaveBeenLastCalledWith('u', 'photo');
+    await voice.setConsent('u', true, 'photo');
+    expect(store.setConsent).toHaveBeenCalledWith('u', true, 'photo');
   });
 });

@@ -3,9 +3,12 @@ import type { SttProvider } from '@newstart/ai';
 
 export const VOICE_STORE = Symbol('VOICE_STORE');
 
+/** Ce que la personne autorise : l'envoi de ses vocaux ou de ses photos à un service d'IA. */
+export type ConsentKind = 'voice' | 'photo';
+
 export interface VoiceStore {
-  hasConsent(userId: string): Promise<boolean>;
-  setConsent(userId: string, accepted: boolean): Promise<void>;
+  hasConsent(userId: string, kind?: ConsentKind): Promise<boolean>;
+  setConsent(userId: string, accepted: boolean, kind?: ConsentKind): Promise<void>;
 }
 
 const fail = (status: number, code: string, message: string) =>
@@ -14,19 +17,19 @@ const fail = (status: number, code: string, message: string) =>
 /** Une réponse du test tient dans 1 Mo (environ 60 s), moins que la limite des vocaux envoyés. */
 const MAX_ANSWER_BYTES = 1024 * 1024;
 
-/** Consentement aux enregistrements vocaux, et transcription d'une réponse du test. L'audio n'est jamais gardé. */
+/** Consentements (vocaux, photos), et transcription d'une réponse du test. L'audio n'est jamais gardé. */
 export class Voice {
   constructor(
     private readonly store: VoiceStore,
     private readonly stt: SttProvider,
   ) {}
 
-  async consent(userId: string) {
-    return { accepted: await this.store.hasConsent(userId) };
+  async consent(userId: string, kind: ConsentKind = 'voice') {
+    return { accepted: await this.store.hasConsent(userId, kind) };
   }
 
-  setConsent(userId: string, accepted: boolean) {
-    return this.store.setConsent(userId, accepted);
+  setConsent(userId: string, accepted: boolean, kind: ConsentKind = 'voice') {
+    return this.store.setConsent(userId, accepted, kind);
   }
 
   async transcribe(userId: string, audio: Uint8Array, mimeType: string) {

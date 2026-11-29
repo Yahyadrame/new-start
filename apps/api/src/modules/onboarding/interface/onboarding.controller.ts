@@ -16,7 +16,7 @@ import { parseBody } from '../../../shared/http/validate.js';
 import { LevelTest } from '../application/level-test.js';
 import { Voice } from '../application/voice.js';
 
-const VoiceConsentBody = z.object({ accepted: z.boolean() });
+const ConsentBody = z.object({ accepted: z.boolean() });
 
 @Controller('onboarding')
 @UseGuards(AccessGuard)
@@ -52,6 +52,17 @@ export class OnboardingController {
   @Put('voice-consent')
   @HttpCode(204)
   async setConsent(@CurrentUserId() userId: string, @Body() body: unknown) {
-    await this.voice.setConsent(userId, parseBody(VoiceConsentBody, body).accepted);
+    await this.voice.setConsent(userId, parseBody(ConsentBody, body).accepted);
+  }
+
+  @Get('photo-consent')
+  photoConsent(@CurrentUserId() userId: string) {
+    return this.voice.consent(userId, 'photo');
+  }
+
+  @Put('photo-consent')
+  @HttpCode(204)
+  async setPhotoConsent(@CurrentUserId() userId: string, @Body() body: unknown) {
+    await this.voice.setConsent(userId, parseBody(ConsentBody, body).accepted, 'photo');
   }
 }
