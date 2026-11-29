@@ -253,6 +253,14 @@ describe('PrismaConversationsStore', () => {
       );
     });
 
+    it('efface la description de la photo avec le message', async () => {
+      const { db, store } = fake([]);
+      db.message.findFirst.mockResolvedValue(media);
+      db.message.count.mockResolvedValue(0);
+      await store.deleteMessage('u1', 'm1');
+      expect(db.message.update.mock.calls[0]?.[0].data).toMatchObject({ mediaDescription: null });
+    });
+
     it('garde le fichier tant qu’un autre message le reprend', async () => {
       const { db, store } = fake([]);
       db.message.findFirst.mockResolvedValue(media);

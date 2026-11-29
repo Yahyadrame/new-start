@@ -15,6 +15,7 @@ Je ne suis pas juriste : les points de conformité ci-dessous sont à faire vali
 - En-têtes : HSTS, CSP stricte, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy` (micro et caméra seulement sur les écrans qui en ont besoin).
 - CORS limité aux domaines de l'appli.
 - Téléversements : photos et vocaux passent par l'API, type vérifié sur le contenu, 4 Mo au plus et 2 minutes pour un vocal, bucket privé lu par URL signées d'une heure.
+- Lecture des photos : avec l'accord de la personne, la photo est envoyée au fournisseur d'IA (Groq, aux États-Unis). La description (400 caractères au plus) reste en base, n'est ni rendue au navigateur ni écrite dans les journaux, et s'efface avec le message.
 - Sous-traitants à déclarer dans la politique de confidentialité : Brevo (e-mails, SMS), Backblaze ou Cloudflare, puis Cloudinary (médias), fournisseurs d'IA, hébergeur, Sentry.
 - Webhooks de paiement : signature vérifiée, horodatage contrôlé, traitement idempotent.
 - Dépendances : Renovate + `pnpm audit` en CI ; images scannées par Trivy.
@@ -42,6 +43,7 @@ Principes :
 
 ## Conformité à vérifier
 
+- **Lecture des photos**, avant la production : modèle en préversion au regard du contrat de traitement de données de Groq, accord des personnes mineures, transfert hors de l'Union européenne.
 - **Sénégal** : loi n° 2008-12 sur la protection des données à caractère personnel ; déclaration ou demande d'autorisation auprès de la Commission de Protection des Données Personnelles (CDP).
 - **Union européenne** : RGPD dès qu'on vise des utilisateurs européens (registre des traitements, base légale, transferts hors UE encadrés).
 - **Autres pays de la zone** : vérifier la loi locale à chaque ouverture de marché.

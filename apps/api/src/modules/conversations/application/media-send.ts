@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
-import { HttpException } from '@nestjs/common';
-import type { SttProvider } from '@newstart/ai';
+import { HttpException, Logger } from '@nestjs/common';
+import { ProviderError, type SttProvider, type VisionProvider } from '@newstart/ai';
 import { VOICE_MAX_SECONDS, type VoiceAvailability } from '@newstart/shared';
 import type { MediaProvider, MediaStores } from '../../../shared/media/media-store.js';
 import { sniffMedia } from '../../../shared/media/sniff.js';
@@ -8,6 +8,9 @@ import type { ReplyScheduler } from './agent-reply.js';
 import { notFound, presentMessage, UUID } from './conversations.js';
 import type { MediaMessagesStore, MediaSource, SentMessage } from './media-messages-store.js';
 import { voiceExpired } from './message-media.js';
+
+/** Ce que le contact lit à la place de la description d'une image qu'il ne doit pas commenter. */
+export const INAPPROPRIATE_PHOTO = '(a picture you must not discuss: ask for another photo)';
 
 export interface MediaLimits {
   voiceEnabled: boolean;
@@ -59,6 +62,7 @@ function voiceLength(seconds: number | undefined): number {
 
 /** Envoi d'une photo ou d'un vocal : contrôle, transcription, rangement du fichier puis message. */
 export class MediaSend {
+  private readonly logger = new Logger(MediaSend.name);
   // ponytail: file en mémoire, donc une par instance de l'API ; avec plusieurs instances, réserver le compteur en base
   private readonly queue = new Map<string, Promise<unknown>>();
 
@@ -68,6 +72,7 @@ export class MediaSend {
     private readonly media: MediaStores,
     private readonly limits: MediaLimits,
     private readonly replies?: ReplyScheduler,
+    private readonly vision?: VisionProvider,
   ) {}
 
   async send(userId: string, conversationId: string, upload: MediaUpload) {
@@ -134,6 +139,7 @@ export class MediaSend {
     source: MediaSource,
   ) {
     const { kind, text, mediaKey, mediaProvider, mediaSeconds, mediaPeaks, storedAt } = source;
+    const { mediaDescription } = source;
     const limit = this.limitFor(kind);
     const found = await this.store.check(userId, conversationId, clientId, kind, limit);
     if (!found) throw notFound();
@@ -150,6 +156,7 @@ export class MediaSend {
       mediaProvider,
       mediaSeconds,
       mediaPeaks,
+      ...(mediaDescription && { mediaDescription }),
       forwarded: true,
       mediaStoredAt: storedAt,
     });
@@ -180,6 +187,7 @@ export class MediaSend {
     if ('limited' in found) throw limitReached(file.kind, limit);
     // La transcription d'abord : si elle échoue, rien n'est rangé ni compté.
     const text = voice ? await this.transcribe(data, file.contentType) : '';
+    const mediaDescription = voice ? undefined : await this.look(userId, data, file.contentType);
     const key = `${voice ? 'audio' : 'image'}/${userId}/${randomUUID()}.${file.ext}`;
     await target.put({ key, data, contentType: file.contentType });
     let sent: SentMessage;
@@ -192,6 +200,7 @@ export class MediaSend {
         mediaProvider: active,
         mediaSeconds,
         mediaPeaks,
+        ...(mediaDescription && { mediaDescription }),
       });
     } catch (error) {
       // Pas de fichier sans message : personne ne pourrait plus l'effacer.
@@ -213,6 +222,22 @@ export class MediaSend {
     if (this.stt.name === 'fake') throw voiceUnavailable();
     if (!(await this.store.hasVoiceConsent(userId))) {
       throw fail(403, 'VOICE_CONSENT_REQUIRED', "Accepte d'abord les enregistrements vocaux.");
+    }
+  }
+
+  /** Ce que montre la photo, si la personne l'accepte. Sans description, la photo part quand même. */
+  private async look(userId: string, image: Uint8Array, mimeType: string) {
+    const { vision } = this;
+    if (!vision || !(await this.store.hasPhotoConsent(userId))) return undefined;
+    try {
+      const seen = await vision.describe({ image, mimeType });
+      if (seen.fake) return undefined;
+      return seen.inappropriate ? INAPPROPRIATE_PHOTO : seen.description.trim() || undefined;
+    } catch (error) {
+      // Ni l'image ni la réponse du modèle au journal.
+      const status = error instanceof ProviderError ? error.status : undefined;
+      this.logger.warn(`Photo non lue (${vision.name}, ${status ?? 'sans statut'})`);
+      return undefined;
     }
   }
 

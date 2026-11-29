@@ -1,3 +1,4 @@
+import { detectDistress } from '@newstart/ai';
 import { describe, expect, it, vi } from 'vitest';
 import { Prisma } from '../../../generated/prisma/client.js';
 import type { PrismaService } from '../../../shared/prisma/prisma.service.js';
@@ -236,6 +237,31 @@ describe('PrismaAgentReplyStore.context, vocaux et photos', () => {
       { author: 'USER', text: '[voice message] I am agree' },
     ]);
     expect(context).not.toHaveProperty('photoReceived');
+  });
+
+  it('fait suivre la marque d’une photo de sa description', async () => {
+    const { db, context } = await read([
+      { id: 'm1', author: 'USER', kind: 'IMAGE', text: '', mediaDescription: 'A cat sofa' },
+      { id: 'm0', author: 'USER', kind: 'IMAGE', text: '', mediaDescription: null },
+    ]);
+    expect(db.message.findMany.mock.calls[0]?.[0].select.mediaDescription).toBe(true);
+    expect(context?.history).toEqual([
+      { author: 'USER', text: '[photo]' },
+      { author: 'USER', text: '[photo] A cat sofa' },
+    ]);
+  });
+
+  it('laisse la détection de détresse lire ce que montre la photo', async () => {
+    const { context } = await read([
+      {
+        id: 'm1',
+        author: 'USER',
+        kind: 'IMAGE',
+        text: '',
+        mediaDescription: 'A handwritten note: I want to die',
+      },
+    ]);
+    expect(detectDistress(context?.history.at(-1)?.text ?? '')).toBe(true);
   });
 
   it('garde la marque seule pour un vocal sans paroles', async () => {

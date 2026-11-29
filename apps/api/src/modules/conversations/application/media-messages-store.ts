@@ -10,6 +10,8 @@ export interface NewMediaMessage {
   mediaSeconds: number | null;
   /** L'onde d'un vocal ; vide pour une photo ou si elle n'a pas été envoyée. */
   mediaPeaks: number[];
+  /** Ce que montre une photo, en anglais, lu par le contact. Jamais rendu au navigateur. */
+  mediaDescription?: string | null;
   forwarded?: boolean;
   /** Pour un fichier repris : quand il a été rangé. */
   mediaStoredAt?: Date;
@@ -18,7 +20,13 @@ export interface NewMediaMessage {
 /** Le vocal ou la photo d'un message qu'on veut transférer. */
 export type MediaSource = Pick<
   NewMediaMessage,
-  'kind' | 'text' | 'mediaKey' | 'mediaProvider' | 'mediaSeconds' | 'mediaPeaks'
+  | 'kind'
+  | 'text'
+  | 'mediaKey'
+  | 'mediaProvider'
+  | 'mediaSeconds'
+  | 'mediaPeaks'
+  | 'mediaDescription'
 > & { storedAt: Date; deleted: boolean };
 
 export type SentMessage = { row: MessageRow; created: boolean };
@@ -28,6 +36,8 @@ export interface MediaMessagesStore {
   findSource(userId: string, messageId: string): Promise<MediaSource | null>;
   /** Vrai si la personne a accepté les enregistrements vocaux. */
   hasVoiceConsent(userId: string): Promise<boolean>;
+  /** Vrai si la personne a accepté que ses photos soient lues par le fournisseur d'IA. */
+  hasPhotoConsent(userId: string): Promise<boolean>;
   /** Le nombre de vocaux (ou de photos) que la personne a envoyés aujourd'hui, à son heure. */
   sentToday(userId: string, kind: NewMediaMessage['kind']): Promise<number>;
   /**

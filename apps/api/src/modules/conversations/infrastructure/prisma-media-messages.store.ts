@@ -18,6 +18,7 @@ export class PrismaMediaMessagesStore implements MediaMessagesStore {
         mediaProvider: true,
         mediaSeconds: true,
         mediaPeaks: true,
+        mediaDescription: true,
         mediaStoredAt: true,
         createdAt: true,
         deletedAt: true,
@@ -32,6 +33,7 @@ export class PrismaMediaMessagesStore implements MediaMessagesStore {
       mediaProvider,
       mediaSeconds,
       mediaPeaks,
+      mediaDescription: row.mediaDescription,
       storedAt: row.mediaStoredAt ?? row.createdAt,
       deleted: row.deletedAt !== null,
     };
@@ -43,6 +45,14 @@ export class PrismaMediaMessagesStore implements MediaMessagesStore {
       select: { voiceConsentAt: true },
     });
     return user?.voiceConsentAt != null;
+  }
+
+  async hasPhotoConsent(userId: string) {
+    const user = await this.db.user.findUnique({
+      where: { id: userId },
+      select: { photoConsentAt: true },
+    });
+    return user?.photoConsentAt != null;
   }
 
   async sentToday(userId: string, kind: NewMediaMessage['kind']) {

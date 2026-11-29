@@ -1,7 +1,8 @@
-import type { SttProvider } from '@newstart/ai';
+import { Logger } from '@nestjs/common';
+import { ProviderError, type SttProvider, type VisionProvider } from '@newstart/ai';
 import { describe, expect, it, vi } from 'vitest';
 import { FakeMediaStore } from '../../../shared/media/media-store.js';
-import { MediaSend, type MediaLimits } from './media-send.js';
+import { INAPPROPRIATE_PHOTO, MediaSend, type MediaLimits } from './media-send.js';
 import type { MediaMessagesStore, MediaSource, NewMediaMessage } from './media-messages-store.js';
 
 const CONV = '0198f0a0-0000-7000-8000-000000000001';
@@ -26,12 +27,18 @@ const rowOf = (media: Partial<NewMediaMessage>) => ({
 });
 
 function setup(
-  options: { limits?: Partial<MediaLimits>; stt?: Partial<SttProvider>; storage?: boolean } = {},
+  options: {
+    limits?: Partial<MediaLimits>;
+    stt?: Partial<SttProvider>;
+    storage?: boolean;
+    describe?: VisionProvider['describe'];
+  } = {},
 ) {
   const store: MediaMessagesStore = {
     check: vi.fn().mockResolvedValue({ ready: true }),
     sentToday: vi.fn().mockResolvedValue(0),
     hasVoiceConsent: vi.fn().mockResolvedValue(true),
+    hasPhotoConsent: vi.fn().mockResolvedValue(true),
     findSource: vi.fn().mockResolvedValue(null),
     create: vi.fn(async (_u: string, _c: string, media: NewMediaMessage) => ({
       row: rowOf(media),
@@ -50,10 +57,16 @@ function setup(
       : { active: 'b2' as const, stores: { b2: files } };
   const limits = { voiceEnabled: true, voicePerDay: 30, photosPerDay: 10, ...options.limits };
   const replies = { schedule: vi.fn() };
-  const service = new MediaSend(store, stt, media, limits, replies);
+  const vision = {
+    name: 'groq/vision',
+    describe: vi.fn(
+      options.describe ?? (async () => ({ description: 'A cat sofa', inappropriate: false })),
+    ),
+  };
+  const service = new MediaSend(store, stt, media, limits, replies, vision);
   const send = (data: Uint8Array, seconds?: number, peaks?: number[]) =>
     service.send('u1', CONV, { clientId: CLIENT, data, seconds, peaks });
-  return { store, stt, files, service, send, replies };
+  return { store, stt, files, service, send, replies, vision };
 }
 
 const refusal = (p: Promise<unknown>) =>
@@ -80,6 +93,7 @@ describe('MediaSend : photo', () => {
       mediaProvider: 'b2',
       mediaSeconds: null,
       mediaPeaks: [],
+      mediaDescription: 'A cat sofa',
     });
     expect(created).toBe(true);
     expect(message.media).toEqual({
@@ -96,6 +110,90 @@ describe('MediaSend : photo', () => {
   it('passe quand les vocaux sont éteints ou la transcription absente', async () => {
     const { send } = setup({ limits: { voiceEnabled: false }, stt: { name: 'fake' } });
     expect((await send(photo)).created).toBe(true);
+  });
+});
+
+describe('MediaSend : lecture de la photo', () => {
+  const saved = (store: MediaMessagesStore) => vi.mocked(store.create).mock.calls[0]?.[2];
+
+  it('lit la photo avec l’accord, avant de ranger le fichier', async () => {
+    const { store, files, send, vision } = setup();
+    vision.describe.mockImplementation(async () => {
+      expect(files.files.size).toBe(0);
+      return { description: 'A red mug', inappropriate: false };
+    });
+    await send(photo);
+    expect(store.hasPhotoConsent).toHaveBeenCalledWith('u1');
+    expect(vision.describe).toHaveBeenCalledExactlyOnceWith({
+      image: photo,
+      mimeType: 'image/jpeg',
+    });
+    expect(saved(store)?.mediaDescription).toBe('A red mug');
+  });
+
+  it('ne lit rien sans accord, et envoie quand même la photo', async () => {
+    const { store, send, vision } = setup();
+    vi.mocked(store.hasPhotoConsent).mockResolvedValue(false);
+    expect((await send(photo)).created).toBe(true);
+    expect(vision.describe).not.toHaveBeenCalled();
+    expect(saved(store)?.mediaDescription).toBeUndefined();
+  });
+
+  it('ne lit pas un vocal', async () => {
+    const { store, send, vision } = setup();
+    await send(voice, 4);
+    expect(vision.describe).not.toHaveBeenCalled();
+    expect(store.hasPhotoConsent).not.toHaveBeenCalled();
+  });
+
+  it.each<[string, VisionProvider['describe']]>([
+    [
+      'quand la lecture échoue',
+      async () => {
+        throw new Error('coupé');
+      },
+    ],
+    ['avec le repli factice', async () => ({ description: 'x', inappropriate: false, fake: true })],
+    ['quand la description est vide', async () => ({ description: '  ', inappropriate: false })],
+  ])('envoie la photo sans description %s', async (_cas, describePhoto) => {
+    const { store, send } = setup({ describe: describePhoto });
+    expect((await send(photo)).created).toBe(true);
+    expect(saved(store)?.mediaDescription).toBeUndefined();
+  });
+
+  it('remplace la description d’une image à refuser par la mention fixe', async () => {
+    const { store, send } = setup({
+      describe: async () => ({ description: 'détail à ne pas garder', inappropriate: true }),
+    });
+    await send(photo);
+    expect(INAPPROPRIATE_PHOTO).toBe('(a picture you must not discuss: ask for another photo)');
+    expect(saved(store)?.mediaDescription).toBe(INAPPROPRIATE_PHOTO);
+  });
+
+  it('ne note au journal que le fournisseur et le statut d’une lecture en échec', async () => {
+    const warn = vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
+    const { send } = setup({
+      describe: async () => {
+        throw new ProviderError('groq', 429, 'détail à taire');
+      },
+    });
+    await send(photo);
+    expect(warn).toHaveBeenCalledExactlyOnceWith('Photo non lue (groq/vision, 429)');
+    warn.mockRestore();
+  });
+
+  it('ne relit pas une photo renvoyée avec le même identifiant', async () => {
+    const { store, send, vision } = setup();
+    vi.mocked(store.check).mockResolvedValue({ row: rowOf({}), created: false });
+    await send(photo);
+    expect(vision.describe).not.toHaveBeenCalled();
+  });
+
+  it('ne lit pas une photo au-delà de la limite du jour', async () => {
+    const { store, send, vision } = setup();
+    vi.mocked(store.check).mockResolvedValue({ limited: true });
+    await refusal(send(photo));
+    expect(vision.describe).not.toHaveBeenCalled();
   });
 });
 
@@ -369,6 +467,14 @@ describe('MediaSend.forward', () => {
     expect(replies.schedule).toHaveBeenCalledWith(CONV, 'm1');
     expect(stt.transcribe).not.toHaveBeenCalled();
     expect(files.files.size).toBe(0);
+  });
+
+  it('reprend la description de la photo transférée, sans la relire', async () => {
+    const from = { ...photoSource(), mediaDescription: 'A cat sofa' };
+    const { store, vision, forward } = forwarding(from);
+    await forward();
+    expect(vi.mocked(store.create).mock.calls[0]?.[2].mediaDescription).toBe('A cat sofa');
+    expect(vision.describe).not.toHaveBeenCalled();
   });
 
   it('compte une photo dans la limite des photos, vocaux éteints ou non', async () => {
