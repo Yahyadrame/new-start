@@ -8,6 +8,8 @@ import type {
   TtsProvider,
   TtsRequest,
   TtsResponse,
+  VisionProvider,
+  VisionResponse,
 } from './types.js';
 
 /** Adaptateur factice : sans réseau, sans clé, réponses prévisibles. Sert aux tests et de repli quand le plafond de crédits est atteint. */
@@ -36,5 +38,13 @@ export class FakeTts implements TtsProvider {
 
   async synthesize(request: TtsRequest): Promise<TtsResponse> {
     return { audio: new TextEncoder().encode(request.text), mimeType: 'audio/fake' };
+  }
+}
+
+export class FakeVision implements VisionProvider {
+  readonly name = 'fake';
+
+  async describe(): Promise<VisionResponse> {
+    return { description: '', inappropriate: false, fake: true };
   }
 }

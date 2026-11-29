@@ -14,6 +14,7 @@ describe('createAiProviders', () => {
     expect(ai.llm.name).toBe('fake');
     expect(ai.stt.name).toBe('fake');
     expect(ai.tts.name).toBe('fake');
+    expect(ai.vision.name).toBe('fake');
     expect((await ai.llm.complete(request)).text).toBe('Got it: hi');
   });
 
@@ -35,6 +36,14 @@ describe('createAiProviders', () => {
       'groq/whisper-large-v3-turbo',
     );
     expect(createAiProviders({ ...env, TTS_PROVIDER: 'gemini' }).tts.name).toMatch(/^gemini\//);
+  });
+
+  it('choisit Groq pour la lecture des photos, seulement avec sa clé', () => {
+    const env = { VISION_PROVIDER: 'groq' };
+    expect(createAiProviders({ ...env, GROQ_API_KEY: 'k' }).vision.name).toBe(
+      'groq/qwen/qwen3.8-27b',
+    );
+    expect(createAiProviders(env).vision.name).toBe('fake');
   });
 
   it('appelle le fournisseur puis bascule sur le factice au plafond', async () => {

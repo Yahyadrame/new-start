@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import { GeminiLlm, GeminiTts } from './gemini.js';
-import { fileName, GroqLlm, GroqStt } from './groq.js';
+import { fileName, GroqLlm, GroqStt, GroqVision } from './groq.js';
 import { ProviderError } from './http.js';
+import { VISION_PROMPT } from '../prompts/vision.v1.js';
 
 const KEY = 'secret-key-123';
 
@@ -191,5 +192,50 @@ describe('fileName', () => {
     ['', 'audio.wav'],
   ])('%s donne %s', (mime, name) => {
     expect(fileName(mime)).toBe(name);
+  });
+});
+
+describe('GroqVision', () => {
+  const image = { image: new Uint8Array([1, 2, 3]), mimeType: 'image/jpeg' };
+
+  it('envoie la consigne et l’image en base64, puis lit la description', async () => {
+    const f = mockFetch(
+      reply({ choices: [{ message: { content: '{"safe":true,"description":"A red mug"}' } }] }),
+    );
+    const vision = new GroqVision({ apiKey: KEY, fetch: f });
+    expect(await vision.describe(image)).toEqual({
+      description: 'A red mug',
+      inappropriate: false,
+    });
+    const { url, init } = call(f);
+    expect(url).toBe('https://api.groq.com/openai/v1/chat/completions');
+    const body = JSON.parse(String(init.body));
+    expect(body).toMatchObject({
+      model: 'qwen/qwen3.8-27b',
+      response_format: { type: 'json_object' },
+      reasoning_effort: 'none',
+      temperature: 0.2,
+      max_completion_tokens: 300,
+    });
+    expect(body.messages[0].content).toEqual([
+      { type: 'text', text: VISION_PROMPT },
+      { type: 'image_url', image_url: { url: 'data:image/jpeg;base64,AQID' } },
+    ]);
+    expect(vision.name).toBe('groq/qwen/qwen3.8-27b');
+  });
+
+  it('lève une erreur quand la réponse est vide', async () => {
+    const vision = new GroqVision({ apiKey: KEY, fetch: mockFetch(reply({})) });
+    await expect(vision.describe(image)).rejects.toThrow();
+  });
+
+  it('coupe l’appel au bout de 8 secondes', async () => {
+    const timeout = vi.spyOn(AbortSignal, 'timeout');
+    const f = mockFetch(
+      reply({ choices: [{ message: { content: '{"safe":true,"description":"x"}' } }] }),
+    );
+    await new GroqVision({ apiKey: KEY, fetch: f }).describe(image);
+    expect(timeout).toHaveBeenCalledWith(8000);
+    timeout.mockRestore();
   });
 });

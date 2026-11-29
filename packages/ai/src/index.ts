@@ -7,6 +7,7 @@ export { ProviderError, type FetchLike, type ProviderOptions } from './providers
 export * from './retry.js';
 export * from './agent.js';
 export * from './prompts/agent.v1.js';
+export * from './prompts/vision.v1.js';
 export * from './fallback.js';
 export * from './factory.js';
 export * from './compare.js';

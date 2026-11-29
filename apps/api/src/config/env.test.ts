@@ -91,7 +91,10 @@ describe('parseEnv', () => {
       LLM_PROVIDER: 'groq',
       GROQ_API_KEY: 'k',
       AI_MAX_CALLS_PER_MONTH: '10',
+      VISION_PROVIDER: 'groq',
     });
+    expect(on.VISION_PROVIDER).toBe('groq');
+    expect(parseEnv({ ...base, VISION_PROVIDER: '' }).VISION_PROVIDER).toBeUndefined();
     expect(on).toMatchObject({
       LLM_PROVIDER: 'groq',
       GROQ_API_KEY: 'k',

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import { FakeLlm, FakeStt, FakeTts } from './fake.js';
-import { reliableLlm, reliableStt, reliableTts, UsageCap } from './fallback.js';
+import { FakeLlm, FakeStt, FakeTts, FakeVision } from './fake.js';
+import { reliableLlm, reliableStt, reliableTts, reliableVision, UsageCap } from './fallback.js';
 import { ProviderError } from './providers/http.js';
 import type { LlmProvider, LlmRequest } from './types.js';
 
@@ -101,5 +101,32 @@ describe('reliableStt et reliableTts', () => {
     const primary = { name: 'tts', synthesize: vi.fn() };
     const tts = reliableTts(primary, new FakeTts(), { cap: new UsageCap(0) });
     expect((await tts.synthesize({ text: 'hi' })).mimeType).toBe('audio/fake');
+  });
+});
+
+describe('reliableVision', () => {
+  const image = { image: new Uint8Array([1]), mimeType: 'image/jpeg' };
+  const unread = { description: '', inappropriate: false, fake: true };
+
+  it('bascule sur le factice au quota épuisé, sans second essai', async () => {
+    const describePhoto = vi.fn(async () => {
+      throw new ProviderError('p', 429, '');
+    });
+    const vision = reliableVision({ name: 'primary', describe: describePhoto }, new FakeVision(), {
+      cap: new UsageCap(5),
+      retry,
+    });
+    expect(await vision.describe(image)).toEqual(unread);
+    expect(describePhoto).toHaveBeenCalledTimes(1);
+    expect(vision.name).toBe('primary');
+  });
+
+  it('n’appelle pas le fournisseur quand le plafond est atteint', async () => {
+    const describePhoto = vi.fn();
+    const vision = reliableVision({ name: 'primary', describe: describePhoto }, new FakeVision(), {
+      cap: new UsageCap(0),
+    });
+    expect(await vision.describe(image)).toEqual(unread);
+    expect(describePhoto).not.toHaveBeenCalled();
   });
 });
