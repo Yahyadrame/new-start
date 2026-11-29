@@ -16,20 +16,13 @@ const { BottomNav } = await import('./bottom-nav');
 afterEach(cleanup);
 
 describe('BottomNav', () => {
-  it('propose les cinq onglets vers leurs routes', () => {
+  it('propose les quatre onglets vers leurs routes', () => {
     usePathname.mockReturnValue('/chats');
     render(<BottomNav />);
     const nav = screen.getByRole('navigation', { name: fr.nav.label });
     const hrefs = [...nav.querySelectorAll('a')].map((a) => a.getAttribute('href'));
     // La cloche n'apparaît que dans le rail (dès 1024 px), juste avant Profil.
-    expect(hrefs).toEqual([
-      '/chats',
-      '/series',
-      '/games',
-      '/progress',
-      '/notifications',
-      '/profile',
-    ]);
+    expect(hrefs).toEqual(['/chats', '/play', '/progress', '/notifications', '/profile']);
   });
 
   it("marque l'onglet de la page courante", () => {
@@ -38,9 +31,7 @@ describe('BottomNav', () => {
     expect(screen.getByRole('link', { name: fr.nav.chats }).getAttribute('aria-current')).toBe(
       'page',
     );
-    expect(
-      screen.getByRole('link', { name: fr.nav.games }).getAttribute('aria-current'),
-    ).toBeNull();
+    expect(screen.getByRole('link', { name: fr.nav.play }).getAttribute('aria-current')).toBeNull();
   });
 
   it("garde l'onglet Discussions actif dans une sous-page", () => {

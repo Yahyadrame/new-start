@@ -480,14 +480,8 @@
     "badge": "Bientôt",
     "body": "Cet écran n'est pas encore prêt. En attendant, tes discussions t'attendent.",
     "toChats": "Aller aux discussions",
-    "series": {
-      "title": "Série"
-    },
     "plans": {
       "title": "Abonnement"
-    },
-    "games": {
-      "title": "Jeux"
     },
     "progress": {
       "title": "Progrès"
@@ -535,8 +529,13 @@
       "minutes": "{n} min"
     }
   },
+  "play": {
+    "title": "Jouer",
+    "games": "Jeux",
+    "series": "Série",
+    "seriesSoon": "La série n'est pas encore prête. Les jeux sont dans l'onglet à côté."
+  },
   "games": {
-    "title": "Jeux",
     "review": {
       "title": "À réviser",
       "count": "{n} expressions à revoir aujourd'hui.",
@@ -568,8 +567,8 @@
       "close": "Retour aux jeux",
       "error": "Le défi n'a pas pu se charger. Réessaie dans un instant."
     },
-    "streak": "{n} jours de suite. Une partie aujourd'hui garde la série.",
-    "noStreak": "Pas encore de série : une partie aujourd'hui, et elle démarre.",
+    "streak": "{n} jours d'affilée. Joue aujourd'hui pour continuer.",
+    "noStreak": "Joue aujourd'hui pour commencer à enchaîner les jours.",
     "progress": "Question {n} sur {total}",
     "trueFalse": {
       "means": "veut dire",
@@ -648,8 +647,7 @@
   "nav": {
     "label": "Navigation principale",
     "chats": "Discussions",
-    "series": "Série",
-    "games": "Jeux",
+    "play": "Jouer",
     "progress": "Progrès",
     "profile": "Profil",
     "bell": "Notifications",

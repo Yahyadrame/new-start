@@ -1,7 +1,7 @@
 'use client';
 
 import { cn } from '@newstart/ui';
-import { ChartNoAxesColumn, Clapperboard, Gamepad2, MessageCircle, UserRound } from 'lucide-react';
+import { ChartNoAxesColumn, Gamepad2, MessageCircle, UserRound } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Fragment } from 'react';
@@ -12,8 +12,7 @@ const t = fr.nav;
 
 const TABS = [
   { href: '/chats', label: t.chats, Icon: MessageCircle },
-  { href: '/series', label: t.series, Icon: Clapperboard },
-  { href: '/games', label: t.games, Icon: Gamepad2 },
+  { href: '/play', label: t.play, Icon: Gamepad2 },
   { href: '/progress', label: t.progress, Icon: ChartNoAxesColumn },
   { href: '/profile', label: t.profile, Icon: UserRound },
 ] as const;

@@ -6,7 +6,6 @@ import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import { ensureSession } from '../../shared/auth/session';
 import fr from '../../shared/i18n/fr.json';
-import { BottomNav, NotificationsBell } from '../../shared/navigation';
 import {
   type GameOutcome,
   fetchStreak,
@@ -23,8 +22,8 @@ import { TrueFalseGame } from './true-false-game';
 
 const t = fr.games;
 
-/** Onglet Jeux : Vrai ou faux (dix questions) ou Associer (trois tableaux). */
-export function GamesScreen() {
+/** Onglet Jeux de « Jouer » : défi du jour, révisions et parties (Vrai ou faux, Associer, chrono). */
+export function GamesTab() {
   const router = useRouter();
   const [mode, setMode] = useState<'true-false' | 'match' | 'time-attack'>('true-false');
   const [questions, setQuestions] = useState<TrueFalseQuestion[] | MatchQuestion[] | null>(null);
@@ -72,15 +71,9 @@ export function GamesScreen() {
   }, []);
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-5 px-4 pt-12 pb-28 lg:max-w-2xl lg:pb-10">
-      <header className="flex items-center justify-between">
-        <h1 className="font-display text-[28px] leading-tight font-bold tracking-[-0.02em]">
-          {t.title}
-        </h1>
-        <NotificationsBell />
-      </header>
+    <div className="flex flex-col gap-5">
       {streak !== null && (
-        <p className="-mt-3 text-[15px] text-text-muted">
+        <p className="text-[15px] text-text-muted">
           {streak > 0 ? t.streak.replace('{n}', String(streak)) : t.noStreak}
         </p>
       )}
@@ -163,7 +156,6 @@ export function GamesScreen() {
           ))}
         </ul>
       </section>
-      <BottomNav />
-    </main>
+    </div>
   );
 }

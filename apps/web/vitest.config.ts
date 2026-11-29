@@ -12,6 +12,7 @@ export default defineConfig({
         'src/**/*.{ts,tsx}',
         'e2e/config.ts',
         'api-rewrites.mjs',
+        'redirects.mjs',
         'security-headers.mjs',
         'public/sw.js',
       ],

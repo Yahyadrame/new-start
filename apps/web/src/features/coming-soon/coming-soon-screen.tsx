@@ -4,7 +4,7 @@ import { BottomNav, NotificationsBell } from '../../shared/navigation';
 
 const t = fr.comingSoon;
 
-/** Écran provisoire des onglets Série, Jeux et Progrès : la barre du bas ne mène plus à une page introuvable. */
+/** Écran provisoire d'une page pas encore construite : aucun lien ne mène à une page introuvable. */
 export function ComingSoonScreen({ title }: Readonly<{ title: string }>) {
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-5 px-4 pt-12 pb-28">
