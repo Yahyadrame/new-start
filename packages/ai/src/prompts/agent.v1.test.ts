@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { AGENT_PROMPT_VERSION, buildAgentSystem } from './agent.v1.js';
+import { AGENT_PROMPT_VERSION, buildAgentSystem, INAPPROPRIATE_PHOTO } from './agent.v1.js';
 
 const agent = {
   name: 'Jade',
@@ -111,6 +111,11 @@ describe('buildAgentSystem, vocaux et photos', () => {
   it('fait décrire en anglais une photo sans description, sans la deviner', () => {
     expect(system).toContain('When nothing follows "[photo]", you could not see it');
     expect(system).toContain('describe it in English. Never guess what it shows');
+  });
+
+  it('fait demander une autre photo quand l’image ne doit pas être commentée', () => {
+    expect(system).toContain(`If those words are exactly "${INAPPROPRIATE_PHOTO}"`);
+    expect(system).toContain('do not guess or mention what it showed');
   });
 
   it('interdit de recopier ces marques', () => {

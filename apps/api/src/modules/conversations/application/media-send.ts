@@ -1,6 +1,11 @@
 import { randomUUID } from 'node:crypto';
 import { HttpException, Logger } from '@nestjs/common';
-import { ProviderError, type SttProvider, type VisionProvider } from '@newstart/ai';
+import {
+  INAPPROPRIATE_PHOTO,
+  ProviderError,
+  type SttProvider,
+  type VisionProvider,
+} from '@newstart/ai';
 import { VOICE_MAX_SECONDS, type VoiceAvailability } from '@newstart/shared';
 import type { MediaProvider, MediaStores } from '../../../shared/media/media-store.js';
 import { sniffMedia } from '../../../shared/media/sniff.js';
@@ -8,9 +13,6 @@ import type { ReplyScheduler } from './agent-reply.js';
 import { notFound, presentMessage, UUID } from './conversations.js';
 import type { MediaMessagesStore, MediaSource, SentMessage } from './media-messages-store.js';
 import { voiceExpired } from './message-media.js';
-
-/** Ce que le contact lit à la place de la description d'une image qu'il ne doit pas commenter. */
-export const INAPPROPRIATE_PHOTO = '(a picture you must not discuss: ask for another photo)';
 
 export interface MediaLimits {
   voiceEnabled: boolean;

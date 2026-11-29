@@ -1,8 +1,13 @@
 import { Logger } from '@nestjs/common';
-import { ProviderError, type SttProvider, type VisionProvider } from '@newstart/ai';
+import {
+  INAPPROPRIATE_PHOTO,
+  ProviderError,
+  type SttProvider,
+  type VisionProvider,
+} from '@newstart/ai';
 import { describe, expect, it, vi } from 'vitest';
 import { FakeMediaStore } from '../../../shared/media/media-store.js';
-import { INAPPROPRIATE_PHOTO, MediaSend, type MediaLimits } from './media-send.js';
+import { MediaSend, type MediaLimits } from './media-send.js';
 import type { MediaMessagesStore, MediaSource, NewMediaMessage } from './media-messages-store.js';
 
 const CONV = '0198f0a0-0000-7000-8000-000000000001';
