@@ -78,6 +78,12 @@ describe('GamesTab', () => {
     expect(await screen.findByText(t.streak.replace('{n}', '4'))).toBeTruthy();
   });
 
+  it('écrit « 1 jour » au singulier', async () => {
+    fetchStreak.mockResolvedValue(1);
+    render(<GamesTab />);
+    expect(await screen.findByText(/^1 jour d'affilée/)).toBeTruthy();
+  });
+
   it('invite à démarrer une série quand elle est à zéro', async () => {
     render(<GamesTab />);
     expect(await screen.findByText(t.noStreak)).toBeTruthy();

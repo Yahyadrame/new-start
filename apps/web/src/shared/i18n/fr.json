@@ -568,6 +568,7 @@
       "error": "Le défi n'a pas pu se charger. Réessaie dans un instant."
     },
     "streak": "{n} jours d'affilée. Joue aujourd'hui pour continuer.",
+    "streakOne": "{n} jour d'affilée. Joue aujourd'hui pour continuer.",
     "noStreak": "Joue aujourd'hui pour commencer à enchaîner les jours.",
     "progress": "Question {n} sur {total}",
     "trueFalse": {

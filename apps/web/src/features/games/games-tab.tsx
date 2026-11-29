@@ -74,7 +74,9 @@ export function GamesTab() {
     <div className="flex flex-col gap-5">
       {streak !== null && (
         <p className="text-[15px] text-text-muted">
-          {streak > 0 ? t.streak.replace('{n}', String(streak)) : t.noStreak}
+          {streak > 0
+            ? (streak > 1 ? t.streak : t.streakOne).replace('{n}', String(streak))
+            : t.noStreak}
         </p>
       )}
       <DailyChallenge />
