@@ -139,7 +139,51 @@ describe('PrismaMediaMessagesStore.sentToday', () => {
   });
 });
 
+describe('PrismaMediaMessagesStore.hasPhotoConsent', () => {
+  it.each([
+    [{ photoConsentAt: new Date() }, true],
+    [{ photoConsentAt: null }, false],
+    [null, false],
+  ])('lit l’accord de la personne pour ses photos (%j)', async (found, expected) => {
+    const { db, store } = setup();
+    db.user.findUnique.mockResolvedValue(found);
+    expect(await store.hasPhotoConsent('u1')).toBe(expected);
+    expect(db.user.findUnique).toHaveBeenCalledWith({
+      where: { id: 'u1' },
+      select: { photoConsentAt: true },
+    });
+  });
+});
+
+describe('PrismaMediaMessagesStore.create, ce que lit le navigateur', () => {
+  it('ne relit jamais la description de la photo', async () => {
+    const { db, store } = setup();
+    await store.create('u1', 'c1', { ...voice, kind: 'IMAGE', mediaDescription: 'A cat' });
+    expect(db.message.create.mock.calls[0]?.[0].select).not.toHaveProperty('mediaDescription');
+  });
+});
+
 describe('PrismaMediaMessagesStore.findSource', () => {
+  it('reprend la description d’une photo, pour le transfert', async () => {
+    const { db, store } = setup();
+    db.message.findFirst.mockResolvedValue({
+      kind: 'IMAGE',
+      text: '',
+      mediaKey: 'image/u1/p.jpg',
+      mediaProvider: 'b2',
+      mediaSeconds: null,
+      mediaPeaks: [],
+      mediaDescription: 'A cat sofa',
+      mediaStoredAt: null,
+      createdAt: new Date(),
+      deletedAt: null,
+    });
+    expect(await store.findSource('u1', 'm1')).toMatchObject({ mediaDescription: 'A cat sofa' });
+    expect(db.message.findFirst.mock.calls[0]?.[0].select).toMatchObject({
+      mediaDescription: true,
+    });
+  });
+
   const row = {
     kind: 'AUDIO',
     text: 'Hello there',

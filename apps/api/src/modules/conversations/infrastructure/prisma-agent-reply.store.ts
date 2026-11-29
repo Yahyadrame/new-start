@@ -23,8 +23,13 @@ const parseVariant = (row: { tone: string | null; difficulty: string | null } | 
 };
 
 /** Ce que le contact lit d'un message : les marques sont expliquées dans le prompt `agent.v1`. */
-const promptText = (row: { text: string; sticker?: string | null; kind?: string }) => {
-  if (row.kind === 'IMAGE') return '[photo]';
+const promptText = (row: {
+  text: string;
+  sticker?: string | null;
+  kind?: string;
+  mediaDescription?: string | null;
+}) => {
+  if (row.kind === 'IMAGE') return `[photo] ${row.mediaDescription ?? ''}`.trim();
   if (row.kind === 'AUDIO') return `[voice message] ${row.text}`.trim();
   return row.sticker ? `[sticker] ${row.text}` : row.text;
 };
@@ -67,7 +72,14 @@ export class PrismaAgentReplyStore implements AgentReplyStore {
       },
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       take: HISTORY_SIZE,
-      select: { id: true, author: true, text: true, sticker: true, kind: true },
+      select: {
+        id: true,
+        author: true,
+        text: true,
+        sticker: true,
+        kind: true,
+        mediaDescription: true,
+      },
     });
     rows.reverse();
     // Les réponses arrivées depuis passent avant le message auquel on répond.

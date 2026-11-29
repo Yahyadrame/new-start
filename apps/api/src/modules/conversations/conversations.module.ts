@@ -78,6 +78,7 @@ const MEDIA_STORES = Symbol('MEDIA_STORES');
             photosPerDay: env.PHOTOS_PER_DAY,
           },
           replies,
+          ai.vision,
         ),
     },
   ],

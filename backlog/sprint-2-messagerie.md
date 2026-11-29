@@ -482,3 +482,13 @@ _Ajouté le 2026-11-28 : les conditions de l'API Gemini réservent son usage aux
 
 - [ ] Heure pour aujourd'hui, « Hier », nom du jour de 2 à 6 jours, puis la date (« 17/11/2026 »), dans la liste et la recherche.
 - [ ] Tests unitaires : minuit, changement d'heure, changement d'année.
+
+## NS-081 — Lecture des photos : les points à régler avant la production · S
+
+_Ajouté le 2026-11-29 à la relecture de NS-078. Le retrait de l'accord depuis le profil se fera avec NS-071._
+
+- [ ] L'export des données (`/me/export`) contient la description des photos.
+- [ ] Accord des personnes mineures pour la lecture des photos.
+- [ ] Transfert hors de l'Union européenne encadré.
+- [ ] Modèle de vision hors préversion, ou couvert par le contrat de traitement de données de Groq.
+
