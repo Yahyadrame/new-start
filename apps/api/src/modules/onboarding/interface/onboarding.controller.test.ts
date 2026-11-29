@@ -109,4 +109,19 @@ describe('voix', () => {
       .send({ accepted: 'oui' });
     expect(bad.status).toBe(400);
   });
+
+  it('lit et écrit le consentement aux photos', async () => {
+    consent.mockResolvedValueOnce({ accepted: false });
+    const got = await request(app.getHttpServer()).get('/onboarding/photo-consent').set(auth);
+    expect(got.body).toEqual({ accepted: false });
+    expect(consent).toHaveBeenLastCalledWith('u-1', 'photo');
+    const put = await request(app.getHttpServer())
+      .put('/onboarding/photo-consent')
+      .set(auth)
+      .send({ accepted: true });
+    expect(put.status).toBe(204);
+    expect(setConsent).toHaveBeenLastCalledWith('u-1', true, 'photo');
+    const anonymous = await request(app.getHttpServer()).get('/onboarding/photo-consent');
+    expect(anonymous.status).toBe(401);
+  });
 });

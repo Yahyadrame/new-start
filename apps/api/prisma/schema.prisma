@@ -59,6 +59,7 @@ model User {
   phoneVerifiedAt   DateTime? // rempli quand la vérification par SMS sera activée
   smsOptIn          Boolean            @default(false) // consentement séparé aux SMS
   voiceConsentAt    DateTime? // consentement aux enregistrements vocaux ; null = pas de consentement
+  photoConsentAt    DateTime? // consentement à la lecture des photos par un service d'IA ; null = pas d'accord
   locale            String             @default("fr")
   countryCode       String? // ISO 3166-1 alpha-2, pour la devise
   theme             ThemePref          @default(SYSTEM)
@@ -216,32 +217,33 @@ model Conversation {
 }
 
 model Message {
-  id             String       @id @default(uuid(7)) @db.Uuid
-  conversationId String       @db.Uuid
-  clientId       String?      @db.Uuid // idempotence
-  author         Author
-  kind           MessageKind  @default(TEXT)
-  text           String
-  audioKey       String? // inutilisée, à retirer (NS-047 : voir mediaKey)
-  mediaKey       String? // fichier rangé dans le stockage privé (photo ou vocal)
-  mediaProvider  String? // stockage qui le détient : b2, r2
-  mediaSeconds   Int? // durée d'un vocal
-  mediaPeaks     Int[]        @default([]) // onde d'un vocal, barres de 0 à 100
-  mediaStoredAt  DateTime? // fichier repris par un transfert : quand il a été rangé
-  translationFr  String?
-  readAt         DateTime?
-  deletedAt      DateTime? // message supprimé : le texte est effacé, la bulle reste
-  editedAt       DateTime? // dernière modification du texte par la personne
-  reaction       String? // émoji de la personne sur ce message
-  sticker        String? // identifiant du sticker ; `text` porte alors sa légende
-  forwarded      Boolean      @default(false) // message transféré depuis une autre conversation
-  replyToId      String?      @db.Uuid // message cité quand la personne répond en citant
-  createdAt      DateTime     @default(now())
-  updatedAt      DateTime     @updatedAt
-  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
-  correction     Correction?
-  replyTo        Message?     @relation("Reply", fields: [replyToId], references: [id], onDelete: SetNull)
-  replies        Message[]    @relation("Reply")
+  id               String       @id @default(uuid(7)) @db.Uuid
+  conversationId   String       @db.Uuid
+  clientId         String?      @db.Uuid // idempotence
+  author           Author
+  kind             MessageKind  @default(TEXT)
+  text             String
+  audioKey         String? // inutilisée, à retirer (NS-047 : voir mediaKey)
+  mediaKey         String? // fichier rangé dans le stockage privé (photo ou vocal)
+  mediaProvider    String? // stockage qui le détient : b2, r2
+  mediaSeconds     Int? // durée d'un vocal
+  mediaPeaks       Int[]        @default([]) // onde d'un vocal, barres de 0 à 100
+  mediaStoredAt    DateTime? // fichier repris par un transfert : quand il a été rangé
+  mediaDescription String? // photo : ce que le contact en voit (lu par l'IA, jamais renvoyé au navigateur)
+  translationFr    String?
+  readAt           DateTime?
+  deletedAt        DateTime? // message supprimé : le texte est effacé, la bulle reste
+  editedAt         DateTime? // dernière modification du texte par la personne
+  reaction         String? // émoji de la personne sur ce message
+  sticker          String? // identifiant du sticker ; `text` porte alors sa légende
+  forwarded        Boolean      @default(false) // message transféré depuis une autre conversation
+  replyToId        String?      @db.Uuid // message cité quand la personne répond en citant
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+  conversation     Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  correction       Correction?
+  replyTo          Message?     @relation("Reply", fields: [replyToId], references: [id], onDelete: SetNull)
+  replies          Message[]    @relation("Reply")
 
   @@unique([conversationId, clientId])
   @@index([conversationId, createdAt])

@@ -34,4 +34,22 @@ describe('PrismaVoiceStore', () => {
       data: { voiceConsentAt: null },
     });
   });
+
+  it('lit et écrit l’accord photos dans sa propre colonne, sans toucher aux vocaux', async () => {
+    const { db, store } = fake();
+    db.user.findUnique.mockResolvedValueOnce({ photoConsentAt: new Date() });
+    expect(await store.hasConsent('u', 'photo')).toBe(true);
+    expect(db.user.findUnique.mock.calls[0]?.[0].select).toEqual({ photoConsentAt: true });
+
+    await store.setConsent('u', true, 'photo');
+    const given = db.user.updateMany.mock.calls[0]?.[0];
+    expect(given.where).toEqual({ id: 'u', photoConsentAt: null });
+    expect(given.data).toEqual({ photoConsentAt: expect.any(Date) });
+
+    await store.setConsent('u', false, 'photo');
+    expect(db.user.updateMany.mock.calls[1]?.[0]).toEqual({
+      where: { id: 'u', photoConsentAt: { not: null } },
+      data: { photoConsentAt: null },
+    });
+  });
 });

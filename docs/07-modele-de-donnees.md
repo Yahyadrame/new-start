@@ -59,6 +59,8 @@ model User {
   phoneE164       String?   @unique // numéro au format international (+221…), demandé à l'inscription
   phoneVerifiedAt DateTime? // rempli quand la vérification par SMS sera activée
   smsOptIn        Boolean   @default(false) // consentement séparé aux SMS
+  voiceConsentAt  DateTime? // accord pour les enregistrements vocaux ; null = pas d'accord
+  photoConsentAt  DateTime? // accord pour la lecture des photos par un service d'IA ; null = pas d'accord
   locale          String    @default("fr")
   countryCode     String?   // ISO 3166-1 alpha-2, pour la devise
   theme           ThemePref @default(SYSTEM)
@@ -150,6 +152,7 @@ model Message {
   mediaSeconds   Int?        // durée d'un vocal
   mediaPeaks     Int[]       // onde d'un vocal, barres de 0 à 100
   mediaStoredAt  DateTime?   // fichier repris par un transfert : quand il a été rangé
+  mediaDescription String?   // photo : ce que le contact en voit, 400 caractères au plus, jamais renvoyé au navigateur
   translationFr  String?
   createdAt      DateTime    @default(now())
   readAt         DateTime?
