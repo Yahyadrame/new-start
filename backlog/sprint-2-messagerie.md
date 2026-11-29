@@ -210,7 +210,7 @@ Décidé le 2026-11-27 : photos et vocaux seulement, Backblaze B2 et Cloudflare 
 - [x] Au lancement, par personne et par jour : 30 vocaux et 10 photos.
 - [x] La barre d'écriture ne propose plus « Fichier ».
 
-_Tri du 2026-11-29 : l'avant-dernier critère est dépassé depuis NS-078, le contact lit les photos quand la personne a donné son accord._
+_Tri du 2026-11-29 : « ne voit pas la photo » est dépassé depuis NS-078, le contact lit les photos quand la personne a donné son accord._
 
 ## NS-048 — Se déconnecter · S
 
