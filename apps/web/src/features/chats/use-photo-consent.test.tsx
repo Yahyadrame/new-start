@@ -9,12 +9,16 @@ const api = vi.hoisted(() => ({
   PHOTO_DECLINED_KEY: 'ns.photo-consent-declined',
 }));
 vi.mock('../../shared/voice-consent/voice-consent-api', () => api);
+const getSession = vi.hoisted(() => vi.fn());
+vi.mock('../../shared/auth/session', () => ({ getSession }));
+const signIn = (id: string) => getSession.mockReturnValue({ user: { id } });
 
 beforeEach(() => {
   vi.resetAllMocks();
   localStorage.clear();
   api.getPhotoConsent.mockResolvedValue(false);
   api.setPhotoConsent.mockResolvedValue(undefined);
+  signIn('u1');
 });
 afterEach(cleanup);
 const t = fr.conversation.photoConsent;
@@ -64,13 +68,25 @@ describe('usePhotoConsent', () => {
     const send = await begin();
     await press(t.decline);
     expect(send.done).toBe(true);
-    expect(localStorage.getItem('ns.photo-consent-declined')).toBe('1');
+    expect(localStorage.getItem('ns.photo-consent-declined')).toBe('u1');
     expect(api.setPhotoConsent).not.toHaveBeenCalled();
     first.unmount();
     render(<Host />);
     expect((await begin()).done).toBe(true);
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(api.getPhotoConsent).toHaveBeenCalledTimes(1);
+  });
+
+  it('ne transmet pas ce refus à un autre compte sur le même appareil', async () => {
+    const first = render(<Host />);
+    await begin();
+    await press(t.decline);
+    first.unmount();
+    // La session a expiré sans déconnexion : le refus est toujours là, il n'est pas à ce compte.
+    signIn('u2');
+    render(<Host />);
+    expect((await begin()).done).toBe(false);
+    expect(screen.getByRole('dialog', { name: t.title })).toBeTruthy();
   });
 
   it('envoie sans rien retenir quand la fenêtre est fermée, et redemandera', async () => {

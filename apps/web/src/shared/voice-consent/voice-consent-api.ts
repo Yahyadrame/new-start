@@ -1,6 +1,6 @@
 const headers = (token: string) => ({ authorization: `Bearer ${token}` });
 
-/** Le refus de faire lire ses photos, retenu sur l'appareil ; effacé à la déconnexion. */
+/** Identifiant du compte qui a refusé la lecture de ses photos ; effacé à la déconnexion. */
 export const PHOTO_DECLINED_KEY = 'ns.photo-consent-declined';
 
 type Kind = 'voice' | 'photo';

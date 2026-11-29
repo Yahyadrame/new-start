@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { getSession } from '../../shared/auth/session';
 import fr from '../../shared/i18n/fr.json';
 import {
   getPhotoConsent,
@@ -10,14 +11,14 @@ import { VoiceConsentDialog } from '../../shared/voice-consent/voice-consent-dia
 // Le stockage peut être bloqué (navigation privée) : la question sera alors reposée.
 const hasDeclined = () => {
   try {
-    return localStorage.getItem(PHOTO_DECLINED_KEY) !== null;
+    return localStorage.getItem(PHOTO_DECLINED_KEY) === getSession()?.user.id;
   } catch {
     return false;
   }
 };
 const rememberDecline = () => {
   try {
-    localStorage.setItem(PHOTO_DECLINED_KEY, '1');
+    localStorage.setItem(PHOTO_DECLINED_KEY, getSession()?.user.id ?? '');
   } catch {
     // Rien à retenir sans stockage.
   }

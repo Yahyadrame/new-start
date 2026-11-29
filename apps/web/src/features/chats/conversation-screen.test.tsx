@@ -22,7 +22,10 @@ const setPhotoConsent = vi.fn();
 const recorder = vi.hoisted(() => ({ onClip: null as null | ((clip: unknown) => void) }));
 const router = { replace };
 vi.mock('next/navigation', () => ({ useRouter: () => router }));
-vi.mock('../../shared/auth/session', () => ({ ensureSession }));
+vi.mock('../../shared/auth/session', () => ({
+  ensureSession,
+  getSession: () => ({ user: { id: 'u1' } }),
+}));
 const deleteMessage = vi.fn();
 const editMessage = vi.fn();
 vi.mock('./chats-api', () => ({
