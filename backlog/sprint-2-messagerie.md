@@ -466,10 +466,12 @@ _Ajouté le 2026-11-28 à la demande du porteur du projet : à présenter plus t
 
 _Ajouté le 2026-11-28 à la demande du porteur du projet. Conception : `docs/superpowers/specs/2026-11-28-lecture-photos-design.md`._
 
-- [ ] Avec l'accord de la personne, le contact réagit à ce que montre la photo.
-- [ ] Sans accord, ou si la lecture échoue, la photo part et le contact demande de la décrire en anglais.
-- [ ] La description n'apparaît ni à l'écran ni dans les logs, et disparaît avec le message.
+- [x] Avec l'accord de la personne, le contact réagit à ce que montre la photo.
+- [x] Sans accord, ou si la lecture échoue, la photo part et le contact demande de la décrire en anglais.
+- [x] La description n'apparaît ni à l'écran ni dans les logs, et disparaît avec le message.
 - [ ] Une image sexuelle ou violente n'est pas commentée.
+
+_2026-11-29 : le premier critère est vérifié sur staging avec un dessin sans personne, les deux suivants par les tests. Pour le dernier, les tests couvrent la suite quand le modèle refuse une image, mais ce refus n'a pas été essayé sur le vrai modèle (voir NS-081)._
 
 ## NS-079 — Remplacer Gemini pour la voix et l'IA de secours · S
 
@@ -491,4 +493,5 @@ _Ajouté le 2026-11-29 à la relecture de NS-078. Le retrait de l'accord depuis 
 - [ ] Accord des personnes mineures pour la lecture des photos.
 - [ ] Transfert hors de l'Union européenne encadré.
 - [ ] Modèle de vision hors préversion, ou couvert par le contrat de traitement de données de Groq.
+- [ ] Le refus des images sexuelles ou violentes est vérifié sur le vrai modèle.
 
