@@ -8,14 +8,14 @@ Sprints d'une semaine. Le MVP web vise 7 sprints (0 à 6), puis une bêta fermé
 | 1      | Compte et premier contact              | E1      | Inscription par e-mail (code Brevo) ou Google, test de niveau, Jade écrit le premier message                                          |
 | 2      | Messagerie avec corrections            | E2      | Conversation temps réel avec 7 contacts, corrections, écouter, traduire, suggestions, dictée                                          |
 | 3      | Noyau, jeux, révisions                 | E3, E4  | 4 jeux jouables, révisions FSRS, mode hors ligne pour jeux et révisions                                                               |
-| 4      | Série semaine 1 et thèmes              | E5, E2  | 7 épisodes jouables (5 étapes), écran Explorer avec 9 thèmes                                                                          |
+| 4 | Série semaine 1, thèmes et statuts | E5, E2 | 7 épisodes jouables (5 étapes), écran Explorer avec 9 thèmes, onglet Statuts des contacts IA |
 | 5      | Progrès, notifications, abonnements    | E6, E7  | Tableau de bord, rappel quotidien, limites d'usage ; paiement Wave / Orange Money / carte développé en bac à sable mais **désactivé** |
 | 6      | Finition et préparation du lancement   | E8      | Tests de charge, accessibilité, sécurité, supervision, sauvegardes testées, contenu relu                                              |
 | Bêta   | 20 à 50 testeurs                       | —       | Rétention J1 ≥ 40 %, J7 ≥ 20 %, coût IA mesuré, bugs critiques à zéro                                                                 |
 
 Ensuite :
 
-- **V2 (environ 3 mois)** : applis Android et iOS (Expo), notes vocales, appels vocaux (LiveKit), groupes, statuts, mémoire des contacts, 8 nouveaux jeux, IELTS/TOEFL, amis et classements, déploiement canary.
+- **V2 (environ 3 mois)** : applis Android et iOS (Expo), notes vocales, appels vocaux (LiveKit), groupes, mémoire des contacts, 8 nouveaux jeux, IELTS/TOEFL, amis et classements, déploiement canary.
 - **V3** : appels vidéo avec avatars, plusieurs séries, duels et tournois, salons entre humains, autres langues, offre écoles.
 
 ## Épopées
