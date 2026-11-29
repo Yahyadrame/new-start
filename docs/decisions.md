@@ -228,3 +228,10 @@ Choix du porteur du projet.
 - Essai du porteur du projet le même jour : un dessin d'abeille envoyé à Jade, qui a répondu sur l'abeille. « Ne voit pas les photos » (2026-11-27) ne vaut plus sur staging pour les personnes qui ont accepté.
 - Avant la production : les points de NS-081.
 
+## 2026-11-29 — Menu de la conversation et heures de la liste
+
+Choix du porteur du projet (option A, après le tri du sprint 2).
+
+- Le menu « ⋮ » de la conversation (fin de NS-038) puis les heures de la liste des discussions (NS-080), en deux petites PR. Les maquettes de la nouvelle navigation (NS-307) viennent ensuite.
+- Le menu utilise le `dropdown-menu` de Radix, la bibliothèque déjà retenue dans `docs/04-design-system.md` (gratuite). Il ne contient pour l'instant que « Fond de la conversation ».
+

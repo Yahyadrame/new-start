@@ -39,6 +39,7 @@ import {
   repliesAfter,
 } from './chats-merge';
 import { Composer } from './composer';
+import { ConversationMenu } from './conversation-menu';
 import { ForwardDialog } from './forward-dialog';
 import { useKeyboardInset } from './use-keyboard-inset';
 import { useVoiceAvailability } from './use-voice-availability';
@@ -387,6 +388,7 @@ export function ConversationScreen({
             </div>
           </Link>
         )}
+        <ConversationMenu value={background} onChange={setBackground} />
       </header>
 
       <div className="relative isolate flex min-w-0 flex-1 flex-col gap-3 px-3 py-4 sm:px-4">

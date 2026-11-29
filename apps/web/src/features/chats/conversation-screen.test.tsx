@@ -134,6 +134,12 @@ describe('ConversationScreen', () => {
     await waitFor(() => expect(container.querySelector('svg[aria-hidden] pattern')).not.toBeNull());
   });
 
+  it('propose le menu « ⋮ » dans l’en-tête', async () => {
+    render(<ConversationScreen agentSlug="jade" />);
+    const menu = await screen.findByRole('button', { name: fr.conversation.menu });
+    expect(menu.closest('header')).not.toBeNull();
+  });
+
   it('reste sur le fond uni quand le fond ne se charge pas', async () => {
     getChatBackground.mockRejectedValue(new Error('x'));
     const { container } = render(<ConversationScreen agentSlug="jade" />);
