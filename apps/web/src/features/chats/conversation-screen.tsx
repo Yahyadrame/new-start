@@ -42,6 +42,7 @@ import { Composer } from './composer';
 import { ForwardDialog } from './forward-dialog';
 import { useKeyboardInset } from './use-keyboard-inset';
 import { useVoiceAvailability } from './use-voice-availability';
+import { usePhotoConsent } from './use-photo-consent';
 import { useVoiceConsent } from './use-voice-consent';
 import { MessageBubble } from './message-bubble';
 import { PendingBubble, type PendingMessage } from './pending-bubble';
@@ -123,6 +124,7 @@ export function ConversationScreen({
   const token = useRef('');
   const consent = useVoiceConsent(() => token.current, item?.agent.name ?? '');
   const forgetConsent = consent.forget;
+  const photoConsent = usePhotoConsent(() => token.current);
   const { blocked: micBlocked, refresh: refreshMic } = useVoiceAvailability(token, Boolean(item));
   const end = useRef<HTMLDivElement>(null);
   const loaded = messages !== undefined;
@@ -241,7 +243,9 @@ export function ConversationScreen({
       status: 'sending',
     };
     setPending((prev) => [...prev, message]);
-    void deliver(item.id, message);
+    if (!message.photo) return void deliver(item.id, message);
+    // La première photo attend le choix sur sa lecture, puis part quel qu'il soit.
+    void photoConsent.ask().then(() => deliver(item.id, message));
   };
 
   const send = (text: string) => {
@@ -553,6 +557,7 @@ export function ConversationScreen({
         />
       )}
       {consent.dialog}
+      {photoConsent.dialog}
     </main>
   );
 }

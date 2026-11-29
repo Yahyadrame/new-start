@@ -63,6 +63,12 @@ test('une photo choisie est réduite en JPEG puis envoyée', async ({ page }, in
   await page.route('https://files.test/photo.svg', (r) =>
     r.fulfill({ contentType: 'image/svg+xml', body: picture }),
   );
+  let consent: string | null = null;
+  await page.route('**/api/onboarding/photo-consent', (r) => {
+    if (r.request().method() !== 'PUT') return r.fulfill({ json: { accepted: false } });
+    consent = r.request().postData();
+    return r.fulfill({ status: 204 });
+  });
   await page.goto('/chats/jade');
   await expect(page.getByRole('button', { name: 'Envoyer une photo' })).toBeVisible();
 
@@ -84,7 +90,14 @@ test('une photo choisie est réduite en JPEG puis envoyée', async ({ page }, in
   await expect(page.getByText('Photo prête à envoyer')).toBeVisible();
   await page.screenshot({ path: info.outputPath('photo-prete.png') });
   await page.getByRole('button', { name: 'Envoyer', exact: true }).click();
+  // La première photo attend le choix sur sa lecture.
+  const dialog = page.getByRole('dialog', { name: 'Faire lire tes photos ?' });
+  await expect(dialog).toBeVisible();
+  expect(upload).toBeUndefined();
+  await page.screenshot({ path: info.outputPath('accord.png'), animations: 'disabled' });
+  await dialog.getByRole('button', { name: 'Accepter' }).click();
   await expect(page.getByRole('img', { name: 'Photo envoyée' })).toBeVisible();
+  expect(consent).toBe('{"accepted":true}');
 
   expect(upload?.type).toBe('image/jpeg');
   const size = await page.evaluate(

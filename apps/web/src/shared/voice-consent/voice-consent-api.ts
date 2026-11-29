@@ -1,22 +1,35 @@
 const headers = (token: string) => ({ authorization: `Bearer ${token}` });
-const URL_PATH = '/api/onboarding/voice-consent';
 
-function check(res: Response) {
-  if (!res.ok) throw new Error(`voice-consent ${res.status}`);
+/** Le refus de faire lire ses photos, retenu sur l'appareil ; effacé à la déconnexion. */
+export const PHOTO_DECLINED_KEY = 'ns.photo-consent-declined';
+
+type Kind = 'voice' | 'photo';
+
+async function request(kind: Kind, token: string, accepted?: boolean): Promise<Response> {
+  const res = await fetch(
+    `/api/onboarding/${kind}-consent`,
+    accepted === undefined
+      ? { headers: headers(token) }
+      : {
+          method: 'PUT',
+          headers: { ...headers(token), 'content-type': 'application/json' },
+          body: JSON.stringify({ accepted }),
+        },
+  );
+  if (!res.ok) throw new Error(`${kind}-consent ${res.status}`);
   return res;
 }
 
-export async function getVoiceConsent(token: string): Promise<boolean> {
-  const res = check(await fetch(URL_PATH, { headers: headers(token) }));
-  return ((await res.json()) as { accepted: boolean }).accepted;
-}
+const read = async (kind: Kind, token: string) =>
+  ((await (await request(kind, token)).json()) as { accepted: boolean }).accepted;
+
+export const getVoiceConsent = (token: string) => read('voice', token);
+export const getPhotoConsent = (token: string) => read('photo', token);
 
 export async function setVoiceConsent(token: string, accepted: boolean): Promise<void> {
-  check(
-    await fetch(URL_PATH, {
-      method: 'PUT',
-      headers: { ...headers(token), 'content-type': 'application/json' },
-      body: JSON.stringify({ accepted }),
-    }),
-  );
+  await request('voice', token, accepted);
+}
+
+export async function setPhotoConsent(token: string, accepted: boolean): Promise<void> {
+  await request('photo', token, accepted);
 }

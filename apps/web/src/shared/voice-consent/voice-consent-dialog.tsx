@@ -1,22 +1,28 @@
 import { Button, Dialog, DialogContent, DialogDescription, DialogTitle } from '@newstart/ui';
 import { useRef } from 'react';
 
-/** Écran dédié au consentement vocal (docs/11-securite-donnees.md) : fermer ou refuser laisse l'écrit. */
+/**
+ * Écran dédié à un consentement (docs/11-securite-donnees.md) : les vocaux, la lecture des photos.
+ * Fermer vaut refuser, sauf si `onDismiss` distingue les deux.
+ */
 export function VoiceConsentDialog({
   texts,
   open,
   onAccept,
   onDecline,
+  onDismiss = onDecline,
 }: Readonly<{
-  /** Chaque usage explique ce qu'il fait de l'enregistrement. */
+  /** Chaque usage explique ce qu'il fait de la donnée. */
   texts: { title: string; body: string; accept: string; decline: string };
   open: boolean;
   onAccept: () => void;
   onDecline: () => void;
+  /** Échap, bouton « Fermer » ou toucher en dehors. */
+  onDismiss?: () => void;
 }>) {
   const opener = useRef<HTMLElement | null>(null);
   return (
-    <Dialog open={open} onOpenChange={(next) => !next && onDecline()}>
+    <Dialog open={open} onOpenChange={(next) => !next && onDismiss()}>
       {/* Sans déclencheur Radix, la fermeture perdrait le focus : on le rend à qui l'avait. */}
       <DialogContent
         onOpenAutoFocus={() => {
