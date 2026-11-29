@@ -39,9 +39,9 @@ _Décidé le 2026-11-20 : les cartes ne viennent que des expressions ratées dan
 
 ## NS-307 — Maquettes de la navigation avec « Jouer » et « Statuts » · M
 
-_Maquettes : <https://claude.ai/artifact/ADnaFktHuH1hw4uG4vfKMh>. Choix du 2026-11-29 : barre A, « Jouer » B, statuts A. La planche ordinateur « Jouer », redessinée pour le choix B, attend la validation du porteur._
+_Maquettes : <https://claude.ai/artifact/ADnaFktHuH1hw4uG4vfKMh>. Choix du 2026-11-29 : barre A, « Jouer » B, statuts A. Planche ordinateur « Jouer », redessinée pour le choix B, validée par le porteur le 2026-11-29._
 
-- [ ] Barre du bas et barre latérale, thèmes clair et sombre, validées par le porteur avant tout code ; `docs/02`, `05` et `13` mis à jour.
+- [x] Barre du bas et barre latérale, thèmes clair et sombre, validées par le porteur avant tout code ; `docs/02`, `05` et `13` mis à jour.
 
 ## NS-308 — Onglet « Jouer » : jeux et série au même endroit · M
 
