@@ -1,7 +1,7 @@
 'use client';
 
 import type { MatchQuestion, TrueFalseQuestion } from '@newstart/shared';
-import { Badge, Skeleton, Tabs, TabsContent, TabsList, TabsTrigger } from '@newstart/ui';
+import { Button, Skeleton } from '@newstart/ui';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import { ensureSession } from '../../shared/auth/session';
@@ -15,17 +15,54 @@ import {
   trueFalseQuestions,
 } from './games-api';
 import { DailyChallenge } from './daily-challenge';
+import { GameLogo, type GameLogoName } from './game-logo';
 import { MatchGame } from './match-game';
 import { ReviewSession } from './review-session';
 import { TimeAttackGame } from './time-attack-game';
 import { TrueFalseGame } from './true-false-game';
 
 const t = fr.games;
+const GAMES = [
+  { mode: 'true-false', key: 'trueFalse' },
+  { mode: 'match', key: 'match' },
+  { mode: 'time-attack', key: 'timeAttack' },
+] as const;
+type Mode = (typeof GAMES)[number]['mode'];
+const TITLES: Record<Mode, string> = {
+  'true-false': t.modes.trueFalse,
+  match: t.modes.match,
+  'time-attack': t.modes.timeAttack,
+};
+// Annoncés avec leur logo, pas encore jouables.
+const SOON = ['line', 'dictation'] as const;
+const rowClass = 'flex items-center gap-3 border-b border-line py-3.5 last:border-0';
+// Référence stable : React ne l'appelle qu'au montage de l'élément.
+const focusOnMount = (element: HTMLElement | null) => element?.focus();
+// Sur mobile, la partie s'ouvre sous les cartes : on la remonte pour voir les réponses.
+const revealOnMount = (element: HTMLElement | null) => {
+  focusOnMount(element);
+  element?.scrollIntoView?.({ block: 'start' });
+};
+
+/** Le logo, le nom et la phrase d'un jeu ; l'action de la ligne vient à droite. */
+function GameRow({ game, name, hint }: { game: GameLogoName; name: string; hint: string }) {
+  return (
+    <>
+      <GameLogo game={game} className="size-16 shrink-0" />
+      <div className="min-w-0 flex-1">
+        <h3 className="font-semibold">{name}</h3>
+        <p className="mt-0.5 text-[13px] leading-snug text-text-muted">{hint}</p>
+      </div>
+    </>
+  );
+}
 
 /** Onglet Jeux de « Jouer » : défi du jour, révisions et parties (Vrai ou faux, Associer, chrono). */
 export function GamesTab() {
   const router = useRouter();
-  const [mode, setMode] = useState<'true-false' | 'match' | 'time-attack'>('true-false');
+  const [mode, setMode] = useState<Mode | null>(null);
+  // Le dernier jeu quitté : son bouton « Jouer » reprend le focus au retour.
+  const [left, setLeft] = useState<Mode | null>(null);
   const [questions, setQuestions] = useState<TrueFalseQuestion[] | MatchQuestion[] | null>(null);
   const [round, setRound] = useState(0);
   const [xp, setXp] = useState<number | null>(null);
@@ -36,28 +73,41 @@ export function GamesTab() {
   useEffect(() => {
     void (async () => {
       const session = await ensureSession();
-      if (session) setStreak(await fetchStreak(session.accessToken).catch(() => null));
-    })();
-  }, [round]);
-
-  useEffect(() => {
-    setQuestions(null);
-    void (async () => {
-      const session = await ensureSession();
       if (!session) return router.replace('/');
-      try {
-        setQuestions(
-          await (mode === 'match' ? matchQuestions : trueFalseQuestions)(
-            session.accessToken,
-            mode === 'time-attack' ? 20 : undefined,
-          ),
-        );
-      } catch {
-        setError(true);
-      }
+      setStreak(await fetchStreak(session.accessToken).catch(() => null));
     })();
   }, [router, round, mode]);
 
+  useEffect(() => {
+    setQuestions(null);
+    if (!mode) return;
+    // Un jeu quitté avant la réponse ne doit pas remplir le suivant.
+    let stale = false;
+    void (async () => {
+      const session = await ensureSession();
+      if (!session) return;
+      try {
+        const loaded = await (mode === 'match' ? matchQuestions : trueFalseQuestions)(
+          session.accessToken,
+          mode === 'time-attack' ? 20 : undefined,
+        );
+        if (!stale) setQuestions(loaded);
+      } catch {
+        if (!stale) setError(true);
+      }
+    })();
+    return () => {
+      stale = true;
+    };
+  }, [router, round, mode]);
+
+  const show = (next: Mode | null) => {
+    setError(false);
+    setQuestions(null);
+    setXp(null);
+    setLeft(mode);
+    setMode(next);
+  };
   const replay = useCallback(() => {
     setXp(null);
     setRound((r) => r + 1);
@@ -71,37 +121,33 @@ export function GamesTab() {
   }, []);
 
   return (
-    <div className="flex flex-col gap-5">
-      {streak !== null && (
-        <p className="text-[15px] text-text-muted">
-          {streak > 0
-            ? (streak > 1 ? t.streak : t.streakOne).replace('{n}', String(streak))
-            : t.noStreak}
-        </p>
-      )}
-      <DailyChallenge />
-      <ReviewSession />
-      <Tabs
-        value={mode}
-        onValueChange={(v) => {
-          setError(false);
-          setQuestions(null);
-          setXp(null);
-          setMode(v as typeof mode);
-        }}
-      >
-        <TabsList className="w-full">
-          <TabsTrigger value="true-false" className="flex-1 px-2">
-            {t.modes.trueFalse}
-          </TabsTrigger>
-          <TabsTrigger value="match" className="flex-1 px-2">
-            {t.modes.match}
-          </TabsTrigger>
-          <TabsTrigger value="time-attack" className="flex-1 px-2">
-            {t.modes.timeAttack}
-          </TabsTrigger>
-        </TabsList>
-        <TabsContent value={mode} className="flex flex-col gap-5">
+    <div className="flex flex-col gap-5 lg:grid lg:grid-cols-[400px_minmax(0,1fr)] lg:items-start lg:gap-8">
+      <div className="flex flex-col gap-4">
+        {streak !== null && (
+          <p className="text-[15px] text-text-muted">
+            {streak > 0
+              ? (streak > 1 ? t.streak : t.streakOne).replace('{n}', String(streak))
+              : t.noStreak}
+          </p>
+        )}
+        <DailyChallenge />
+        <ReviewSession />
+      </div>
+      {mode ? (
+        <section aria-labelledby="game-title" className="flex min-h-dvh flex-col gap-5 lg:min-h-0">
+          <div className="flex items-center justify-between gap-3">
+            <h2
+              id="game-title"
+              ref={revealOnMount}
+              tabIndex={-1}
+              className="scroll-mt-6 font-display text-xl font-bold lg:scroll-mt-40"
+            >
+              {TITLES[mode]}
+            </h2>
+            <Button variant="outline" className="shrink-0" onClick={() => show(null)}>
+              {t.back}
+            </Button>
+          </div>
           {error && <p role="alert">{t.error}</p>}
           {!error && !questions && <Skeleton className="h-48 w-full" />}
           {questions && questions.length === 0 && <p>{t.empty}</p>}
@@ -132,32 +178,41 @@ export function GamesTab() {
               xp={xp}
             />
           )}
-        </TabsContent>
-      </Tabs>
-      <section aria-labelledby="upcoming-title" className="flex flex-col gap-3">
-        <h2
-          id="upcoming-title"
-          className="text-xs font-semibold tracking-[0.08em] text-text-muted uppercase"
-        >
-          {t.upcoming.title}
-        </h2>
-        <ul className="flex flex-col">
-          {t.upcoming.items.map((game) => (
-            <li
-              key={game.name}
-              className="flex min-h-[72px] items-center gap-3 border-b border-line py-3 last:border-b-0"
-            >
-              <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                <p className="text-[15px] font-semibold">{game.name}</p>
-                <p className="text-[13px] text-text-muted">{game.hint}</p>
-              </div>
-              <Badge variant="neutral" className="shrink-0">
-                {t.upcoming.badge}
-              </Badge>
-            </li>
-          ))}
-        </ul>
-      </section>
+        </section>
+      ) : (
+        <section aria-labelledby="list-title" className="flex flex-col gap-1">
+          <h2
+            id="list-title"
+            className="text-xs font-semibold tracking-[0.08em] text-text-muted uppercase"
+          >
+            {t.grid}
+          </h2>
+          <ul>
+            {GAMES.map(({ mode: game, key }) => (
+              <li key={game} className={rowClass}>
+                <GameRow game={game} name={t.modes[key]} hint={t.hints[key]} />
+                <Button
+                  ref={game === left ? focusOnMount : undefined}
+                  variant="outline"
+                  className="w-21 shrink-0 px-0 text-sm"
+                  aria-label={t.playLabel.replace('{name}', t.modes[key])}
+                  onClick={() => show(game)}
+                >
+                  {t.play}
+                </Button>
+              </li>
+            ))}
+            {SOON.map((game) => (
+              <li key={game} className={rowClass}>
+                <GameRow game={game} name={t.upcoming[game].name} hint={t.upcoming[game].hint} />
+                <p className="w-21 shrink-0 text-center text-[13px] text-text-muted">
+                  {t.upcoming.badge}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import fr from '../../shared/i18n/fr.json';
 
@@ -50,26 +50,91 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
+// Testing Library lit l'espace insécable d'un texte comme une espace (pas celle d'un nom de rôle).
+const plain = (text: string) => text.replace(/\s+/g, ' ');
+const playButton = (name: string) =>
+  screen.getByRole('button', { name: t.playLabel.replace('{name}', name) });
+const soon = [t.upcoming.line, t.upcoming.dictation];
+async function open(name: string) {
+  render(<GamesTab />);
+  fireEvent.click(playButton(name));
+  await screen.findByText('You know');
+}
+
 describe('GamesTab', () => {
-  it('liste les jeux à venir avec leur badge « Bientôt »', async () => {
+  it('présente chaque jeu sur sa ligne : nom, phrase et bouton « Jouer », sans lancer de partie', async () => {
     render(<GamesTab />);
-    await screen.findByText('You know');
-    expect(screen.getByRole('heading', { level: 2, name: t.upcoming.title })).toBeTruthy();
-    for (const game of t.upcoming.items) expect(screen.getByText(game.name)).toBeTruthy();
-    const cards = within(screen.getByRole('region', { name: t.upcoming.title })).getAllByRole(
-      'listitem',
-    );
-    expect(cards).toHaveLength(t.upcoming.items.length);
-    for (const card of cards) expect(within(card).getByText(t.upcoming.badge)).toBeTruthy();
+    const list = screen.getByRole('region', { name: t.grid });
+    for (const key of ['trueFalse', 'match', 'timeAttack'] as const) {
+      const name = t.modes[key];
+      const row = within(list)
+        .getByRole('heading', { level: 3, name })
+        .closest('li') as HTMLElement;
+      expect(within(row).getByText(plain(t.hints[key]))).toBeTruthy();
+      expect(within(row).getByRole('button').textContent).toBe(t.play);
+    }
+    await waitFor(() => expect(fetchStreak).toHaveBeenCalled());
+    expect(trueFalseQuestions).not.toHaveBeenCalled();
+    expect(matchQuestions).not.toHaveBeenCalled();
   });
 
-  it('présente les jeux à venir en lignes séparées, comme les maquettes', async () => {
+  it('annonce les deux jeux à venir avec « Bientôt », sans bouton', () => {
     render(<GamesTab />);
-    await screen.findByText('You know');
-    const rows = within(screen.getByRole('region', { name: t.upcoming.title })).getAllByRole(
-      'listitem',
+    const list = screen.getByRole('region', { name: t.grid });
+    for (const { name, hint } of soon) {
+      const row = within(list)
+        .getByRole('heading', { level: 3, name })
+        .closest('li') as HTMLElement;
+      expect(within(row).getByText(plain(hint))).toBeTruthy();
+      expect(within(row).getByText(t.upcoming.badge)).toBeTruthy();
+      expect(within(row).queryByRole('button')).toBeNull();
+    }
+    expect(within(list).getAllByRole('listitem')).toHaveLength(5);
+  });
+
+  it('montre un logo différent sur chaque ligne', () => {
+    render(<GamesTab />);
+    const rows = within(screen.getByRole('region', { name: t.grid })).getAllByRole('listitem');
+    const logos = rows.map((row) => row.querySelector('svg')?.innerHTML);
+    expect(logos).not.toContain(undefined);
+    expect(new Set(logos).size).toBe(rows.length);
+  });
+
+  it('ouvre le jeu à la place de la liste et place le focus sur son titre', async () => {
+    await open(t.modes.trueFalse);
+    expect(screen.queryByRole('region', { name: t.grid })).toBeNull();
+    expect(document.activeElement).toBe(
+      screen.getByRole('heading', { level: 2, name: t.modes.trueFalse }),
     );
-    for (const row of rows) expect(row.className).toContain('border-b');
+  });
+
+  it('amène le jeu ouvert en haut de l’écran', async () => {
+    const scroll = vi.fn();
+    Element.prototype.scrollIntoView = scroll;
+    await open(t.modes.trueFalse);
+    expect(scroll).toHaveBeenCalledWith({ block: 'start' });
+    expect(scroll.mock.contexts[0]).toBe(screen.getByRole('heading', { name: t.modes.trueFalse }));
+  });
+
+  it('revient à la liste et rend le focus au bouton du jeu quitté', async () => {
+    await open(t.modes.trueFalse);
+    fireEvent.click(screen.getByRole('button', { name: t.back }));
+    expect(document.activeElement).toBe(playButton(t.modes.trueFalse));
+    expect(screen.queryByText('You know')).toBeNull();
+  });
+
+  it('ignore la réponse d’un jeu quitté avant son chargement', async () => {
+    let late: (questions: unknown[]) => void = () => undefined;
+    trueFalseQuestions.mockReturnValueOnce(new Promise((resolve) => (late = resolve)));
+    matchQuestions.mockReturnValue(new Promise(() => undefined));
+    render(<GamesTab />);
+    fireEvent.click(playButton(t.modes.trueFalse));
+    await waitFor(() => expect(trueFalseQuestions).toHaveBeenCalled());
+    fireEvent.click(screen.getByRole('button', { name: t.back }));
+    fireEvent.click(playButton(t.modes.match));
+    await waitFor(() => expect(matchQuestions).toHaveBeenCalled());
+    await act(async () => late([question]));
+    expect(screen.queryByText('You know')).toBeNull();
   });
 
   it('montre la série de jours', async () => {
@@ -92,14 +157,13 @@ describe('GamesTab', () => {
   it('cache la ligne quand la série ne se charge pas', async () => {
     fetchStreak.mockRejectedValue(new Error('x'));
     render(<GamesTab />);
-    await screen.findByText('You know');
+    await waitFor(() => expect(fetchStreak).toHaveBeenCalled());
     expect(screen.queryByText(t.noStreak)).toBeNull();
   });
 
   it('affiche l’XP gagné à la fin de la partie', async () => {
     sendResult.mockResolvedValue(5);
-    render(<GamesTab />);
-    await screen.findByText('You know');
+    await open(t.modes.trueFalse);
     fireEvent.click(screen.getByRole('button', { name: t.trueFalse.true }));
     fireEvent.click(screen.getByRole('button', { name: t.finish }));
     expect(await screen.findByText('+5 XP')).toBeTruthy();
@@ -108,8 +172,7 @@ describe('GamesTab', () => {
 
   it('n’affiche pas d’XP quand l’envoi échoue', async () => {
     sendResult.mockRejectedValue(new Error('x'));
-    render(<GamesTab />);
-    await screen.findByText('You know');
+    await open(t.modes.trueFalse);
     fireEvent.click(screen.getByRole('button', { name: t.trueFalse.true }));
     fireEvent.click(screen.getByRole('button', { name: t.finish }));
     await waitFor(() => expect(sendResult).toHaveBeenCalled());
@@ -118,23 +181,21 @@ describe('GamesTab', () => {
 
   it('demande vingt questions pour le contre-la-montre', async () => {
     render(<GamesTab />);
-    await screen.findByText('You know');
-    fireEvent.mouseDown(screen.getByRole('tab', { name: t.modes.timeAttack }), { button: 0 });
+    fireEvent.click(playButton(t.modes.timeAttack));
     expect(await screen.findByText('Combo x1')).toBeTruthy();
     expect(trueFalseQuestions).toHaveBeenLastCalledWith('tok', 20);
   });
 
   it('envoie les expressions ratées à la fin de la partie, sans bloquer si l’envoi échoue', async () => {
     sendMissed.mockRejectedValue(new Error('x'));
-    render(<GamesTab />);
-    await screen.findByText('You know');
+    await open(t.modes.trueFalse);
     fireEvent.click(screen.getByRole('button', { name: t.trueFalse.false }));
     fireEvent.click(screen.getByRole('button', { name: t.finish }));
     await waitFor(() => expect(sendMissed).toHaveBeenCalledWith('tok', [1]));
     expect(screen.getByText(t.end.title)).toBeTruthy();
   });
 
-  it('charge les tableaux Associer en changeant d’onglet', async () => {
+  it('charge les tableaux Associer depuis leur ligne', async () => {
     matchQuestions.mockResolvedValue([
       {
         kind: 'MATCH',
@@ -143,15 +204,13 @@ describe('GamesTab', () => {
       },
     ]);
     render(<GamesTab />);
-    await screen.findByText('You know');
-    fireEvent.mouseDown(screen.getByRole('tab', { name: t.modes.match }), { button: 0 });
+    fireEvent.click(playButton(t.modes.match));
     expect(await screen.findByText(t.match.hint)).toBeTruthy();
     expect(matchQuestions).toHaveBeenCalledWith('tok', undefined);
   });
 
   it('charge les questions avec le jeton et lance la partie', async () => {
-    render(<GamesTab />);
-    expect(await screen.findByText('You know')).toBeTruthy();
+    await open(t.modes.trueFalse);
     expect(trueFalseQuestions).toHaveBeenCalledWith('tok', undefined);
   });
 
@@ -164,18 +223,20 @@ describe('GamesTab', () => {
   it('affiche une erreur quand le chargement échoue', async () => {
     trueFalseQuestions.mockRejectedValue(new Error('x'));
     render(<GamesTab />);
+    fireEvent.click(playButton(t.modes.trueFalse));
     expect((await screen.findByRole('alert')).textContent).toBe(t.error);
   });
 
   it('dit qu’il manque des expressions quand l’API ne rend rien', async () => {
     trueFalseQuestions.mockResolvedValue([]);
     render(<GamesTab />);
+    fireEvent.click(playButton(t.modes.trueFalse));
     expect(await screen.findByText(t.empty)).toBeTruthy();
   });
 
   it('recharge des questions en rejouant', async () => {
-    render(<GamesTab />);
-    fireEvent.click(await screen.findByRole('button', { name: t.trueFalse.true }));
+    await open(t.modes.trueFalse);
+    fireEvent.click(screen.getByRole('button', { name: t.trueFalse.true }));
     fireEvent.click(screen.getByRole('button', { name: t.finish }));
     fireEvent.click(screen.getByRole('button', { name: t.end.replay }));
     await waitFor(() => expect(trueFalseQuestions).toHaveBeenCalledTimes(2));
