@@ -250,3 +250,13 @@ Choix du porteur du projet : NS-308 est le ticket suivant, avec les points ci-de
 - Adresse `/play`, en anglais comme les autres. `/games` et `/series` y redirigent, `/series` sur l'onglet « Série » (`/play?tab=series`).
 - L'onglet « Série » affiche « Bientôt » tant que son écran n'est pas construit.
 - La barre compte d'abord 4 onglets : Discussions, Jouer, Progrès, Profil. « Statuts » s'ajoutera avec son écran (NS-406).
+
+## 2026-11-30 — Jeux en liste, un logo par jeu (NS-302)
+
+Choix du porteur du projet, à partir de l'écran « Jeux de réflexion » de LinkedIn.
+
+- Liste (B) : un jeu par ligne, avec son logo, son nom, une phrase et un bouton « Jouer » à contour. Elle remplace les tuiles du 2026-11-29.
+- Chaque jeu a son propre logo, comme une application sur un téléphone. Tout nouveau jeu arrive avec le sien.
+- Fond des logos (1) : noir, gris foncé en thème sombre, dessin vert et blanc. La recommandation était le 1.
+- Deux jeux seulement sont annoncés « Bientôt » : « Quelle réplique ? » et « Dictée express ».
+- La liste des épisodes suivra la même présentation avec la série (NS-402).

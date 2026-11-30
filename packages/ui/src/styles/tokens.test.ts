@@ -49,3 +49,16 @@ describe('contraste du rouge danger (4,5:1, docs/04-design-system.md)', () => {
     expect(auto).toContain(`--color-danger: ${token(dark, 'color-danger')}`);
   });
 });
+
+describe('fond des logos de jeu (NS-302)', () => {
+  it('est noir en clair et gris foncé en sombre, pour se détacher de l’écran', () => {
+    expect(token(light, 'color-logo-bg')).toBe('#000000');
+    expect(token(dark, 'color-logo-bg')).toBe('#1f1f1f');
+  });
+
+  it('suit aussi le thème sombre automatique, et sert de couleur Tailwind', () => {
+    const auto = css.match(/prefers-color-scheme: dark\)\s*\{[\s\S]*?\{([^}]*)\}/)?.[1] ?? '';
+    expect(auto).toContain('--color-logo-bg: #1f1f1f');
+    expect(css).toContain('--color-logo-bg: var(--color-logo-bg)');
+  });
+});

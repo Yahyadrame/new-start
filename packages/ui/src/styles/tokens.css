@@ -11,6 +11,7 @@
   --color-accent-text: #000000;
   --color-danger: #c8363b;
   --color-danger-solid: #c8363b;
+  --color-logo-bg: #000000;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -23,6 +24,7 @@
     --color-text-muted: #999999;
     --color-accent-text: #ccff00;
     --color-danger: #e5484d;
+    --color-logo-bg: #1f1f1f;
   }
 }
 
@@ -35,6 +37,7 @@
   --color-text-muted: #999999;
   --color-accent-text: #ccff00;
   --color-danger: #e5484d;
+  --color-logo-bg: #1f1f1f;
 }
 
 @theme inline {
@@ -49,6 +52,7 @@
   --color-accent-text: var(--color-accent-text);
   --color-danger: var(--color-danger);
   --color-danger-solid: var(--color-danger-solid);
+  --color-logo-bg: var(--color-logo-bg);
   --font-display: var(--font-space-grotesk), sans-serif;
   --font-sans: var(--font-inter), sans-serif;
 }
