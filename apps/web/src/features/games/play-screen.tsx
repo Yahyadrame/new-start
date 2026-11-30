@@ -13,7 +13,7 @@ export function PlayScreen({
   initialTab = 'games',
 }: Readonly<{ initialTab?: 'games' | 'series' }>) {
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-4 pt-12 pb-28 lg:max-w-2xl lg:pb-10">
+    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-4 pt-12 pb-28 lg:max-w-[1104px] lg:px-8 lg:pb-10">
       <Tabs defaultValue={initialTab} className="flex flex-col gap-5">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <header className="flex items-center justify-between">
