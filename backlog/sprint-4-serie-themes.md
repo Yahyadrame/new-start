@@ -10,6 +10,7 @@
 _L'écran est l'onglet « Série » de « Jouer » (NS-307, NS-308)._
 
 - [ ] Épisode du jour, liste fait / en cours / verrouillé ; déblocage du suivant le lendemain et après la variante libre.
+- [ ] Même présentation que la liste des jeux (décision du 2026-11-30) : miniature, titre, phrase, bouton à droite.
 
 ## NS-403 — Lecteur d'épisode (14) · L
 

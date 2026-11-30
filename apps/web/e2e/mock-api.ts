@@ -168,6 +168,19 @@ export async function signedIn(page: Page) {
       }),
     ),
   );
+  await page.route('**/api/games/true-false/questions*', (r) =>
+    r.fulfill(
+      json([
+        {
+          kind: 'TRUE_FALSE',
+          expressionId: 2,
+          text: 'No way',
+          meaningFr: 'impossible',
+          answer: true,
+        },
+      ]),
+    ),
+  );
   await page.route('**/api/progress', (r) =>
     r.fulfill(
       json({
