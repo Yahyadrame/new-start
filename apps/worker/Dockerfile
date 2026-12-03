@@ -16,6 +16,8 @@ RUN pnpm --filter @newstart/worker build \
  && pnpm --filter @newstart/worker deploy --prod --legacy /out
 
 FROM node:${NODE_VERSION}-alpine AS run
+# npm ne sert pas à l’exécution, et ses dépendances font échouer le scan Trivy.
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 ENV NODE_ENV=production HEARTBEAT_FILE=/app/run/alive
 WORKDIR /app
 RUN mkdir run && chown node:node run

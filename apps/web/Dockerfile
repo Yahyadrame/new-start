@@ -18,6 +18,8 @@ COPY apps/web apps/web
 RUN pnpm --filter @newstart/web build
 
 FROM node:${NODE_VERSION}-alpine AS run
+# npm ne sert pas à l’exécution, et ses dépendances font échouer le scan Trivy.
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0
 WORKDIR /app
 # Sortie « standalone » : serveur + dépendances tracées ; les fichiers statiques sont à copier à part.

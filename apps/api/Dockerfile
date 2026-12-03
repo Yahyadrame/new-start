@@ -22,6 +22,8 @@ RUN pnpm --filter @newstart/shared build \
  && pnpm --filter @newstart/api deploy --prod --legacy /out
 
 FROM node:${NODE_VERSION}-alpine AS run
+# npm ne sert pas à l’exécution, et ses dépendances font échouer le scan Trivy.
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 ENV NODE_ENV=production PORT=4000
 WORKDIR /app
 COPY --from=build --chown=node:node /out/node_modules ./node_modules
