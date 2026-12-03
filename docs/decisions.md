@@ -260,3 +260,11 @@ Choix du porteur du projet, à partir de l'écran « Jeux de réflexion » de Li
 - Fond des logos (1) : noir, gris foncé en thème sombre, dessin vert et blanc. La recommandation était le 1.
 - Deux jeux seulement sont annoncés « Bientôt » : « Quelle réplique ? » et « Dictée express ».
 - La liste des épisodes suivra la même présentation avec la série (NS-402).
+
+## 2026-12-03 — Série : première version en texte (NS-401, NS-402)
+
+Choix du porteur du projet.
+
+- Liste des 7 épisodes et épisode lisible en anglais et en français avec ses expressions (B2, choisi le 2026-11-30). Tous les épisodes sont ouverts : pas de verrouillage dans cette version. Coût : 0 €.
+- Un dessin par épisode, fait dans le code. Pas d'images ni de voix générées pour l'instant.
+- Répliques sans genre pour « Toi » (jours 4 et 5) : « You're new here, right? », « Hey, newbie. Ready to lose? », « Leave my roommate alone. »

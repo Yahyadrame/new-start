@@ -1,0 +1,33 @@
+{
+  "id": "s1e02",
+  "title": "Le café",
+  "summary": "Ta première commande chez Sam, au pied de la résidence.",
+  "sceneType": "cafe",
+  "lines": [
+    { "speaker": "sam", "en": "Good morning! Can I help you?", "fr": "Bonjour ! Je peux vous aider ?" },
+    { "speaker": "toi", "en": "Good morning. Yes, I'd like a coffee, please.", "fr": "Bonjour. Oui, je voudrais un café, s'il vous plaît." },
+    { "speaker": "sam", "en": "Of course. Small or large?", "fr": "Bien sûr. Petit ou grand ?" },
+    { "speaker": "toi", "en": "Hmm… let me see. Large, please.", "fr": "Hmm… voyons. Un grand, s'il vous plaît." },
+    { "speaker": "sam", "en": "Anything else?", "fr": "Autre chose ?" },
+    { "speaker": "toi", "en": "Not yet… How much is it?", "fr": "Pas encore… C'est combien ?" },
+    { "speaker": "sam", "en": "Three fifty. Here you go.", "fr": "Trois cinquante. Tenez." },
+    { "speaker": "toi", "en": "Thank you. Sorry, I don't understand this coin.", "fr": "Merci. Pardon, je ne comprends pas cette pièce." },
+    { "speaker": "sam", "en": "No worries! That's a quarter. You're new here?", "fr": "Pas de souci ! C'est 25 cents. Vous venez d'arriver ?" },
+    { "speaker": "toi", "en": "Yes, I arrived yesterday.", "fr": "Oui, depuis hier." },
+    { "speaker": "sam", "en": "Welcome! Have fun in the city. Oh, and if you need anything, just ask.", "fr": "Bienvenue ! Profitez bien de la ville. Et si vous avez besoin de quoi que ce soit, demandez." },
+    { "speaker": "toi", "en": "That's great. Thanks a lot!", "fr": "C'est super. Merci beaucoup !" }
+  ],
+  "expressions": [
+    { "en": "Can I help you?", "fr": "Je peux vous aider ?", "tip": "Ce que disent tous les serveurs et vendeurs" },
+    { "en": "I'd like…", "fr": "Je voudrais…", "tip": "La formule polie pour commander" },
+    { "en": "Of course", "fr": "Bien sûr", "tip": "Pour accepter sans hésiter" },
+    { "en": "Anything else?", "fr": "Autre chose ?", "tip": "Réponses : « That's all » ou « Not yet »" },
+    { "en": "How much?", "fr": "Combien ?", "tip": "« How much is it? » = c'est combien ?" },
+    { "en": "Here you go", "fr": "Tenez, voilà", "tip": "Quand on donne quelque chose" },
+    { "en": "I don't understand", "fr": "Je ne comprends pas", "tip": "Sans honte : c'est la phrase qui sauve" },
+    { "en": "Have fun", "fr": "Amuse-toi bien", "tip": "Pour souhaiter un bon moment" }
+  ],
+  "roleplay": {"userRole": "toi", "aiRoles": ["sam"], "goal": "Demander un prix et dire « I don't understand » au moins une fois."},
+  "variant": {"prompt": "Le café est bondé et Sam parle très vite. Fais-le répéter et commande pour Jade aussi."},
+  "teaser": "Un garçon entre, double toute la file et dit : « The usual, Sam. » Sam soupire : « Hi, Leo. »"
+}

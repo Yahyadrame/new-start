@@ -5,6 +5,7 @@ coverage
 .turbo
 pnpm-lock.yaml
 data
+content
 design
 docs
 backlog

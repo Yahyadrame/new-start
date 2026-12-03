@@ -1,0 +1,33 @@
+{
+  "id": "s1e03",
+  "title": "La coloc",
+  "summary": "Un soir dans la cuisine, Jade fait des pâtes.",
+  "sceneType": "flatshare",
+  "lines": [
+    { "speaker": "jade", "en": "Hey! What's up?", "fr": "Salut ! Quoi de neuf ?" },
+    { "speaker": "toi", "en": "Not much. I'm tired… and I'm hungry.", "fr": "Pas grand-chose. J'ai sommeil… et j'ai faim." },
+    { "speaker": "jade", "en": "Come here, I made pasta. You know, my famous pasta.", "fr": "Viens, j'ai fait des pâtes. Tu sais, mes fameuses pâtes." },
+    { "speaker": "toi", "en": "Really? That's cool.", "fr": "Vraiment ? Trop bien." },
+    { "speaker": "jade", "en": "So, you met Leo, right?", "fr": "Alors, tu as rencontré Leo, c'est ça ?" },
+    { "speaker": "toi", "en": "I don't know… I think so. At the café.", "fr": "Je ne sais pas… je crois. Au café." },
+    { "speaker": "jade", "en": "Yeah. He's… I mean, he's smart. But he thinks he's the best.", "fr": "Ouais. Il est… enfin, il est intelligent. Mais il se croit le meilleur." },
+    { "speaker": "toi", "en": "I see.", "fr": "Je vois." },
+    { "speaker": "jade", "en": "Don't worry. You're gonna be fine. Oh no, the pasta!", "fr": "T'inquiète. Ça va aller. Oh non, les pâtes !" },
+    { "speaker": "toi", "en": "Are you okay?", "fr": "Ça va ?" },
+    { "speaker": "jade", "en": "Yeah, yeah. Come on, let's eat.", "fr": "Oui, oui. Allez, on mange." },
+    { "speaker": "toi", "en": "Good idea.", "fr": "Bonne idée." }
+  ],
+  "expressions": [
+    { "en": "What's up?", "fr": "Quoi de neuf ?", "tip": "Réponse naturelle : « Not much »" },
+    { "en": "You know", "fr": "Tu sais, tu vois", "tip": "Remplit les silences" },
+    { "en": "I mean", "fr": "Je veux dire, enfin", "tip": "Pour corriger ou préciser ce qu'on dit" },
+    { "en": "I don't know", "fr": "Je ne sais pas", "tip": "À l'oral on entend souvent « I dunno »" },
+    { "en": "I see", "fr": "Je vois", "tip": "Montre qu'on suit, sans rien ajouter" },
+    { "en": "Don't worry", "fr": "Ne t'inquiète pas", "tip": "Pour rassurer" },
+    { "en": "Oh no", "fr": "Oh non", "tip": "Réaction à un petit problème" },
+    { "en": "Come on", "fr": "Allez !", "tip": "Pour motiver, ou pour protester" }
+  ],
+  "roleplay": {"userRole": "toi", "aiRoles": ["jade"], "goal": "Raconter ta journée avec « you know » et « I mean » au moins une fois chacun."},
+  "variant": {"prompt": "Cette fois, c'est Jade qui a passé une mauvaise journée. Pose-lui des questions et rassure-la."},
+  "teaser": "Ton téléphone vibre. Un message de Mrs. Carter : « Welcome meeting tomorrow, 9 a.m. Don't be late. »"
+}
