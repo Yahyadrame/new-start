@@ -15,6 +15,8 @@ COPY packages/shared/package.json packages/shared/
 RUN pnpm install --frozen-lockfile --filter @newstart/web...
 COPY packages packages
 COPY apps/web apps/web
+# La série est lue dans content/ au build (NS-402).
+COPY content content
 RUN pnpm --filter @newstart/web build
 
 FROM node:${NODE_VERSION}-alpine AS run
