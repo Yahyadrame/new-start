@@ -21,6 +21,7 @@ for (const [path, heading] of [
   ['/play', 'Jouer'],
   ['/chats/jade', 'Conversation'],
   ['/play?tab=series', 'Série'],
+  ['/series/s1e01', "L'arrivée"],
   ['/plans', 'Abonnement'],
   ['/terms', "Conditions d'utilisation"],
   ['/privacy', 'Politique de confidentialité'],

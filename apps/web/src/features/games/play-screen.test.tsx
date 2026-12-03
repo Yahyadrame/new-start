@@ -30,12 +30,11 @@ describe('PlayScreen', () => {
     expect(screen.getByText('barre du bas')).toBeTruthy();
   });
 
-  it('annonce la série comme « Bientôt »', () => {
-    render(<PlayScreen />);
+  it('montre dans l’onglet Série ce que la page lui passe', () => {
+    render(<PlayScreen series={<p>liste des épisodes</p>} />);
     open(t.series);
     const panel = screen.getByRole('tabpanel', { name: t.series });
-    expect(panel.textContent).toContain(fr.comingSoon.badge);
-    expect(panel.textContent).toContain(t.seriesSoon);
+    expect(panel.textContent).toBe('liste des épisodes');
   });
 
   it('garde les jeux en place, masqués, pendant un passage par la série', () => {

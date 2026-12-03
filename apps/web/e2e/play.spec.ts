@@ -47,3 +47,13 @@ test('la liste passe à droite du défi sur ordinateur, dessous sur mobile', asy
     expect(list.x).toBeGreaterThan(daily.x + daily.width);
   else expect(list.y).toBeGreaterThan(daily.y + daily.height);
 });
+
+test('« Lire » ouvre l’épisode, « Retour à la série » ramène à la liste', async ({ page }) => {
+  await signedIn(page);
+  await page.goto('/play?tab=series');
+  await page.getByRole('link', { name: /^Lire\s:\sL'arrivée$/ }).click();
+  await expect(page.getByRole('heading', { level: 1, name: "L'arrivée" })).toBeVisible();
+  await expect(page.getByText('Hey! You must be the new roommate.')).toBeVisible();
+  await page.getByRole('link', { name: 'Retour à la série' }).click();
+  await expect(page.getByRole('tab', { name: 'Série' })).toHaveAttribute('aria-selected', 'true');
+});

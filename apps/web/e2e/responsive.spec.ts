@@ -8,6 +8,7 @@ const SCREENS = [
   '/progress',
   '/play',
   '/play?tab=series',
+  '/series/s1e01',
   '/notifications',
   '/profile',
   '/profile/notifications',
