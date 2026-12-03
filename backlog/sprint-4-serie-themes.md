@@ -15,7 +15,7 @@ _Première version (B2, décisions du 2026-11-30 et du 2026-12-03) : texte seul,
 
 - [x] Liste des 7 épisodes, présentée comme les jeux : dessin, jour, titre, phrase, « Lire ».
 - [x] Page de lecture `/series/[episodeId]` : répliques en anglais et en français, expressions, teaser, « [prénom] » remplacé.
-- [ ] Épisode du jour, fait / en cours / verrouillé ; déblocage du suivant le lendemain et après la variante libre.
+- [x] Fait / ouvert / fermé ; « J'ai terminé » ouvre le suivant le lendemain. L'état « en cours » et le déblocage après la variante libre viendront avec NS-403.
 
 ## NS-403 — Lecteur d'épisode (14) · L
 
@@ -24,6 +24,7 @@ _Première version (B2, décisions du 2026-11-30 et du 2026-12-03) : texte seul,
 - [ ] Étape Répéter : enregistrement de l'utilisateur et comparaison simple (STT + similarité ; note de prononciation détaillée en V2).
 - [ ] Étapes Jouer la scène et Variante libre : conversation guidée avec l'agent du personnage, objectif affiché.
 - [ ] Teaser de fin.
+- [ ] État « en cours » dans la liste ; le suivant s'ouvre après la variante libre (repris de NS-402).
 
 ## NS-404 — Écran Explorer les thèmes (12) · M
 
