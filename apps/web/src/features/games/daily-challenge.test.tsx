@@ -36,6 +36,13 @@ describe('DailyChallenge', () => {
     expect(screen.queryByText(t.done)).toBeNull();
   });
 
+  it('affiche la carte citron avec un bouton noir', async () => {
+    render(<DailyChallenge />);
+    const button = await screen.findByRole('button', { name: t.play });
+    expect(button.className).toContain('bg-black');
+    expect(button.closest('section')?.className).toContain('bg-accent');
+  });
+
   it('marque le défi comme terminé et propose de le rejouer', async () => {
     fetchDaily.mockResolvedValue({ done: true, questions: [question] });
     render(<DailyChallenge />);

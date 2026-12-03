@@ -9,7 +9,7 @@ _Fonctions pures dans `packages/shared/src/game-questions.ts` (faites, 2026-11-2
 
 ## NS-302 — Écran Jeux (7) · S
 
-- [ ] Défi du jour, série de jours, grille ; les jeux V2 affichés comme « Bientôt ». _Série de jours faite le 2026-11-21 (ligne sous le titre, lue dans le progrès). Jeux à venir annoncés « Bientôt ». Défi du jour : API faite (`GET /games/daily`, `POST /games/daily/results`, bonus de 20 XP la première fois du jour) ; reste la carte sur l'écran Jeux. Liste des jeux et deux colonnes sur ordinateur faites le 2026-11-30 : un logo par jeu, « Jouer » ouvre la partie à la place de la liste, deux jeux annoncés « Bientôt ». Reste le style des cartes « Défi du jour » et « À réviser » de la maquette (<https://claude.ai/artifact/ADnaFktHuH1hw4uG4vfKMh>)._
+- [x] Défi du jour, série de jours, grille ; les jeux V2 affichés comme « Bientôt ». _Série de jours faite le 2026-11-21 (ligne sous le titre, lue dans le progrès). Jeux à venir annoncés « Bientôt ». Défi du jour : API faite (`GET /games/daily`, `POST /games/daily/results`, bonus de 20 XP la première fois du jour) ; reste la carte sur l'écran Jeux. Liste des jeux et deux colonnes sur ordinateur faites le 2026-11-30 : un logo par jeu, « Jouer » ouvre la partie à la place de la liste, deux jeux annoncés « Bientôt ». Cartes « Défi du jour » (citron, bouton noir) et « À réviser » (ligne bordée) reprises de la maquette le 2026-12-03 (<https://claude.ai/artifact/ADnaFktHuH1hw4uG4vfKMh>)._
 
 ## NS-303 — Jeu en cours (8) · L
 

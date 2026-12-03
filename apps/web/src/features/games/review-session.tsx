@@ -115,16 +115,18 @@ export function ReviewSession() {
   return (
     <section
       aria-labelledby="review-title"
-      className="flex flex-col gap-3 rounded-3xl border border-line bg-surface-1 p-4"
+      className="flex items-center gap-3 rounded-2xl border border-line py-3 pr-3 pl-4"
     >
-      <h2 id="review-title" className="font-display text-xl font-bold">
-        {t.title}
-      </h2>
-      <p className="text-[15px] text-text-muted">
-        {n === 0 ? t.none : n === 1 ? t.one : t.count.replace('{n}', String(n))}
-      </p>
+      <div className="min-w-0 flex-1">
+        <h2 id="review-title" className="text-[15px] font-semibold">
+          {t.title}
+        </h2>
+        <p className="mt-0.5 text-[13px] leading-snug text-text-muted">
+          {n === 0 ? t.none : n === 1 ? t.one : t.count.replace('{n}', String(n))}
+        </p>
+      </div>
       {n > 0 && (
-        <Button className="min-h-11" onClick={() => setPlaying(true)}>
+        <Button variant="outline" className="shrink-0 text-sm" onClick={() => setPlaying(true)}>
           {t.start}
         </Button>
       )}

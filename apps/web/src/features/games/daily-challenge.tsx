@@ -73,7 +73,7 @@ export function DailyChallenge() {
   return (
     <section
       aria-labelledby="daily-title"
-      className="flex flex-col gap-3 rounded-3xl border border-line bg-surface-1 p-4"
+      className="flex flex-col gap-2.5 rounded-2xl bg-accent p-4 text-on-accent"
     >
       <div className="flex items-center justify-between gap-2">
         <h2 id="daily-title" className="font-display text-xl font-bold">
@@ -81,8 +81,12 @@ export function DailyChallenge() {
         </h2>
         {daily.done && <Badge variant="neutral">{t.done}</Badge>}
       </div>
-      <p className="text-[15px] text-text-muted">{daily.done ? t.doneHint : t.intro}</p>
-      <Button className="min-h-11" onClick={() => setPlaying(true)}>
+      <p className="text-sm leading-snug">{daily.done ? t.doneHint : t.intro}</p>
+      {/* Noir dans les deux thèmes, contour de focus compris : le fond de la carte reste citron. */}
+      <Button
+        className="bg-black text-white focus-visible:outline-black"
+        onClick={() => setPlaying(true)}
+      >
         {daily.done ? t.replay : t.play}
       </Button>
     </section>

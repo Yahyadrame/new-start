@@ -573,7 +573,7 @@
     },
     "daily": {
       "title": "Défi du jour",
-      "intro": "Dix questions, les mêmes pour tout le monde aujourd'hui. Le bonus de 20 XP se gagne une fois par jour.",
+      "intro": "Dix questions, les mêmes pour tout le monde. Bonus de 20 XP.",
       "play": "Jouer le défi",
       "done": "Défi terminé aujourd'hui",
       "doneHint": "Tu peux le rejouer, sans nouveau bonus. Le prochain arrive demain.",
