@@ -535,6 +535,18 @@
     "series": "Série",
     "seriesSoon": "La série n'est pas encore prête. Les jeux sont dans l'onglet à côté."
   },
+  "series": {
+    "yourName": "ton prénom",
+    "back": "Retour à la série",
+    "expressions": "Expressions",
+    "speakers": {
+      "toi": "Toi",
+      "jade": "Jade",
+      "sam": "Sam",
+      "leo": "Leo",
+      "carter": "Mrs. Carter"
+    }
+  },
   "games": {
     "review": {
       "title": "À réviser",
