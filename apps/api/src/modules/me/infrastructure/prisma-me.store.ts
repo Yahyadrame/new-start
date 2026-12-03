@@ -68,6 +68,7 @@ export class PrismaMeStore implements MeStore {
           select: { position: true, text: true, createdAt: true },
           orderBy: { position: 'asc' },
         },
+        episodes: { select: { episodeId: true, completedDay: true } },
         conversations: {
           select: {
             createdAt: true,
