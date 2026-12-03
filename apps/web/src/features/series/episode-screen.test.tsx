@@ -9,6 +9,7 @@ const router = { replace };
 vi.mock('next/navigation', () => ({ useRouter: () => router }));
 const ensureSession = vi.fn();
 vi.mock('../../shared/auth/session', () => ({ ensureSession }));
+vi.mock('./finish-episode', () => ({ FinishEpisode: () => null }));
 const { EpisodeScreen } = await import('./episode-screen');
 
 const episode = EPISODES[0] as Episode;

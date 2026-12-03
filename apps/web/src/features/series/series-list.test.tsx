@@ -1,9 +1,14 @@
 import type { Episode } from '@newstart/shared';
 import { cleanup, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import fr from '../../shared/i18n/fr.json';
 import { EPISODES } from './episodes';
-import { SeriesList } from './series-list';
+
+const ensureSession = vi.fn(async (): Promise<unknown> => null);
+vi.mock('../../shared/auth/session', () => ({ ensureSession }));
+const fetchSeries = vi.fn();
+vi.mock('./series-api', () => ({ fetchSeries }));
+const { SeriesList } = await import('./series-list');
 
 const first = EPISODES[0] as Episode;
 
@@ -32,5 +37,18 @@ describe('SeriesList', () => {
     const drawings = [...container.querySelectorAll('svg')];
     expect(drawings.every((svg) => svg.getAttribute('aria-hidden') === 'true')).toBe(true);
     expect(new Set(drawings.map((svg) => svg.innerHTML)).size).toBe(7);
+  });
+
+  it('marque l’épisode terminé et ferme celui qui n’est pas ouvert', async () => {
+    ensureSession.mockResolvedValueOnce({ accessToken: 'jeton' });
+    fetchSeries.mockResolvedValue({ s1e01: 'done', s1e02: 'locked' });
+    render(<SeriesList />);
+    expect(await screen.findByText(fr.series.done)).toBeTruthy();
+    const second = EPISODES[1] as Episode;
+    const locked = screen.getByRole('button', {
+      name: fr.series.lockedLabel.replace('{title}', second.title),
+    });
+    expect(locked.hasAttribute('disabled')).toBe(true);
+    expect(screen.getAllByRole('link')).toHaveLength(6);
   });
 });

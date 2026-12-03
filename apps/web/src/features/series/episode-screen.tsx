@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { ensureSession } from '../../shared/auth/session';
 import fr from '../../shared/i18n/fr.json';
+import { FinishEpisode } from './finish-episode';
 
 const t = fr.series;
 const heading = 'text-xs font-semibold tracking-[0.08em] text-text-muted uppercase';
@@ -69,6 +70,7 @@ export function EpisodeScreen({ episode }: Readonly<{ episode: Episode }>) {
         </ul>
       </section>
       <p className="rounded-2xl bg-surface-1 p-4">{fill(episode.teaser)}</p>
+      <FinishEpisode id={episode.id} />
     </main>
   );
 }
