@@ -18,6 +18,9 @@ describe.each(['api', 'worker', 'web'])('apps/%s/Dockerfile', (app) => {
   it('déclare un HEALTHCHECK dans l’étape finale', () => {
     expect(finalStage).toMatch(/^HEALTHCHECK /m);
   });
+  it("retire npm de l'image finale", () => {
+    expect(finalStage).toContain('rm -rf /usr/local/lib/node_modules/npm');
+  });
   it('installe avec le lockfile figé', () => {
     expect(file).toContain('pnpm install --frozen-lockfile');
   });
