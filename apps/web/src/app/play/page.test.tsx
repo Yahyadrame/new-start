@@ -24,6 +24,7 @@ describe('/play', () => {
   it('ouvre l’onglet Série avec ?tab=series', async () => {
     await renderPage('series');
     expect(selected()).toBe(fr.play.series);
+    expect(screen.getAllByRole('link', { name: /^Lire/ })).toHaveLength(7);
   });
 
   it('retombe sur Jeux pour un onglet inconnu', async () => {

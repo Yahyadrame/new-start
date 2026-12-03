@@ -1,6 +1,7 @@
 'use client';
 
-import { Badge, Tabs, TabsContent, TabsList, TabsTrigger } from '@newstart/ui';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@newstart/ui';
+import type { ReactNode } from 'react';
 import fr from '../../shared/i18n/fr.json';
 import { BottomNav, NotificationsBell } from '../../shared/navigation';
 import { GamesTab } from './games-tab';
@@ -11,7 +12,8 @@ const segment = 'flex-1 data-[state=active]:bg-bg data-[state=active]:text-text'
 /** Onglet « Jouer » : les jeux et la série au même endroit (NS-308). */
 export function PlayScreen({
   initialTab = 'games',
-}: Readonly<{ initialTab?: 'games' | 'series' }>) {
+  series,
+}: Readonly<{ initialTab?: 'games' | 'series'; series?: ReactNode }>) {
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-4 pt-12 pb-28 lg:max-w-[1104px] lg:px-8 lg:pb-10">
       <Tabs defaultValue={initialTab} className="flex flex-col gap-5">
@@ -35,9 +37,9 @@ export function PlayScreen({
         <TabsContent value="games" forceMount className="mt-0 data-[state=inactive]:hidden">
           <GamesTab />
         </TabsContent>
-        <TabsContent value="series" className="mt-0 flex flex-col items-start gap-3">
-          <Badge variant="neutral">{fr.comingSoon.badge}</Badge>
-          <p className="text-text-muted">{t.seriesSoon}</p>
+        {/* La série est une autre fonctionnalité : la page la passe ici. */}
+        <TabsContent value="series" className="mt-0 lg:max-w-2xl">
+          {series}
         </TabsContent>
       </Tabs>
       <BottomNav />

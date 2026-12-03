@@ -11,8 +11,11 @@ _Décidé le 2026-12-03 : d'abord le texte (JSON et schéma `Episode`), images e
 
 _L'écran est l'onglet « Série » de « Jouer » (NS-307, NS-308)._
 
-- [ ] Épisode du jour, liste fait / en cours / verrouillé ; déblocage du suivant le lendemain et après la variante libre.
-- [ ] Même présentation que la liste des jeux (décision du 2026-11-30) : miniature, titre, phrase, bouton à droite.
+_Première version (B2, décisions du 2026-11-30 et du 2026-12-03) : texte seul, tous les épisodes ouverts._
+
+- [x] Liste des 7 épisodes, présentée comme les jeux : dessin, jour, titre, phrase, « Lire ».
+- [x] Page de lecture `/series/[episodeId]` : répliques en anglais et en français, expressions, teaser, « [prénom] » remplacé.
+- [ ] Épisode du jour, fait / en cours / verrouillé ; déblocage du suivant le lendemain et après la variante libre.
 
 ## NS-403 — Lecteur d'épisode (14) · L
 

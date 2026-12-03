@@ -532,10 +532,13 @@
   "play": {
     "title": "Jouer",
     "games": "Jeux",
-    "series": "Série",
-    "seriesSoon": "La série n'est pas encore prête. Les jeux sont dans l'onglet à côté."
+    "series": "Série"
   },
   "series": {
+    "list": "Semaine 1",
+    "day": "Jour {n}",
+    "read": "Lire",
+    "readLabel": "Lire : {title}",
     "yourName": "ton prénom",
     "back": "Retour à la série",
     "expressions": "Expressions",
