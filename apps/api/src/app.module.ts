@@ -12,6 +12,7 @@ import { PlansModule } from './modules/plans/plans.module.js';
 import { ProgressModule } from './modules/progress/progress.module.js';
 import { NotebookModule } from './modules/notebook/notebook.module.js';
 import { ReviewsModule } from './modules/reviews/reviews.module.js';
+import { SeriesModule } from './modules/series/series.module.js';
 import { HealthModule } from './modules/health/health.module.js';
 import { ConversationsModule } from './modules/conversations/conversations.module.js';
 import { ContactAvatarsModule } from './modules/contact-avatars/contact-avatars.module.js';
@@ -51,6 +52,7 @@ import { PrismaModule } from './shared/prisma/prisma.module.js';
     ReviewsModule,
     GamesModule,
     ProgressModule,
+    SeriesModule,
     NotificationsModule,
   ],
   // Sans Sentry.init, le filtre renvoie les erreurs comme Nest le fait déjà : rien n'est envoyé.

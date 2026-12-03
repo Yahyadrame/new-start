@@ -86,6 +86,7 @@ model User {
   activities        DailyActivity[]
   notifications     NotificationLog[]
   pushSubscriptions PushSubscription[]
+  episodes          EpisodeProgress[]
 }
 
 model AuthIdentity {
@@ -349,6 +350,19 @@ model DailyActivity {
   user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, day])
+}
+
+/// Épisode de la série terminé ; `completedDay` (jour local) décide de l'ouverture du suivant.
+model EpisodeProgress {
+  id           String   @id @default(uuid(7)) @db.Uuid
+  userId       String   @db.Uuid
+  episodeId    String
+  completedDay DateTime @db.Date
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, episodeId])
 }
 
 /// Journal des notifications : un rappel par personne et par jour au plus (clé unique), et liste de l'écran Notifications.

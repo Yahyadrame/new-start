@@ -268,3 +268,11 @@ Choix du porteur du projet.
 - Liste des 7 épisodes et épisode lisible en anglais et en français avec ses expressions (B2, choisi le 2026-11-30). Tous les épisodes sont ouverts : pas de verrouillage dans cette version. Coût : 0 €.
 - Un dessin par épisode, fait dans le code. Pas d'images ni de voix générées pour l'instant.
 - Répliques sans genre pour « Toi » (jours 4 et 5) : « You're new here, right? », « Hey, newbie. Ready to lose? », « Leave my roommate alone. »
+
+## 2026-12-03 — Série jour par jour (NS-402)
+
+Choix du porteur du projet.
+
+- Un épisode est « fait » quand la personne appuie sur « J'ai terminé » en bas de la page (choix 1, aussi recommandé). Il rapporte 30 XP, une seule fois.
+- Le suivant s'ouvre le lendemain, dans le fuseau de la personne. Cela remplace « tous les épisodes ouverts » de la première version.
+- La variante libre (NS-403) s'ajoutera à la condition quand elle existera. Coût : 0 €.

@@ -112,6 +112,7 @@ describe('PrismaMeStore', () => {
     expect(args.omit).toEqual({ id: true, updatedAt: true });
     expect(Object.keys(args.include).sort()).toEqual([
       'conversations',
+      'episodes',
       'identities',
       'levelAnswers',
     ]);

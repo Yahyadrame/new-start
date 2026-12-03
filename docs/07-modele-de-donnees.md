@@ -17,7 +17,7 @@ Base : PostgreSQL 16. ORM : Prisma. Identifiants : UUID v7 (triables dans le tem
 | `Expression`, `Word`              | Le noyau (depuis `data/*.csv`)                                                        | —                                          |
 | `NotebookEntry`                   | Carnet personnel                                                                      | n–1 User                                   |
 | `ReviewCard`                      | Carte de révision FSRS par utilisateur et expression                                  | n–1 User, Expression                       |
-| `Episode`, `EpisodeProgress`      | Série et avancement                                                                   | —                                          |
+| `EpisodeProgress`                 | Épisodes terminés et leur jour (texte dans `content/`)                                | n–1 User                                   |
 | `GameSession`, `GameAnswer`       | Parties et réponses                                                                   | n–1 User                                   |
 | `DailyActivity`                   | Agrégat par jour : minutes parlées, messages, XP                                      | n–1 User                                   |
 | `Plan`, `Subscription`, `Payment` | Offres, abonnements, paiements                                                        | n–1 User                                   |
