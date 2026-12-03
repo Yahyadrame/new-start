@@ -46,22 +46,22 @@ Les dialogues complets des 7 épisodes sont dans le document « Semaine 1 — Sc
 
 **Format d'un épisode** (`content/series/s1/eNN.json`) :
 
+Schéma : `Episode` dans `packages/shared`. Chaque expression porte `en`, `fr` (sens réel) et `tip` ; `summary` est la phrase affichée dans la liste. `durationSec`, `startMs` et `endMs` seront ajoutés avec les voix (NS-401).
+
 ```json
 {
   "id": "s1e04",
   "title": "Le rival",
+  "summary": "Leo te barre le passage juste avant la réunion de 9 h.",
   "sceneType": "rival",
-  "durationSec": 58,
   "lines": [
     {
       "speaker": "leo",
-      "en": "Hey. You're the new guy, right?",
-      "fr": "Hé. C'est toi le nouveau, non ?",
-      "startMs": 0,
-      "endMs": 2400
+      "en": "Hey. You're new here, right?",
+      "fr": "Hé. Tu viens d'arriver, non ?"
     }
   ],
-  "expressions": ["Excuse me", "What do you mean?", "Good luck"],
+  "expressions": [{ "en": "Excuse me", "fr": "Excusez-moi, pardon", "tip": "Pour passer poliment" }],
   "roleplay": {
     "userRole": "toi",
     "aiRoles": ["leo"],

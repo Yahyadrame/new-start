@@ -1,0 +1,29 @@
+{
+  "id": "s1e04",
+  "title": "Le rival",
+  "summary": "Leo te barre le passage juste avant la réunion de 9 h.",
+  "sceneType": "rival",
+  "lines": [
+    { "speaker": "leo", "en": "Hey. You're new here, right?", "fr": "Hé. Tu viens d'arriver, non ?" },
+    { "speaker": "toi", "en": "Yes. Excuse me, I'm late.", "fr": "Oui. Pardon, je suis en retard." },
+    { "speaker": "leo", "en": "Wait a minute. What do you want here?", "fr": "Attends une minute. Qu'est-ce que tu viens chercher ici ?" },
+    { "speaker": "toi", "en": "What do you mean? I have a scholarship, like you.", "fr": "Comment ça ? J'ai une bourse, comme toi." },
+    { "speaker": "leo", "en": "Really? Okay… good luck. You're gonna need it.", "fr": "Ah oui ? D'accord… bonne chance. Tu vas en avoir besoin." },
+    { "speaker": "toi", "en": "Thank you. And you? Are you ready?", "fr": "Merci. Et toi ? Tu es prêt ?" },
+    { "speaker": "leo", "en": "Me? I'm always ready.", "fr": "Moi ? Je suis toujours prêt." },
+    { "speaker": "toi", "en": "That's great. See you later.", "fr": "Tant mieux. À plus tard." },
+    { "speaker": "leo", "en": "Hey! Not so fast. What's your name?", "fr": "Hé ! Pas si vite. Tu t'appelles comment ?" },
+    { "speaker": "toi", "en": "[prénom]. Remember it.", "fr": "[prénom]. Retiens-le." }
+  ],
+  "expressions": [
+    { "en": "Excuse me", "fr": "Excusez-moi, pardon", "tip": "Pour passer ou interpeller poliment" },
+    { "en": "What do you mean?", "fr": "Comment ça ?", "tip": "Pour demander une précision, ou se défendre" },
+    { "en": "Good luck", "fr": "Bonne chance", "tip": "Sincère ou ironique selon le ton" },
+    { "en": "Are you ready?", "fr": "Tu es prêt ?", "tip": "Réponse : « I'm ready »" },
+    { "en": "See you later", "fr": "À plus tard", "tip": "Pour clore une conversation" },
+    { "en": "I'm late", "fr": "Je suis en retard", "tip": "Excuse universelle pour partir vite" }
+  ],
+  "roleplay": {"userRole": "toi", "aiRoles": ["leo"], "goal": "Rester poli sans te laisser faire, et partir avec « See you later »."},
+  "variant": {"prompt": "Leo se moque de ton accent. Réponds avec calme et confiance."},
+  "teaser": "Mrs. Carter annonce : « One of you will present the program at Friday's party. » Leo lève la main… et toi aussi."
+}

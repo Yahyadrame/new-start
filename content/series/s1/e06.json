@@ -1,0 +1,30 @@
+{
+  "id": "s1e06",
+  "title": "Le sac perdu",
+  "summary": "La nuit, ton sac et ton passeport ont disparu.",
+  "sceneType": "adventure",
+  "lines": [
+    { "speaker": "toi", "en": "Oh no, my bag! My passport is in it!", "fr": "Oh non, mon sac ! Mon passeport est dedans !" },
+    { "speaker": "jade", "en": "Okay, calm down. What happened?", "fr": "Bon, calme-toi. Qu'est-ce qui s'est passé ?" },
+    { "speaker": "toi", "en": "I don't know! It was here. I need your help.", "fr": "Je ne sais pas ! Il était là. J'ai besoin de ton aide." },
+    { "speaker": "jade", "en": "Don't worry, we'll find it. Hurry up, come with me.", "fr": "T'inquiète, on va le retrouver. Vite, viens avec moi." },
+    { "speaker": "toi", "en": "Wait! Look at that. A man with a blue bag!", "fr": "Attends ! Regarde ça. Un homme avec un sac bleu !" },
+    { "speaker": "jade", "en": "Are you sure?", "fr": "C'est sûr ?" },
+    { "speaker": "toi", "en": "Yes! Excuse me! Sir! Stop!", "fr": "Oui ! Excusez-moi ! Monsieur ! Arrêtez !" },
+    { "speaker": "sam", "en": "Whoa! Relax, it's me. I found your bag at the party. Here you go.", "fr": "Ouh là ! Du calme, c'est moi. J'ai trouvé ton sac à la fête. Tiens." },
+    { "speaker": "toi", "en": "Thank god! Thank you so much, Sam.", "fr": "Dieu merci ! Merci beaucoup, Sam." },
+    { "speaker": "sam", "en": "No problem. But… somebody opened it.", "fr": "De rien. Mais… quelqu'un l'a ouvert." }
+  ],
+  "expressions": [
+    { "en": "What happened?", "fr": "Qu'est-ce qui s'est passé ?", "tip": "La question de base dans toute crise" },
+    { "en": "I need your help", "fr": "J'ai besoin de ton aide", "tip": "Phrase de survie à connaître par cœur" },
+    { "en": "Hurry up", "fr": "Dépêche-toi", "tip": "Ton pressant, entre amis" },
+    { "en": "Come with me", "fr": "Viens avec moi", "tip": "Pour entraîner quelqu'un" },
+    { "en": "Look at that", "fr": "Regarde ça", "tip": "Pour attirer l'attention" },
+    { "en": "Are you sure?", "fr": "Tu es sûr ?", "tip": "Pour vérifier avant d'agir" },
+    { "en": "Thank god", "fr": "Dieu merci", "tip": "Soulagement, très fréquent" }
+  ],
+  "roleplay": {"userRole": "toi", "aiRoles": ["jade", "sam"], "goal": "Décrire le sac (couleur, taille) avec des mots simples."},
+  "variant": {"prompt": "Va à l'accueil de l'université signaler la perte. Explique ce qui s'est passé et demande de l'aide."},
+  "teaser": "Dans le sac, il manque une seule chose : la lettre de recommandation pour l'entretien de demain."
+}

@@ -1,0 +1,33 @@
+{
+  "id": "s1e01",
+  "title": "L'arrivée",
+  "summary": "Jade ouvre la porte de la résidence.",
+  "sceneType": "meeting",
+  "lines": [
+    { "speaker": "jade", "en": "Hey! You must be the new roommate.", "fr": "Salut ! C'est toi qui emménages, non ?" },
+    { "speaker": "toi", "en": "Hi! Yes, that's right.", "fr": "Salut ! Oui, c'est ça." },
+    { "speaker": "jade", "en": "Nice to meet you. I'm Jade. What's your name?", "fr": "Enchantée. Moi, c'est Jade. Comment tu t'appelles ?" },
+    { "speaker": "toi", "en": "I'm [prénom]. Nice to meet you too.", "fr": "Je m'appelle [prénom]. Moi de même." },
+    { "speaker": "jade", "en": "Come in, come in! How are you? Long trip?", "fr": "Entre, entre ! Comment ça va ? Long voyage ?" },
+    { "speaker": "toi", "en": "I'm fine, thank you. A little tired.", "fr": "Ça va, merci. Un peu de fatigue." },
+    { "speaker": "jade", "en": "Oh my god, your bag is huge! Let me help.", "fr": "Oh là là, ton sac est énorme ! Laisse-moi t'aider." },
+    { "speaker": "toi", "en": "Thank you so much.", "fr": "Merci beaucoup." },
+    { "speaker": "jade", "en": "No problem. So… where are you from?", "fr": "De rien. Alors… tu viens d'où ?" },
+    { "speaker": "toi", "en": "I'm from Senegal. What about you?", "fr": "Je viens du Sénégal. Et toi ?" },
+    { "speaker": "jade", "en": "Chicago. Okay, here's your room. Sorry, it's small.", "fr": "De Chicago. Voilà ta chambre. Désolée, elle est petite." },
+    { "speaker": "toi", "en": "It's okay. I like it.", "fr": "Ce n'est pas grave. Elle me plaît." }
+  ],
+  "expressions": [
+    { "en": "Nice to meet you", "fr": "Ravi de te rencontrer", "tip": "Réponse : « Nice to meet you too »" },
+    { "en": "What's your name?", "fr": "Comment tu t'appelles ?", "tip": "Réponse courte : « I'm… »" },
+    { "en": "How are you?", "fr": "Comment vas-tu ?", "tip": "Réponse naturelle : « I'm fine, thanks »" },
+    { "en": "What about you?", "fr": "Et toi ?", "tip": "Pour relancer, la base d'une conversation" },
+    { "en": "Thank you so much", "fr": "Merci beaucoup", "tip": "Plus chaleureux que « thank you »" },
+    { "en": "No problem", "fr": "Pas de problème, de rien", "tip": "Réponse la plus courante à un merci" },
+    { "en": "It's okay", "fr": "Ce n'est pas grave", "tip": "Pour rassurer quelqu'un" },
+    { "en": "Oh my god", "fr": "Oh là là !", "tip": "Surprise, très fréquent à l'oral" }
+  ],
+  "roleplay": {"userRole": "toi", "aiRoles": ["jade"], "goal": "Te présenter et poser au moins une question en retour."},
+  "variant": {"prompt": "Sam, le barista, t'accueille dans le hall par erreur. Il te pose 3 questions sur toi."},
+  "teaser": "En partant, Jade lance : « Oh, and be careful with Leo. » Qui est Leo ?"
+}

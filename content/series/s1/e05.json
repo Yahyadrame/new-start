@@ -1,0 +1,32 @@
+{
+  "id": "s1e05",
+  "title": "La fête",
+  "summary": "La soirée de bienvenue, et ton discours qui approche.",
+  "sceneType": "party",
+  "lines": [
+    { "speaker": "jade", "en": "You look great! Are you ready for your speech?", "fr": "Tu es superbe ! C'est bon pour ton discours ?" },
+    { "speaker": "toi", "en": "I think so… Oh my god, there are so many people.", "fr": "Je crois… Oh là là, il y a tellement de monde." },
+    { "speaker": "jade", "en": "Relax. You can do it.", "fr": "Détends-toi. Tu peux le faire." },
+    { "speaker": "sam", "en": "Hey guys! Guess who made the cake?", "fr": "Salut vous deux ! Devinez qui a fait le gâteau ?" },
+    { "speaker": "toi", "en": "You? That's great! I love it.", "fr": "Toi ? C'est génial ! J'adore." },
+    { "speaker": "sam", "en": "Thanks! So, how's it going?", "fr": "Merci ! Alors, comment ça va ?" },
+    { "speaker": "toi", "en": "Pretty good. A little scared, you know.", "fr": "Plutôt bien. Un peu le trac, tu vois." },
+    { "speaker": "leo", "en": "Hey, newbie. Ready to lose?", "fr": "Hé, la jeune recrue. Envie de perdre ?" },
+    { "speaker": "toi", "en": "We'll see.", "fr": "On verra." },
+    { "speaker": "jade", "en": "Come on, Leo. Leave my roommate alone.", "fr": "Arrête, Leo. Fiche la paix aux gens de ma coloc." },
+    { "speaker": "carter", "en": "Okay everyone! Who's first?", "fr": "Bien, tout le monde ! Qui commence ?" },
+    { "speaker": "toi", "en": "Me. Let's go.", "fr": "Moi. C'est parti." }
+  ],
+  "expressions": [
+    { "en": "You look great", "fr": "Tu es superbe", "tip": "Le compliment le plus simple" },
+    { "en": "I think so", "fr": "Je pense que oui", "tip": "Contraire : « I don't think so »" },
+    { "en": "You can do it", "fr": "Tu peux le faire", "tip": "Pour encourager quelqu'un" },
+    { "en": "How's it going?", "fr": "Comment ça va ?", "tip": "Version décontractée de « How are you? »" },
+    { "en": "Pretty good", "fr": "Plutôt bien", "tip": "Réponse naturelle et courante" },
+    { "en": "I love it", "fr": "J'adore", "tip": "Réaction positive très fréquente" },
+    { "en": "Let's go", "fr": "On y va !", "tip": "Pour se lancer ou motiver le groupe" }
+  ],
+  "roleplay": {"userRole": "toi", "aiRoles": ["jade", "sam", "leo"], "goal": "Adapter ton ton à chacun : chaleureux avec Sam, calme avec Leo."},
+  "variant": {"prompt": "Fais un mini-discours de 3 phrases devant tout le monde : qui tu es, d'où tu viens, ce que tu veux faire ici."},
+  "teaser": "Après le discours, tout le monde applaudit. Tu cherches ton sac… il a disparu."
+}

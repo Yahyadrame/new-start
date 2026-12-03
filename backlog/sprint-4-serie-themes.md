@@ -2,7 +2,9 @@
 
 ## NS-401 — Contenu des épisodes · M
 
-- [ ] Convertir les 7 scripts de la semaine 1 en `content/series/s1/e01.json` … `e07.json` (format de `docs/03-contenu-pedagogique.md`).
+_Décidé le 2026-12-03 : d'abord le texte (JSON et schéma `Episode`), images et voix plus tard._
+
+- [x] Convertir les 7 scripts de la semaine 1 en `content/series/s1/e01.json` … `e07.json` (format de `docs/03-contenu-pedagogique.md`).
 - [ ] Générer les illustrations originales (style constant par personnage) et les voix fixes ; fichiers sur Cloudinary.
 
 ## NS-402 — Écran Série (6) · S

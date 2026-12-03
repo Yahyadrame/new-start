@@ -1,0 +1,33 @@
+{
+  "id": "s1e07",
+  "title": "L'entretien",
+  "summary": "Le bureau de Mrs. Carter, sans ta lettre de recommandation.",
+  "sceneType": "interview",
+  "lines": [
+    { "speaker": "toi", "en": "Good morning. Sorry I'm late.", "fr": "Bonjour. Toutes mes excuses pour le retard." },
+    { "speaker": "carter", "en": "Good morning. Come in, have a seat.", "fr": "Bonjour. Entrez, asseyez-vous." },
+    { "speaker": "toi", "en": "Thank you.", "fr": "Merci." },
+    { "speaker": "carter", "en": "So, tell me. Why this program?", "fr": "Alors, dites-moi. Pourquoi ce programme ?" },
+    { "speaker": "toi", "en": "I want to study AI. I think it can help my country.", "fr": "Je veux étudier l'IA. Je pense qu'elle peut aider mon pays." },
+    { "speaker": "carter", "en": "I see. And your recommendation letter?", "fr": "Je vois. Et votre lettre de recommandation ?" },
+    { "speaker": "toi", "en": "I'm sorry. It was in my bag, and now… I don't know where it is.", "fr": "Toutes mes excuses. Elle était dans mon sac, et maintenant… je ne sais pas où elle est." },
+    { "speaker": "carter", "en": "That's a problem. Are you sure?", "fr": "C'est un problème. Vous en êtes sûr ?" },
+    { "speaker": "toi", "en": "Yes. But I can ask my professor for a new one. I'll try today.", "fr": "Oui. Mais je peux en demander une nouvelle à mon professeur. Je vais essayer aujourd'hui." },
+    { "speaker": "carter", "en": "Okay. That's a good idea. You have until Friday.", "fr": "D'accord. C'est une bonne idée. Vous avez jusqu'à vendredi." },
+    { "speaker": "toi", "en": "Thank you. I won't forget.", "fr": "Merci. Je n'oublierai pas." },
+    { "speaker": "carter", "en": "Well done. Oh, one more thing… Leo gave me a letter this morning. With your name on it.", "fr": "Bravo. Ah, encore une chose… Leo m'a remis une lettre ce matin. Avec votre nom dessus." }
+  ],
+  "expressions": [
+    { "en": "Sorry I'm late", "fr": "Désolé pour le retard", "tip": "S'excuser d'abord détend la situation" },
+    { "en": "Have a seat", "fr": "Asseyez-vous", "tip": "Formule polie d'accueil" },
+    { "en": "Tell me", "fr": "Dites-moi", "tip": "Invitation à parler, souvent en entretien" },
+    { "en": "I want to", "fr": "Je veux", "tip": "Pour dire son objectif clairement" },
+    { "en": "I'm sorry", "fr": "Je suis désolé", "tip": "Excuse sincère et directe" },
+    { "en": "I'll try", "fr": "Je vais essayer", "tip": "Montre de la bonne volonté" },
+    { "en": "That's a good idea", "fr": "C'est une bonne idée", "tip": "Pour approuver une proposition" },
+    { "en": "Well done", "fr": "Bien joué", "tip": "Félicitations, ton sérieux" }
+  ],
+  "roleplay": {"userRole": "toi", "aiRoles": ["carter"], "goal": "Dire ton objectif en une phrase et proposer une solution pour la lettre."},
+  "variant": {"prompt": "Mrs. Carter pose 3 questions surprises : tes qualités, ton plus grand défi, pourquoi toi."},
+  "teaser": "Leo a-t-il volé la lettre, ou l'a-t-il retrouvée ? Réponse dans l'épisode 1 de la semaine 2."
+}
