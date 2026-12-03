@@ -33,6 +33,13 @@ describe('ReviewSession', () => {
     expect(screen.getByRole('button', { name: t.start })).toBeTruthy();
   });
 
+  it('tient sur une ligne bordée, avec un bouton à contour', async () => {
+    render(<ReviewSession />);
+    const button = await screen.findByRole('button', { name: t.start });
+    expect(button.className).toContain('border-line');
+    expect(button.closest('section')?.className).toContain('items-center');
+  });
+
   it('annonce le nombre de cartes à revoir', async () => {
     fetchDueReviews.mockResolvedValue([card('c1', 'A', 'a'), card('c2', 'B', 'b')]);
     render(<ReviewSession />);
