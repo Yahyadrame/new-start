@@ -57,3 +57,12 @@ test('« Lire » ouvre l’épisode, « Retour à la série » ramène à la lis
   await page.getByRole('link', { name: 'Retour à la série' }).click();
   await expect(page.getByRole('tab', { name: 'Série' })).toHaveAttribute('aria-selected', 'true');
 });
+
+test('la série ferme les épisodes suivants et « J’ai terminé » confirme', async ({ page }) => {
+  await signedIn(page);
+  await page.goto('/play?tab=series');
+  await expect(page.getByRole('button', { name: /^Fermé/ })).toHaveCount(6);
+  await page.getByRole('link', { name: /^Lire\s:\sL'arrivée$/ }).click();
+  await page.getByRole('button', { name: "J'ai terminé" }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'demain' })).toBeVisible();
+});
