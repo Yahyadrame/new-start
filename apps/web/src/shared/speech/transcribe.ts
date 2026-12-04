@@ -1,4 +1,12 @@
-import { LevelAnswerError } from './send-level-answer';
+/** Refus de l'API pendant le test de niveau ou une transcription. */
+export class LevelAnswerError extends Error {
+  constructor(
+    readonly status: number,
+    readonly code?: string,
+  ) {
+    super(`level-test ${status}`);
+  }
+}
 
 const headers = (token: string) => ({ authorization: `Bearer ${token}` });
 

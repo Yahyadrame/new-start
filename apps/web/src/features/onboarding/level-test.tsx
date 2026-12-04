@@ -11,8 +11,8 @@ import { getVoiceConsent, setVoiceConsent } from '../../shared/voice-consent/voi
 import { VoiceConsentDialog } from '../../shared/voice-consent/voice-consent-dialog';
 import { LevelResult } from './level-result';
 import { LevelAnswerError, sendLevelAnswer } from './send-level-answer';
-import { canRecord, useRecorder } from './use-recorder';
-import { transcribeAnswer } from './voice-api';
+import { transcribeAnswer } from '../../shared/speech/transcribe';
+import { canRecord, useRecorder } from '../../shared/speech/use-recorder';
 
 const t = fr.level;
 type Turn = { from: 'jade' | 'me'; text: string };

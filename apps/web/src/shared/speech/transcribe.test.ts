@@ -1,12 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { LevelAnswerError } from './send-level-answer';
-import { transcribeAnswer } from './voice-api';
+import { LevelAnswerError, transcribeAnswer } from './transcribe';
 
 afterEach(() => vi.unstubAllGlobals());
 const reply = (init: object) => vi.stubGlobal('fetch', vi.fn().mockResolvedValue(init));
 const call = () => vi.mocked(fetch).mock.calls[0] as [string, RequestInit];
 
-describe('voice-api', () => {
+describe('transcribe', () => {
   it("envoie l'audio brut sans ses paramètres de codec et rend le texte", async () => {
     reply({ ok: true, json: async () => ({ text: 'hello' }) });
     const audio = new Blob(['x'], { type: 'audio/webm;codecs=opus' });

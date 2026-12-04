@@ -14,7 +14,7 @@ const mocks = vi.hoisted(() => ({
   transcribeAnswer: vi.fn(),
 }));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }) }));
-vi.mock('./use-recorder', () => ({
+vi.mock('../../shared/speech/use-recorder', () => ({
   canRecord: () => mocks.canRecord,
   useRecorder: () => ({ recording: mocks.recording, start: mocks.start, stop: mocks.stop }),
 }));
@@ -22,7 +22,7 @@ vi.mock('../../shared/voice-consent/voice-consent-api', () => ({
   getVoiceConsent: mocks.getVoiceConsent,
   setVoiceConsent: mocks.setVoiceConsent,
 }));
-vi.mock('./voice-api', () => ({ transcribeAnswer: mocks.transcribeAnswer }));
+vi.mock('../../shared/speech/transcribe', () => ({ transcribeAnswer: mocks.transcribeAnswer }));
 const { LevelTest } = await import('./level-test');
 
 beforeEach(() => {
