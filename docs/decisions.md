@@ -276,3 +276,9 @@ Choix du porteur du projet.
 - Un épisode est « fait » quand la personne appuie sur « J'ai terminé » en bas de la page (choix 1, aussi recommandé). Il rapporte 30 XP, une seule fois.
 - Le suivant s'ouvre le lendemain, dans le fuseau de la personne. Cela remplace « tous les épisodes ouverts » de la première version.
 - La variante libre (NS-403) s'ajoutera à la condition quand elle existera. Coût : 0 €.
+
+## 2026-12-04 — Lecteur d'épisode (NS-403)
+
+- NS-403 se fait en 4 lots : Regarder, Décortiquer, Répéter, puis Jouer la scène et variante libre.
+- Voix du navigateur pour commencer (0 €), plutôt que des fichiers Gemini préparés ou pas de son.
+- Lecteur de la maquette avec ses 5 étapes, plutôt qu'un bouton d'écoute sur la page actuelle.
