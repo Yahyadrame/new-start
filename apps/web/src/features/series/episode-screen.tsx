@@ -1,18 +1,21 @@
 'use client';
 
 import type { Episode } from '@newstart/shared';
-import { Button } from '@newstart/ui';
+import { Button, Tabs, TabsContent, TabsList, TabsTrigger } from '@newstart/ui';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { ensureSession } from '../../shared/auth/session';
 import fr from '../../shared/i18n/fr.json';
+import { EpisodePlayer } from './episode-player';
 import { FinishEpisode } from './finish-episode';
 
 const t = fr.series;
 const heading = 'text-xs font-semibold tracking-[0.08em] text-text-muted uppercase';
+// Ces étapes sont annoncées mais pas encore construites (NS-403).
+const SOON = ['repeat', 'act', 'free'] as const;
 
-/** Lecture d'un épisode en texte, anglais et français (NS-402). */
+/** Un épisode : les étapes du lecteur, puis « J'ai terminé » (NS-402, NS-403). */
 export function EpisodeScreen({ episode }: Readonly<{ episode: Episode }>) {
   const router = useRouter();
   const [name, setName] = useState(t.yourName);
@@ -29,8 +32,6 @@ export function EpisodeScreen({ episode }: Readonly<{ episode: Episode }>) {
     })();
   }, [router]);
 
-  const fill = (text: string) => text.replaceAll('[prénom]', name);
-
   return (
     <main className="mx-auto flex w-full max-w-md flex-col gap-6 px-4 pt-12 pb-10 lg:max-w-2xl">
       <header className="flex flex-col items-start gap-3">
@@ -42,34 +43,48 @@ export function EpisodeScreen({ episode }: Readonly<{ episode: Episode }>) {
         </h1>
         <p className="text-text-muted">{episode.summary}</p>
       </header>
-      <ol className="flex flex-col gap-4">
-        {episode.lines.map((line) => (
-          <li key={line.en}>
-            <p className="text-[13px] font-semibold text-text-muted">{t.speakers[line.speaker]}</p>
-            <p lang="en" className="text-[17px]">
-              {fill(line.en)}
-            </p>
-            <p className="text-[15px] text-text-muted">{fill(line.fr)}</p>
-          </li>
-        ))}
-      </ol>
-      <section aria-labelledby="expressions" className="flex flex-col gap-3">
-        <h2 id="expressions" className={heading}>
-          {t.expressions}
-        </h2>
-        <ul>
-          {episode.expressions.map((x) => (
-            <li key={x.en} className="border-b border-line py-3 last:border-0">
-              <p lang="en" className="font-semibold">
-                {x.en}
-              </p>
-              <p>{x.fr}</p>
-              <p className="text-[13px] text-text-muted">{x.tip}</p>
-            </li>
+      <Tabs defaultValue="watch">
+        <TabsList className="flex max-w-full overflow-x-auto">
+          <TabsTrigger value="watch" className="shrink-0 grow">
+            {t.steps.watch}
+          </TabsTrigger>
+          <TabsTrigger value="breakdown" className="shrink-0 grow">
+            {t.steps.breakdown}
+          </TabsTrigger>
+          {SOON.map((step) => (
+            <TabsTrigger
+              key={step}
+              value={step}
+              disabled
+              aria-label={t.steps.soon.replace('{step}', t.steps[step])}
+              className="shrink-0 grow disabled:opacity-50"
+            >
+              {t.steps[step]}
+            </TabsTrigger>
           ))}
-        </ul>
-      </section>
-      <p className="rounded-2xl bg-surface-1 p-4">{fill(episode.teaser)}</p>
+        </TabsList>
+        <TabsContent value="watch">
+          <EpisodePlayer episode={episode} name={name} />
+        </TabsContent>
+        <TabsContent value="breakdown">
+          <section aria-labelledby="expressions" className="flex flex-col gap-3">
+            <h2 id="expressions" className={heading}>
+              {t.expressions}
+            </h2>
+            <ul>
+              {episode.expressions.map((x) => (
+                <li key={x.en} className="border-b border-line py-3 last:border-0">
+                  <p lang="en" className="font-semibold">
+                    {x.en}
+                  </p>
+                  <p>{x.fr}</p>
+                  <p className="text-[13px] text-text-muted">{x.tip}</p>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </TabsContent>
+      </Tabs>
       <FinishEpisode id={episode.id} />
     </main>
   );

@@ -557,6 +557,14 @@
       "leo": "Leo",
       "carter": "Mrs. Carter"
     },
+    "steps": {
+      "watch": "Regarder",
+      "breakdown": "Décortiquer",
+      "repeat": "Répéter",
+      "act": "Jouer",
+      "free": "Libre",
+      "soon": "{step}, bientôt"
+    },
     "player": {
       "position": "{n} sur {total}",
       "previous": "Réplique précédente",
