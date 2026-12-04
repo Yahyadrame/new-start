@@ -541,7 +541,12 @@
     "readLabel": "Lire : {title}",
     "yourName": "ton prénom",
     "back": "Retour à la série",
-    "expressions": "Expressions",
+    "cards": {
+      "see": "Voir le sens",
+      "listen": "Écouter",
+      "previous": "Précédente",
+      "next": "Suivante"
+    },
     "done": "Terminé",
     "locked": "Fermé",
     "lockedLabel": "Fermé : {title}",

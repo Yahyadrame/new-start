@@ -69,7 +69,8 @@ describe('EpisodeScreen', () => {
     fireEvent.click(screen.getByRole('button', { name: t.player.play }));
     cancel.mockClear();
     open(t.steps.breakdown);
-    expect(screen.getByText(expression.tip)).toBeTruthy();
+    expect(screen.getByText(expression.en)).toBeTruthy();
+    expect(screen.queryByText(expression.tip)).toBeNull();
     expect(screen.queryByText(line.en)).toBeNull();
     expect(cancel).toHaveBeenCalled();
   });
