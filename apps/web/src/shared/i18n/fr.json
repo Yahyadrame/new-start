@@ -577,7 +577,7 @@
       "play": "Lecture",
       "pause": "Pause",
       "replay": "Revoir",
-      "speed": "Vitesse {rate}",
+      "speed": "Vitesse",
       "subtitles": "Sous-titres : {mode}",
       "modes": {
         "both": "EN+FR",
