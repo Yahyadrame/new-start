@@ -4,6 +4,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import fr from '../../shared/i18n/fr.json';
 import { EPISODES } from './episodes';
 
+// Voix du téléphone : aucune réplique enregistrée ici.
+vi.mock('./audio-manifest.json', () => ({ default: {} }));
+
 const replace = vi.fn();
 const router = { replace };
 vi.mock('next/navigation', () => ({ useRouter: () => router }));

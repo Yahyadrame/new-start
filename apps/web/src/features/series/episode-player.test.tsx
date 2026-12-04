@@ -5,6 +5,9 @@ import fr from '../../shared/i18n/fr.json';
 import { EPISODES } from './episodes';
 import { EpisodePlayer } from './episode-player';
 
+// Voix du téléphone : aucune réplique enregistrée ici.
+vi.mock('./audio-manifest.json', () => ({ default: {} }));
+
 const t = fr.series.player;
 const episode = EPISODES[0] as Episode;
 const total = episode.lines.length;

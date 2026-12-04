@@ -3,6 +3,10 @@ import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useLinePlayer } from './use-line-player';
 
+vi.mock('./audio-manifest.json', () => ({
+  default: { 'clip one': '/audio/one.mp3', 'clip two': '/audio/two.mp3' },
+}));
+
 class Utterance {
   lang = '';
   rate = 1;
@@ -181,5 +185,86 @@ describe('useLinePlayer', () => {
     synth.cancel.mockClear();
     unmount();
     expect(synth.cancel).toHaveBeenCalled();
+  });
+});
+
+describe('useLinePlayer avec des fichiers préparés', () => {
+  class Clip {
+    static all: Clip[] = [];
+    src = '';
+    playbackRate = 1;
+    defaultPlaybackRate = 1;
+    onended: (() => void) | null = null;
+    onerror: (() => void) | null = null;
+    play = vi.fn(() => Promise.resolve());
+    pause = vi.fn();
+    constructor() {
+      Clip.all.push(this);
+    }
+  }
+  const audio = () => Clip.all[0] as Clip;
+  const recorded = ['clip one', 'clip two', 'phone only'];
+  const start = () => {
+    const hook = renderHook(() => useLinePlayer(recorded));
+    act(() => hook.result.current.play());
+    return hook;
+  };
+
+  beforeEach(() => {
+    Clip.all = [];
+    vi.stubGlobal('Audio', Clip);
+  });
+
+  it('joue le fichier à la vitesse choisie, sans la voix du téléphone', () => {
+    const { result } = start();
+    expect(audio()).toMatchObject({
+      src: '/audio/one.mp3',
+      playbackRate: 0.75,
+      defaultPlaybackRate: 0.75,
+    });
+    act(() => result.current.setRate(1.5));
+    expect(audio().playbackRate).toBe(1.5);
+    expect(spoken.map((u) => u.text).filter(Boolean)).toEqual([]);
+  });
+
+  it('enchaîne sur le même élément, puis passe à la voix du téléphone', () => {
+    start();
+    // Énoncé vide au premier toucher : iOS n'autorise la voix qu'après un geste.
+    expect(spoken.map((u) => u.text)).toEqual(['']);
+    act(() => audio().onended?.());
+    act(() => void vi.advanceTimersByTime(1000));
+    expect(audio().src).toBe('/audio/two.mp3');
+    act(() => audio().onended?.());
+    act(() => void vi.advanceTimersByTime(1000));
+    expect(last().text).toBe('phone only');
+    expect(Clip.all).toHaveLength(1);
+  });
+
+  it('Pause et départ de l’écran arrêtent le fichier ; sa fin annulée n’avance pas', () => {
+    const { result, unmount } = start();
+    const ended = audio().onended;
+    act(() => result.current.pause());
+    expect(audio().pause).toHaveBeenCalled();
+    act(() => ended?.());
+    act(() => void vi.advanceTimersByTime(1000));
+    expect(result.current).toMatchObject({ index: 0, playing: false });
+    act(() => result.current.play());
+    audio().pause.mockClear();
+    unmount();
+    expect(audio().pause).toHaveBeenCalled();
+  });
+
+  it('fichier illisible : la lecture se met en pause', () => {
+    const { result } = start();
+    act(() => audio().onerror?.());
+    expect(result.current).toMatchObject({ index: 0, playing: false });
+  });
+
+  it('lecture refusée : la lecture se met en pause', async () => {
+    const { result } = renderHook(() => useLinePlayer(recorded));
+    act(() => result.current.play());
+    audio().play.mockReturnValueOnce(Promise.reject(new Error('refus')));
+    await act(async () => result.current.replay());
+    expect(result.current.playing).toBe(false);
   });
 });

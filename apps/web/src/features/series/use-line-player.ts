@@ -1,5 +1,9 @@
 import type { Episode } from '@newstart/shared';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import manifest from './audio-manifest.json';
+
+// Texte anglais → fichier enregistré (`pnpm --filter @newstart/ai audio`).
+const files = manifest as Record<string, string | undefined>;
 
 const synth = () => (typeof window === 'undefined' ? undefined : window.speechSynthesis);
 
@@ -17,26 +21,64 @@ const secondVoice = (voices: readonly SpeechSynthesisVoice[]) => {
 
 const SILENCE = 1000;
 
-/** Lit des répliques une à une avec la voix du navigateur (NS-403). */
+/** Lit des répliques une à une : fichier préparé, sinon voix du navigateur (NS-403). */
 export function useLinePlayer(texts: readonly string[], speakers?: readonly Speaker[]) {
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [ended, setEnded] = useState(false);
   const [rate, setRate] = useState<Rate>(0.75);
   const [voiceAvailable, setVoiceAvailable] = useState(true);
-  // L'énoncé en cours : les rappels d'un énoncé annulé sont ignorés.
-  const current = useRef<SpeechSynthesisUtterance | null>(null);
+  // La lecture en cours : les rappels d'une lecture annulée sont ignorés.
+  const current = useRef<object | null>(null);
+  // Un seul élément audio : iOS n'autorise la suite que sur celui touché en premier.
+  const player = useRef<HTMLAudioElement | null>(null);
 
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const stop = useCallback(() => {
     clearTimeout(timer.current);
     current.current = null;
+    player.current?.pause();
     synth()?.cancel();
   }, []);
 
-  // Appelé depuis le clic : iOS refuse la voix en dehors d'un geste.
+  // Fin d'une réplique : silence puis la suivante.
+  const advance = (at: number, speed: number) => {
+    if (at < texts.length - 1) {
+      timer.current = setTimeout(() => {
+        setIndex(at + 1);
+        speak(at + 1, speed);
+      }, SILENCE);
+    } else {
+      setPlaying(false);
+      setEnded(true);
+    }
+  };
+
+  const playFile = (file: string, at: number, speed: number) => {
+    stop();
+    const audio = (player.current ??= new Audio());
+    const token = {};
+    const fail = () => {
+      if (current.current === token) setPlaying(false);
+    };
+    audio.src = file;
+    // Changer de source remet la vitesse par défaut.
+    audio.defaultPlaybackRate = speed;
+    audio.playbackRate = speed;
+    audio.onended = () => {
+      if (current.current === token) advance(at, speed);
+    };
+    audio.onerror = fail;
+    current.current = token;
+    setPlaying(true);
+    audio.play().catch(fail);
+  };
+
+  // Appelé depuis le clic : iOS refuse le son en dehors d'un geste.
   const speak = (at: number, speed: number) => {
+    const file = files[texts[at] ?? ''];
+    if (file) return playFile(file, at, speed);
     const voice = synth();
     if (!voice) return;
     stop();
@@ -53,16 +95,7 @@ export function useLinePlayer(texts: readonly string[], speakers?: readonly Spea
       }
     }
     utterance.onend = () => {
-      if (current.current !== utterance) return;
-      if (at < texts.length - 1) {
-        timer.current = setTimeout(() => {
-          setIndex(at + 1);
-          speak(at + 1, speed);
-        }, SILENCE);
-      } else {
-        setPlaying(false);
-        setEnded(true);
-      }
+      if (current.current === utterance) advance(at, speed);
     };
     utterance.onerror = () => {
       if (current.current === utterance) setPlaying(false);
@@ -96,6 +129,10 @@ export function useLinePlayer(texts: readonly string[], speakers?: readonly Spea
   const play = () => {
     setEnded(false);
     speak(index, rate);
+    // Un fichier d'abord, la voix du téléphone ensuite : un énoncé vide la débloque sur iOS.
+    if (files[texts[index] ?? ''] && texts.some((text) => !files[text])) {
+      synth()?.speak(new SpeechSynthesisUtterance(''));
+    }
   };
 
   return {

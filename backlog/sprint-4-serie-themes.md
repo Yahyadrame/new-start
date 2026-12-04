@@ -23,6 +23,7 @@ _Première version (B2, décisions du 2026-11-30 et du 2026-12-03) : texte seul,
 - [x] Étape Décortiquer : cartes des expressions.
 - [x] Deux voix naturelles au plus, vitesse réglable de 0,5× à 2× (retours d'essai du 2026-12-04).
 - [x] Étape Répéter : enregistrement de l'utilisateur et comparaison simple (STT + similarité ; note de prononciation détaillée en V2).
+- [ ] Voix préparées (retour d’essai du 2026-12-04) : épisodes 1 à 7 enregistrés et joués ; voix du téléphone en repli.
 - [ ] Accord vocal : un seul oui couvre le test de niveau, « Répéter » (son non gardé) et les vocaux de discussion (gardés 30 jours), dont la fenêtre n'est alors jamais montrée.
 - [ ] Étapes Jouer la scène et Variante libre : conversation guidée avec l'agent du personnage, objectif affiché.
 - [x] Teaser de fin.
