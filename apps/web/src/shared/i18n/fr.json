@@ -556,6 +556,22 @@
       "sam": "Sam",
       "leo": "Leo",
       "carter": "Mrs. Carter"
+    },
+    "player": {
+      "position": "{n} sur {total}",
+      "previous": "Réplique précédente",
+      "next": "Réplique suivante",
+      "play": "Lecture",
+      "pause": "Pause",
+      "replay": "Revoir",
+      "speed": "Vitesse {rate}",
+      "subtitles": "Sous-titres : {mode}",
+      "modes": {
+        "both": "EN+FR",
+        "none": "Aucun",
+        "en": "EN"
+      },
+      "noVoice": "Ton navigateur n'a pas de voix anglaise. Tu peux quand même lire les répliques une à une."
     }
   },
   "games": {
