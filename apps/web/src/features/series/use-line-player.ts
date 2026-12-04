@@ -7,8 +7,14 @@ export const RATES = [0.5, 0.75, 1, 1.25, 1.5, 2] as const;
 export type Rate = (typeof RATES)[number];
 type Speaker = Episode['lines'][number]['speaker'];
 
-const PITCHES: Record<Speaker, number> = { toi: 1, jade: 1.25, sam: 0.85, leo: 0.7, carter: 1.1 };
-const CAST = Object.keys(PITCHES);
+// Seconde voix : britannique et connue pour sonner juste. iOS range des voix gadgets sous la même
+// langue, d'où le choix par nom ; Android traduit les noms mais n'en a qu'une.
+const secondVoice = (voices: readonly SpeechSynthesisVoice[]) => {
+  const british = voices.filter((v) => /^en[-_]GB/i.test(v.lang));
+  const known = british.find((v) => /daniel|google uk english/i.test(v.name));
+  return known ?? (british.length === 1 ? british[0] : undefined);
+};
+
 const SILENCE = 1000;
 
 /** Lit des répliques une à une avec la voix du navigateur (NS-403). */
@@ -37,16 +43,14 @@ export function useLinePlayer(texts: readonly string[], speakers?: readonly Spea
     const utterance = new SpeechSynthesisUtterance(texts[at]);
     utterance.lang = 'en-US';
     utterance.rate = speed;
+    // Une personne sur deux, dans l'ordre d'entrée en scène ; les autres gardent la voix par défaut.
     const speaker = speakers?.[at];
-    if (speaker) {
-      utterance.pitch = PITCHES[speaker];
-      // L'appareil ne dit pas le genre d'une voix : on répartit selon l'ordre des personnages.
-      const english = voice
-        .getVoices()
-        .filter((v) => v.lang.startsWith('en'))
-        .sort((a, b) => a.voiceURI.localeCompare(b.voiceURI));
-      const own = english[CAST.indexOf(speaker) % english.length];
-      if (own) utterance.voice = own;
+    if (speaker && [...new Set(speakers)].indexOf(speaker) % 2) {
+      const second = secondVoice(voice.getVoices());
+      if (second) {
+        utterance.voice = second;
+        utterance.lang = second.lang;
+      }
     }
     utterance.onend = () => {
       if (current.current !== utterance) return;

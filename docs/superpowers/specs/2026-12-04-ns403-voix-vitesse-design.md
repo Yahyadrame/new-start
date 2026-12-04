@@ -1,5 +1,7 @@
 # NS-403 : une voix par personnage et vitesse réglable
 
+> Voix par personnage retirées après essai (trop robot). En place : voix par défaut et une seconde voix britannique au plus, hauteur intacte. La vitesse et le silence restent.
+
 ## Besoin
 Après essai de « Regarder » sur téléphone : conversation trop rapide, une seule voix, vitesse à régler (porteur, 04/12).
 

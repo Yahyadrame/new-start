@@ -13,7 +13,7 @@ class Utterance {
   constructor(public text: string) {}
 }
 
-let voices: { lang: string; voiceURI?: string }[] = [];
+let voices: { lang: string; name?: string }[] = [];
 let spoken: Utterance[] = [];
 const synth = Object.assign(new EventTarget(), {
   getVoices: () => voices,
@@ -131,27 +131,28 @@ describe('useLinePlayer', () => {
     expect(spoken).toHaveLength(1);
   });
 
-  it('deux voix anglaises : une par personnage, jamais la française', () => {
+  it('deux voix : la voix par défaut, puis la britannique connue, hauteur intacte', () => {
     voices = [
-      { lang: 'fr-FR', voiceURI: 'a' },
-      { lang: 'en-US', voiceURI: 'c' },
-      { lang: 'en-GB', voiceURI: 'b' },
+      { lang: 'en-GB', name: 'Grandma' },
+      { lang: 'en-US', name: 'Samantha' },
+      { lang: 'en-GB', name: 'Daniel' },
     ];
     const [jade, toi] = cast(['jade', 'toi']);
-    expect(jade?.voice).not.toBe(toi?.voice);
-    expect([jade?.voice, toi?.voice]).not.toContain(voices[0]);
+    expect(jade).toMatchObject({ voice: null, lang: 'en-US', pitch: 1 });
+    expect(toi).toMatchObject({ voice: voices[2], lang: 'en-GB', pitch: 1 });
   });
 
-  it('une seule voix : la hauteur distingue les personnages', () => {
-    voices = [{ lang: 'en-US', voiceURI: 'a' }];
-    const [jade, toi] = cast(['jade', 'toi']);
-    expect(jade?.pitch).not.toBe(toi?.pitch);
+  it('une seule voix britannique, nom traduit (Android) : elle sert de seconde voix', () => {
+    voices = [{ lang: 'en_GB', name: 'anglais Royaume-Uni' }];
+    expect(cast(['jade', 'toi'])[1]?.voice).toBe(voices[0]);
   });
 
-  it('sans personnages : hauteur normale', () => {
-    const { result } = setup();
-    act(() => result.current.play());
-    expect(last().pitch).toBe(1);
+  it('plusieurs britanniques inconnues : on garde la voix par défaut', () => {
+    voices = [
+      { lang: 'en-GB', name: 'Grandma' },
+      { lang: 'en-GB', name: 'Rocko' },
+    ];
+    expect(cast(['jade', 'toi'])[1]).toMatchObject({ voice: null, lang: 'en-US' });
   });
 
   it('liste de voix vide : disponible ; que du français : non ; `voiceschanged` met à jour', () => {

@@ -284,3 +284,4 @@ Choix du porteur du projet.
 - Lecteur de la maquette avec ses 5 étapes, plutôt qu'un bouton d'écoute sur la page actuelle.
 - Décortiquer : une carte à la fois, anglais devant, sens et astuce au dos (forme C).
 - Après essai sur téléphone : une voix par personnage avec la voix du téléphone (A, 0 €), les fichiers audio préparés attendront. Vitesse de 0,5× à 2×, départ à 0,75×, environ 1 s entre deux répliques.
+- Second essai : les voix par personnage sonnent robot, elles sont retirées. Retour à la voix par défaut, avec une seule seconde voix (britannique) quand le téléphone en a une fiable, sans changer la hauteur. Remplace la ligne précédente sur les voix.
