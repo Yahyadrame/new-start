@@ -1,16 +1,10 @@
 import type { LevelAnswerBody, LevelResult } from '@newstart/shared';
+import { LevelAnswerError } from '../../shared/speech/transcribe';
 
 /** Après une réponse : la question suivante, ou le résultat après la dernière. */
 export type LevelStep = { done: false; next: number } | ({ done: true } & LevelResult);
 
-export class LevelAnswerError extends Error {
-  constructor(
-    readonly status: number,
-    readonly code?: string,
-  ) {
-    super(`level-test/answer ${status}`);
-  }
-}
+export { LevelAnswerError };
 
 /** Envoie une réponse du test de niveau ; la dernière renvoie le niveau estimé. */
 export async function sendLevelAnswer(

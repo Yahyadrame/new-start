@@ -68,6 +68,15 @@ test('« Lire » ouvre l’épisode, « Retour à la série » ramène à la lis
   await expect(page.getByRole('button', { name: /Voir le sens/ })).toBeVisible();
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')).toEqual([]);
+  await page.getByRole('tab', { name: 'Répéter' }).click();
+  await expect(page.getByRole('button', { name: 'Écouter le modèle' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Parler' })).toBeVisible();
+  await page.getByRole('button', { name: 'Suivante' }).click();
+  await expect(page.getByText('2 sur 12')).toBeVisible();
+  const repeat = await new AxeBuilder({ page }).analyze();
+  expect(
+    repeat.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical'),
+  ).toEqual([]);
   await page.getByRole('link', { name: 'Retour à la série' }).click();
   await expect(page.getByRole('tab', { name: 'Série' })).toHaveAttribute('aria-selected', 'true');
 });

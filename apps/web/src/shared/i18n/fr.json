@@ -570,6 +570,26 @@
       "free": "Libre",
       "soon": "{step}, bientôt"
     },
+    "repeat": {
+      "model": "Écouter le modèle",
+      "start": "Parler",
+      "stop": "J'ai fini",
+      "retry": "Réessayer",
+      "sending": "Je note ce que tu as dit…",
+      "missedWord": "(pas reconnu)",
+      "someMissed": "Les mots soulignés n'ont pas été reconnus.",
+      "allRecognized": "Tous les mots ont été reconnus.",
+      "denied": "Le micro est bloqué. Autorise-le dans ton navigateur.",
+      "empty": "Je n'ai rien entendu. Réessaie.",
+      "tooLong": "L'enregistrement s'est arrêté au bout d'une minute. Réessaie.",
+      "unavailable": "Je n'arrive pas à t'écouter pour l'instant. Tu peux passer à la suivante.",
+      "consent": {
+        "title": "Répéter à voix haute ?",
+        "body": "Ton micro enregistre la réplique le temps de la dire. Le son est envoyé à notre service de transcription, qui le transforme en texte, puis il n'est pas gardé. Tu peux retirer ton accord quand tu veux.",
+        "accept": "J'accepte, activer le micro",
+        "decline": "Pas maintenant"
+      }
+    },
     "player": {
       "position": "{n} sur {total}",
       "previous": "Réplique précédente",

@@ -1,6 +1,6 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import fr from '../../shared/i18n/fr.json';
+import fr from '../i18n/fr.json';
 import { useVoiceConsent } from './use-voice-consent';
 
 const api = vi.hoisted(() => ({ getVoiceConsent: vi.fn(), setVoiceConsent: vi.fn() }));
@@ -16,7 +16,10 @@ const t = fr.conversation.voiceConsent;
 let ask: () => Promise<boolean>;
 let forget: () => void;
 function Host() {
-  const consent = useVoiceConsent(() => 'tok', 'Jade');
+  const consent = useVoiceConsent(() => 'tok', {
+    ...fr.conversation.voiceConsent,
+    body: fr.conversation.voiceConsent.body.replace('{name}', 'Jade'),
+  });
   ask = consent.ensure;
   forget = consent.forget;
   return <>{consent.dialog}</>;
@@ -61,7 +64,7 @@ describe('useVoiceConsent', () => {
     expect(api.getVoiceConsent).toHaveBeenCalledTimes(2);
   });
 
-  it('explique l’usage avec le nom du contact, puis enregistre l’accord', async () => {
+  it('explique l’usage fourni, puis enregistre l’accord', async () => {
     api.getVoiceConsent.mockResolvedValue(false);
     render(<Host />);
     const { answer } = await pending();

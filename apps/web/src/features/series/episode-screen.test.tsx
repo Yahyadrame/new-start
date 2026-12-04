@@ -75,11 +75,19 @@ describe('EpisodeScreen', () => {
     expect(cancel).toHaveBeenCalled();
   });
 
-  it('désactive les trois étapes à venir', () => {
+  it('ouvre « Répéter »', () => {
     ensureSession.mockResolvedValue({ accessToken: 'jeton' });
     me({ firstName: 'Awa' });
     render(<EpisodeScreen episode={episode} />);
-    for (const step of [t.steps.repeat, t.steps.act, t.steps.free]) {
+    open(t.steps.repeat);
+    expect(screen.getByRole('button', { name: t.repeat.start })).toBeTruthy();
+  });
+
+  it('désactive les deux étapes à venir', () => {
+    ensureSession.mockResolvedValue({ accessToken: 'jeton' });
+    me({ firstName: 'Awa' });
+    render(<EpisodeScreen episode={episode} />);
+    for (const step of [t.steps.act, t.steps.free]) {
       const name = t.steps.soon.replace('{step}', step);
       expect(tab(name).hasAttribute('disabled')).toBe(true);
     }
