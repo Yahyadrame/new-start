@@ -8,10 +8,10 @@ import { useEffect, useState } from 'react';
 import { ensureSession } from '../../shared/auth/session';
 import fr from '../../shared/i18n/fr.json';
 import { EpisodePlayer } from './episode-player';
+import { ExpressionCards } from './expression-cards';
 import { FinishEpisode } from './finish-episode';
 
 const t = fr.series;
-const heading = 'text-xs font-semibold tracking-[0.08em] text-text-muted uppercase';
 // Ces étapes sont annoncées mais pas encore construites (NS-403).
 const SOON = ['repeat', 'act', 'free'] as const;
 
@@ -67,22 +67,7 @@ export function EpisodeScreen({ episode }: Readonly<{ episode: Episode }>) {
           <EpisodePlayer episode={episode} name={name} />
         </TabsContent>
         <TabsContent value="breakdown">
-          <section aria-labelledby="expressions" className="flex flex-col gap-3">
-            <h2 id="expressions" className={heading}>
-              {t.expressions}
-            </h2>
-            <ul>
-              {episode.expressions.map((x) => (
-                <li key={x.en} className="border-b border-line py-3 last:border-0">
-                  <p lang="en" className="font-semibold">
-                    {x.en}
-                  </p>
-                  <p>{x.fr}</p>
-                  <p className="text-[13px] text-text-muted">{x.tip}</p>
-                </li>
-              ))}
-            </ul>
-          </section>
+          <ExpressionCards expressions={episode.expressions} name={name} />
         </TabsContent>
       </Tabs>
       <FinishEpisode id={episode.id} />
