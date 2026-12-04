@@ -22,7 +22,8 @@ _Première version (B2, décisions du 2026-11-30 et du 2026-12-03) : texte seul,
 - [x] Étape Regarder : lecture image + audio synchronisés avec les sous-titres (EN, EN+FR, aucun), vitesse 0,75×, revoir. _Un dessin par épisode et la voix du navigateur, une réplique à la fois (décision du 2026-12-04)._
 - [x] Étape Décortiquer : cartes des expressions.
 - [x] Deux voix naturelles au plus, vitesse réglable de 0,5× à 2× (retours d'essai du 2026-12-04).
-- [ ] Étape Répéter : enregistrement de l'utilisateur et comparaison simple (STT + similarité ; note de prononciation détaillée en V2).
+- [x] Étape Répéter : enregistrement de l'utilisateur et comparaison simple (STT + similarité ; note de prononciation détaillée en V2).
+- [ ] Accord vocal : un seul oui couvre le test de niveau, « Répéter » (son non gardé) et les vocaux de discussion (gardés 30 jours), dont la fenêtre n'est alors jamais montrée.
 - [ ] Étapes Jouer la scène et Variante libre : conversation guidée avec l'agent du personnage, objectif affiché.
 - [x] Teaser de fin.
 - [ ] État « en cours » dans la liste ; le suivant s'ouvre après la variante libre (repris de NS-402).

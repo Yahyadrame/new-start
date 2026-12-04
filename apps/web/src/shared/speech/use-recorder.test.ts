@@ -76,6 +76,17 @@ describe('useRecorder', () => {
     expect(track.stop).toHaveBeenCalled();
   });
 
+  it('démontage pendant la demande d’accès : le micro est coupé aussitôt', async () => {
+    let grant: (stream: unknown) => void = () => {};
+    getUserMedia.mockReturnValue(new Promise((resolve) => (grant = resolve)));
+    const { result, unmount } = renderHook(() => useRecorder());
+    const started = result.current.start();
+    unmount();
+    grant({ getTracks: () => [track] });
+    expect(await started).toBe(false);
+    expect(track.stop).toHaveBeenCalled();
+  });
+
   it('canRecord suit la présence de MediaRecorder', () => {
     expect(canRecord()).toBe(true);
     vi.stubGlobal('MediaRecorder', undefined);

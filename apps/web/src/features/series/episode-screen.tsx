@@ -10,10 +10,11 @@ import fr from '../../shared/i18n/fr.json';
 import { EpisodePlayer } from './episode-player';
 import { ExpressionCards } from './expression-cards';
 import { FinishEpisode } from './finish-episode';
+import { RepeatLines } from './repeat-lines';
 
 const t = fr.series;
 // Ces étapes sont annoncées mais pas encore construites (NS-403).
-const SOON = ['repeat', 'act', 'free'] as const;
+const SOON = ['act', 'free'] as const;
 
 /** Un épisode : les étapes du lecteur, puis « J'ai terminé » (NS-402, NS-403). */
 export function EpisodeScreen({ episode }: Readonly<{ episode: Episode }>) {
@@ -51,6 +52,9 @@ export function EpisodeScreen({ episode }: Readonly<{ episode: Episode }>) {
           <TabsTrigger value="breakdown" className="shrink-0 grow">
             {t.steps.breakdown}
           </TabsTrigger>
+          <TabsTrigger value="repeat" className="shrink-0 grow">
+            {t.steps.repeat}
+          </TabsTrigger>
           {SOON.map((step) => (
             <TabsTrigger
               key={step}
@@ -68,6 +72,9 @@ export function EpisodeScreen({ episode }: Readonly<{ episode: Episode }>) {
         </TabsContent>
         <TabsContent value="breakdown">
           <ExpressionCards expressions={episode.expressions} name={name} />
+        </TabsContent>
+        <TabsContent value="repeat">
+          <RepeatLines lines={episode.lines} name={name} />
         </TabsContent>
       </Tabs>
       <FinishEpisode id={episode.id} />

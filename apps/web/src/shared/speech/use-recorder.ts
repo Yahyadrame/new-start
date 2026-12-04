@@ -22,7 +22,15 @@ export function useRecorder() {
     setRecording(false);
   }, []);
 
-  useEffect(() => release, [release]);
+  // L'accès peut être accordé après le départ de l'écran : le micro ne doit pas rester ouvert.
+  const alive = useRef(true);
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+      release();
+    };
+  }, [release]);
 
   const stop = useCallback(
     () =>
@@ -38,6 +46,10 @@ export function useRecorder() {
   const start = useCallback(async () => {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      if (!alive.current) {
+        stream.getTracks().forEach((track) => track.stop());
+        return false;
+      }
       const chunks: Blob[] = [];
       const next = new MediaRecorder(stream);
       next.ondataavailable = (e) => chunks.push(e.data);
