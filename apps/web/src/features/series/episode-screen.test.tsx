@@ -1,5 +1,5 @@
 import type { Episode } from '@newstart/shared';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import fr from '../../shared/i18n/fr.json';
 import { EPISODES } from './episodes';
@@ -28,25 +28,67 @@ afterEach(() => {
 });
 
 describe('EpisodeScreen', () => {
-  it('montre le titre, chaque réplique en anglais et en français, les expressions et le teaser', async () => {
+  const tab = (name: string) => screen.getByRole('tab', { name });
+  // Radix active un onglet au `mousedown`, pas au clic.
+  const open = (name: string) => fireEvent.mouseDown(tab(name), { button: 0 });
+  const t = fr.series;
+  // La réplique 1 ne porte pas le prénom : on avance jusqu'à celle qui le porte.
+  const goToNameLine = () => {
+    const index = episode.lines.findIndex((l) => l.en.includes('[prénom]'));
+    for (let i = 0; i < index; i++)
+      fireEvent.click(screen.getByRole('button', { name: t.player.next }));
+  };
+
+  it('ouvre « Regarder » sur la première réplique', () => {
     ensureSession.mockResolvedValue({ accessToken: 'jeton' });
     me({ firstName: 'Awa' });
     render(<EpisodeScreen episode={episode} />);
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(episode.title);
-    expect(screen.getByText(line.en)).toBeTruthy();
-    expect(screen.getByText(line.fr).getAttribute('lang')).toBeNull();
+    expect(tab(t.steps.watch).getAttribute('aria-selected')).toBe('true');
     expect(screen.getByText(line.en).getAttribute('lang')).toBe('en');
-    expect(screen.getByText(expression.tip)).toBeTruthy();
-    expect(screen.getByText(episode.teaser)).toBeTruthy();
-    expect(screen.getByRole('link', { name: fr.series.back }).getAttribute('href')).toBe(
+    expect(screen.queryByText(expression.tip)).toBeNull();
+    expect(screen.queryByText(episode.teaser)).toBeNull();
+    expect(screen.getByRole('link', { name: t.back }).getAttribute('href')).toBe(
       '/play?tab=series',
     );
+  });
+
+  it('montre les expressions dans « Décortiquer » et coupe le son', () => {
+    const cancel = vi.fn();
+    vi.stubGlobal('speechSynthesis', {
+      speak: vi.fn(),
+      cancel,
+      getVoices: () => [],
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    });
+    vi.stubGlobal('SpeechSynthesisUtterance', vi.fn());
+    ensureSession.mockResolvedValue({ accessToken: 'jeton' });
+    me({ firstName: 'Awa' });
+    render(<EpisodeScreen episode={episode} />);
+    fireEvent.click(screen.getByRole('button', { name: t.player.play }));
+    cancel.mockClear();
+    open(t.steps.breakdown);
+    expect(screen.getByText(expression.tip)).toBeTruthy();
+    expect(screen.queryByText(line.en)).toBeNull();
+    expect(cancel).toHaveBeenCalled();
+  });
+
+  it('désactive les trois étapes à venir', () => {
+    ensureSession.mockResolvedValue({ accessToken: 'jeton' });
+    me({ firstName: 'Awa' });
+    render(<EpisodeScreen episode={episode} />);
+    for (const step of [t.steps.repeat, t.steps.act, t.steps.free]) {
+      const name = t.steps.soon.replace('{step}', step);
+      expect(tab(name).hasAttribute('disabled')).toBe(true);
+    }
   });
 
   it('remplace [prénom] par le prénom du compte', async () => {
     ensureSession.mockResolvedValue({ accessToken: 'jeton' });
     me({ firstName: 'Awa' });
     render(<EpisodeScreen episode={episode} />);
+    goToNameLine();
     expect(await screen.findByText("I'm Awa. Nice to meet you too.")).toBeTruthy();
     expect(document.body.textContent).not.toContain('[prénom]');
   });
@@ -55,8 +97,9 @@ describe('EpisodeScreen', () => {
     ensureSession.mockResolvedValue({ accessToken: 'jeton' });
     me({}, false);
     render(<EpisodeScreen episode={episode} />);
+    goToNameLine();
     expect(document.body.textContent).not.toContain('[prénom]');
-    expect(screen.getByText(`I'm ${fr.series.yourName}. Nice to meet you too.`)).toBeTruthy();
+    expect(screen.getByText(`I'm ${t.yourName}. Nice to meet you too.`)).toBeTruthy();
   });
 
   it('renvoie à l’accueil sans session', async () => {
