@@ -72,7 +72,8 @@ function Attempt({ line, name }: Readonly<{ line: Line; name: string }>) {
     setSending(true);
     const audio = await recorder.stop();
     const heard = audio ? (await transcribeAnswer(token.current, audio)).trim() : '';
-    if (!heard) return setError(t.empty);
+    // Un silence revient souvent en « ... » : sans lettre ni chiffre, rien n'a été entendu.
+    if (!/[\p{L}\p{N}]/u.test(heard)) return setError(t.empty);
     setWords(compareWords(fill(line.en), heard, name));
   };
 
@@ -113,7 +114,12 @@ function Attempt({ line, name }: Readonly<{ line: Line; name: string }>) {
           <Volume2 aria-hidden="true" className="size-4" />
           {t.model}
         </Button>
-        <Button disabled={busy} onClick={() => void onMic()}>
+        {/* `aria-disabled` et non `disabled` : le focus reste sur le bouton ; `lock` bloque. */}
+        <Button
+          aria-disabled={busy}
+          className="aria-disabled:opacity-50"
+          onClick={() => void onMic()}
+        >
           <Icon aria-hidden="true" className="size-4" />
           {recorder.recording ? t.stop : idle}
         </Button>
@@ -124,6 +130,7 @@ function Attempt({ line, name }: Readonly<{ line: Line; name: string }>) {
       <div aria-live="polite" className="flex flex-col gap-2">
         {sending && <p className="text-text-muted">{t.sending}</p>}
         {error && <p>{error}</p>}
+        {recorder.timedOut && !busy && !recorder.recording && <p>{t.tooLong}</p>}
         {words && <Result words={words} />}
       </div>
       {consent.dialog}

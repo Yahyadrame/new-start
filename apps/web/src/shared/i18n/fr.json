@@ -581,6 +581,7 @@
       "allRecognized": "Tous les mots ont été reconnus.",
       "denied": "Le micro est bloqué. Autorise-le dans ton navigateur.",
       "empty": "Je n'ai rien entendu. Réessaie.",
+      "tooLong": "L'enregistrement s'est arrêté au bout d'une minute. Réessaie.",
       "unavailable": "Je n'arrive pas à t'écouter pour l'instant. Tu peux passer à la suivante.",
       "consent": {
         "title": "Répéter à voix haute ?",

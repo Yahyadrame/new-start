@@ -3,6 +3,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import fr from '../../shared/i18n/fr.json';
 import { LevelAnswerError } from '../../shared/speech/transcribe';
+import { MAX_RECORDING_MS } from '../../shared/speech/use-recorder';
 import { RepeatLines } from './repeat-lines';
 
 const api = vi.hoisted(() => ({
@@ -122,6 +123,33 @@ describe('RepeatLines', () => {
     await say('');
     expect(await screen.findByText(t.empty)).toBeTruthy();
     expect(screen.queryByText(t.missedWord)).toBeNull();
+  });
+
+  it('silence transcrit en ponctuation : rien entendu, aucun mot marqué', async () => {
+    show();
+    await say('...');
+    expect(await screen.findByText(t.empty)).toBeTruthy();
+    expect(screen.queryByText(t.missedWord)).toBeNull();
+  });
+
+  it('le micro garde le focus pendant l’envoi', async () => {
+    api.transcribeAnswer.mockReturnValueOnce(new Promise<string>(() => {}));
+    show();
+    await record();
+    press(t.stop);
+    await screen.findByText(t.sending);
+    const mic = screen.getByRole<HTMLButtonElement>('button', { name: t.start });
+    expect(mic.disabled).toBe(false);
+    expect(mic.getAttribute('aria-disabled')).toBe('true');
+  });
+
+  it('arrêt automatique à 60 s : le dit', async () => {
+    show();
+    vi.useFakeTimers();
+    await act(async () => press(t.start));
+    act(() => void vi.advanceTimersByTime(MAX_RECORDING_MS));
+    expect(screen.getByText(t.tooLong)).toBeTruthy();
+    vi.useRealTimers();
   });
 
   it('écoute indisponible : message', async () => {

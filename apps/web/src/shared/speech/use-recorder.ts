@@ -11,6 +11,7 @@ export const canRecord = () =>
 /** Enregistre le micro. `start` renvoie false si l'accès est refusé ; `stop` rend l'audio. */
 export function useRecorder() {
   const [recording, setRecording] = useState(false);
+  const [timedOut, setTimedOut] = useState(false);
   const recorder = useRef<MediaRecorder | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const done = useRef<((blob: Blob) => void) | null>(null);
@@ -61,7 +62,12 @@ export function useRecorder() {
       };
       recorder.current = next;
       next.start();
-      timer.current = setTimeout(() => next.state !== 'inactive' && next.stop(), MAX_RECORDING_MS);
+      setTimedOut(false);
+      timer.current = setTimeout(() => {
+        if (next.state === 'inactive') return;
+        setTimedOut(true);
+        next.stop();
+      }, MAX_RECORDING_MS);
       setRecording(true);
       return true;
     } catch {
@@ -69,5 +75,5 @@ export function useRecorder() {
     }
   }, [release]);
 
-  return { recording, start, stop };
+  return { recording, timedOut, start, stop };
 }
