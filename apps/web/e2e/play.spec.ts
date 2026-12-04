@@ -57,6 +57,9 @@ test('« Lire » ouvre l’épisode, « Retour à la série » ramène à la lis
   await expect(page.getByText('Hey! You must be the new roommate.')).toBeVisible();
   await page.getByRole('button', { name: 'Réplique suivante' }).click();
   await expect(page.getByText('2 sur 12')).toBeVisible();
+  const speed = page.getByRole('combobox', { name: 'Vitesse' });
+  await speed.selectOption('1.5');
+  await expect(speed).toHaveValue('1.5');
   await page.getByRole('tab', { name: 'Décortiquer' }).click();
   await page.getByRole('button', { name: /Voir le sens/ }).click();
   await expect(page.getByText('Réponse : « Nice to meet you too »')).toBeVisible();

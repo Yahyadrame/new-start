@@ -1,18 +1,30 @@
+import type { Episode } from '@newstart/shared';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 const synth = () => (typeof window === 'undefined' ? undefined : window.speechSynthesis);
 
+export const RATES = [0.5, 0.75, 1, 1.25, 1.5, 2] as const;
+export type Rate = (typeof RATES)[number];
+type Speaker = Episode['lines'][number]['speaker'];
+
+const PITCHES: Record<Speaker, number> = { toi: 1, jade: 1.25, sam: 0.85, leo: 0.7, carter: 1.1 };
+const CAST = Object.keys(PITCHES);
+const SILENCE = 1000;
+
 /** Lit des répliques une à une avec la voix du navigateur (NS-403). */
-export function useLinePlayer(texts: readonly string[]) {
+export function useLinePlayer(texts: readonly string[], speakers?: readonly Speaker[]) {
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [ended, setEnded] = useState(false);
-  const [rate, setRate] = useState<1 | 0.75>(1);
+  const [rate, setRate] = useState<Rate>(0.75);
   const [voiceAvailable, setVoiceAvailable] = useState(true);
   // L'énoncé en cours : les rappels d'un énoncé annulé sont ignorés.
   const current = useRef<SpeechSynthesisUtterance | null>(null);
 
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+
   const stop = useCallback(() => {
+    clearTimeout(timer.current);
     current.current = null;
     synth()?.cancel();
   }, []);
@@ -25,11 +37,24 @@ export function useLinePlayer(texts: readonly string[]) {
     const utterance = new SpeechSynthesisUtterance(texts[at]);
     utterance.lang = 'en-US';
     utterance.rate = speed;
+    const speaker = speakers?.[at];
+    if (speaker) {
+      utterance.pitch = PITCHES[speaker];
+      // L'appareil ne dit pas le genre d'une voix : on répartit selon l'ordre des personnages.
+      const english = voice
+        .getVoices()
+        .filter((v) => v.lang.startsWith('en'))
+        .sort((a, b) => a.voiceURI.localeCompare(b.voiceURI));
+      const own = english[CAST.indexOf(speaker) % english.length];
+      if (own) utterance.voice = own;
+    }
     utterance.onend = () => {
       if (current.current !== utterance) return;
       if (at < texts.length - 1) {
-        setIndex(at + 1);
-        speak(at + 1, speed);
+        timer.current = setTimeout(() => {
+          setIndex(at + 1);
+          speak(at + 1, speed);
+        }, SILENCE);
       } else {
         setPlaying(false);
         setEnded(true);
@@ -88,8 +113,7 @@ export function useLinePlayer(texts: readonly string[]) {
       setEnded(true);
     },
     previous: () => go(Math.max(index - 1, 0)),
-    toggleRate: () => {
-      const speed = rate === 1 ? 0.75 : 1;
+    setRate: (speed: Rate) => {
       setRate(speed);
       if (playing) speak(index, speed);
     },

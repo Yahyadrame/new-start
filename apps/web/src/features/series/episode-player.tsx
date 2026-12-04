@@ -1,12 +1,12 @@
 'use client';
 
 import type { Episode } from '@newstart/shared';
-import { Button } from '@newstart/ui';
+import { Button, Select } from '@newstart/ui';
 import { Pause, Play, RotateCcw, SkipBack, SkipForward } from 'lucide-react';
 import { useState } from 'react';
 import fr from '../../shared/i18n/fr.json';
 import { EpisodeArt } from './episode-art';
-import { useLinePlayer } from './use-line-player';
+import { RATES, type Rate, useLinePlayer } from './use-line-player';
 
 const t = fr.series.player;
 // Ordre du bouton : EN+FR, aucun, EN.
@@ -15,11 +15,13 @@ const MODES = ['both', 'none', 'en'] as const;
 /** Étape « Regarder » : une réplique à la fois, lue par le navigateur (NS-403). */
 export function EpisodePlayer({ episode, name }: Readonly<{ episode: Episode; name: string }>) {
   const fill = (text: string) => text.replaceAll('[prénom]', name);
-  const player = useLinePlayer(episode.lines.map((line) => fill(line.en)));
+  const player = useLinePlayer(
+    episode.lines.map((line) => fill(line.en)),
+    episode.lines.map((line) => line.speaker),
+  );
   const [mode, setMode] = useState(0);
   const line = episode.lines[player.index] as Episode['lines'][number];
   const subtitles = MODES[mode] as (typeof MODES)[number];
-  const speed = player.rate === 1 ? '1×' : '0,75×';
 
   return (
     <div className="flex flex-col items-center gap-4 text-center">
@@ -66,13 +68,18 @@ export function EpisodePlayer({ episode, name }: Readonly<{ episode: Episode; na
           <RotateCcw aria-hidden="true" className="size-4" />
           {t.replay}
         </Button>
-        <Button
-          variant="ghost"
-          aria-label={t.speed.replace('{rate}', speed)}
-          onClick={player.toggleRate}
+        <Select
+          className="w-auto"
+          aria-label={t.speed}
+          value={player.rate}
+          onChange={(event) => player.setRate(Number(event.target.value) as Rate)}
         >
-          {speed}
-        </Button>
+          {RATES.map((rate) => (
+            <option key={rate} value={rate}>
+              {`${rate.toLocaleString('fr-FR')}×`}
+            </option>
+          ))}
+        </Select>
         <Button
           variant="ghost"
           aria-label={t.subtitles.replace('{mode}', t.modes[subtitles])}

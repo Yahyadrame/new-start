@@ -69,6 +69,23 @@ describe('EpisodePlayer', () => {
     expect(screen.getByRole('button', { name: t.pause })).toBeTruthy();
   });
 
+  it('la vitesse propose six valeurs, part à 0,75 et relit à la valeur choisie', () => {
+    setup();
+    const select = screen.getByRole('combobox', { name: t.speed }) as HTMLSelectElement;
+    expect([...select.options].map((o) => o.text)).toEqual([
+      '0,5×',
+      '0,75×',
+      '1×',
+      '1,25×',
+      '1,5×',
+      '2×',
+    ]);
+    expect(select.value).toBe('0.75');
+    click(t.play);
+    fireEvent.change(select, { target: { value: '2' } });
+    expect(speak.mock.lastCall?.[0]).toMatchObject({ text: first.en, rate: 2 });
+  });
+
   it('ne montre le teaser qu’à la fin', () => {
     setup();
     const teaser = episode.teaser.replaceAll('[prénom]', 'Awa');
