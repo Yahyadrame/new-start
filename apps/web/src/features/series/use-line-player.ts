@@ -64,24 +64,23 @@ export function useLinePlayer(texts: readonly string[]) {
     };
   }, [stop]);
 
+  const play = () => {
+    setEnded(false);
+    speak(index, rate);
+  };
+
   return {
     index,
     playing,
     ended,
     rate,
     voiceAvailable,
-    play: () => {
-      setEnded(false);
-      speak(index, rate);
-    },
+    play,
     pause: () => {
       stop();
       setPlaying(false);
     },
-    replay: () => {
-      setEnded(false);
-      speak(index, rate);
-    },
+    replay: play,
     next: () => {
       if (index < texts.length - 1) return go(index + 1);
       stop();
