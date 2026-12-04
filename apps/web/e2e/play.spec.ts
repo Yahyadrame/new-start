@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { signedIn } from './mock-api';
 
@@ -57,7 +58,13 @@ test('« Lire » ouvre l’épisode, « Retour à la série » ramène à la lis
   await page.getByRole('button', { name: 'Réplique suivante' }).click();
   await expect(page.getByText('2 sur 12')).toBeVisible();
   await page.getByRole('tab', { name: 'Décortiquer' }).click();
-  await expect(page.getByRole('heading', { name: 'Expressions' })).toBeVisible();
+  await page.getByRole('button', { name: /Voir le sens/ }).click();
+  await expect(page.getByText('Réponse : « Nice to meet you too »')).toBeVisible();
+  await page.getByRole('button', { name: 'Suivante' }).click();
+  await expect(page.getByText('2 sur 8')).toBeVisible();
+  await expect(page.getByRole('button', { name: /Voir le sens/ })).toBeVisible();
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')).toEqual([]);
   await page.getByRole('link', { name: 'Retour à la série' }).click();
   await expect(page.getByRole('tab', { name: 'Série' })).toHaveAttribute('aria-selected', 'true');
 });

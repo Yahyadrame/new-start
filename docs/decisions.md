@@ -282,3 +282,4 @@ Choix du porteur du projet.
 - NS-403 se fait en 4 lots : Regarder, Décortiquer, Répéter, puis Jouer la scène et variante libre.
 - Voix du navigateur pour commencer (0 €), plutôt que des fichiers Gemini préparés ou pas de son.
 - Lecteur de la maquette avec ses 5 étapes, plutôt qu'un bouton d'écoute sur la page actuelle.
+- Décortiquer : une carte à la fois, anglais devant, sens et astuce au dos (forme C).
