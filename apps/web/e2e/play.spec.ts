@@ -54,6 +54,10 @@ test('« Lire » ouvre l’épisode, « Retour à la série » ramène à la lis
   await page.getByRole('link', { name: /^Lire\s:\sL'arrivée$/ }).click();
   await expect(page.getByRole('heading', { level: 1, name: "L'arrivée" })).toBeVisible();
   await expect(page.getByText('Hey! You must be the new roommate.')).toBeVisible();
+  await page.getByRole('button', { name: 'Réplique suivante' }).click();
+  await expect(page.getByText('2 sur 12')).toBeVisible();
+  await page.getByRole('tab', { name: 'Décortiquer' }).click();
+  await expect(page.getByRole('heading', { name: 'Expressions' })).toBeVisible();
   await page.getByRole('link', { name: 'Retour à la série' }).click();
   await expect(page.getByRole('tab', { name: 'Série' })).toHaveAttribute('aria-selected', 'true');
 });

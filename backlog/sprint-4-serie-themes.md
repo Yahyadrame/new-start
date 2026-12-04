@@ -19,11 +19,11 @@ _Première version (B2, décisions du 2026-11-30 et du 2026-12-03) : texte seul,
 
 ## NS-403 — Lecteur d'épisode (14) · L
 
-- [ ] Étape Regarder : lecture image + audio synchronisés avec les sous-titres (EN, EN+FR, aucun), vitesse 0,75×, revoir.
+- [x] Étape Regarder : lecture image + audio synchronisés avec les sous-titres (EN, EN+FR, aucun), vitesse 0,75×, revoir. _Un dessin par épisode et la voix du navigateur, une réplique à la fois (décision du 2026-12-04)._
 - [ ] Étape Décortiquer : cartes des expressions.
 - [ ] Étape Répéter : enregistrement de l'utilisateur et comparaison simple (STT + similarité ; note de prononciation détaillée en V2).
 - [ ] Étapes Jouer la scène et Variante libre : conversation guidée avec l'agent du personnage, objectif affiché.
-- [ ] Teaser de fin.
+- [x] Teaser de fin.
 - [ ] État « en cours » dans la liste ; le suivant s'ouvre après la variante libre (repris de NS-402).
 
 ## NS-404 — Écran Explorer les thèmes (12) · M
