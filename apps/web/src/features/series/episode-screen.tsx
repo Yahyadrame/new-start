@@ -11,15 +11,16 @@ import { EpisodePlayer } from './episode-player';
 import { ExpressionCards } from './expression-cards';
 import { FinishEpisode } from './finish-episode';
 import { RepeatLines } from './repeat-lines';
+import { Scene } from './scene';
 
 const t = fr.series;
-// Ces étapes sont annoncées mais pas encore construites (NS-403).
-const SOON = ['act', 'free'] as const;
+const STEPS = ['watch', 'breakdown', 'repeat', 'act', 'free'] as const;
 
 /** Un épisode : les étapes du lecteur, puis « J'ai terminé » (NS-402, NS-403). */
 export function EpisodeScreen({ episode }: Readonly<{ episode: Episode }>) {
   const router = useRouter();
   const [name, setName] = useState(t.yourName);
+  const [step, setStep] = useState<string>('watch');
 
   useEffect(() => {
     void (async () => {
@@ -44,26 +45,15 @@ export function EpisodeScreen({ episode }: Readonly<{ episode: Episode }>) {
         </h1>
         <p className="text-text-muted">{episode.summary}</p>
       </header>
-      <Tabs defaultValue="watch">
+      <Tabs value={step} onValueChange={setStep}>
         <TabsList className="flex max-w-full overflow-x-auto">
-          <TabsTrigger value="watch" className="shrink-0 grow">
-            {t.steps.watch}
-          </TabsTrigger>
-          <TabsTrigger value="breakdown" className="shrink-0 grow">
-            {t.steps.breakdown}
-          </TabsTrigger>
-          <TabsTrigger value="repeat" className="shrink-0 grow">
-            {t.steps.repeat}
-          </TabsTrigger>
-          {SOON.map((step) => (
+          {STEPS.map((value) => (
             <TabsTrigger
-              key={step}
-              value={step}
-              disabled
-              aria-label={t.steps.soon.replace('{step}', t.steps[step])}
-              className="shrink-0 grow disabled:opacity-50"
+              key={value}
+              value={value}
+              className="shrink-0 grow px-2 text-[13px] sm:px-4 sm:text-sm"
             >
-              {t.steps[step]}
+              {t.steps[value]}
             </TabsTrigger>
           ))}
         </TabsList>
@@ -75,6 +65,12 @@ export function EpisodeScreen({ episode }: Readonly<{ episode: Episode }>) {
         </TabsContent>
         <TabsContent value="repeat">
           <RepeatLines lines={episode.lines} name={name} />
+        </TabsContent>
+        <TabsContent value="act">
+          <Scene episode={episode} step="act" name={name} onNext={() => setStep('free')} />
+        </TabsContent>
+        <TabsContent value="free">
+          <Scene episode={episode} step="free" name={name} />
         </TabsContent>
       </Tabs>
       <FinishEpisode id={episode.id} />

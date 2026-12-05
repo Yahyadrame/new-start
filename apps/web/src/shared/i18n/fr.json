@@ -560,15 +560,15 @@
       "jade": "Jade",
       "sam": "Sam",
       "leo": "Leo",
-      "carter": "Mrs. Carter"
+      "carter": "Mrs. Carter",
+      "agent": "Agent d'accueil"
     },
     "steps": {
       "watch": "Regarder",
       "breakdown": "Décortiquer",
       "repeat": "Répéter",
       "act": "Jouer",
-      "free": "Libre",
-      "soon": "{step}, bientôt"
+      "free": "Libre"
     },
     "repeat": {
       "model": "Écouter le modèle",
@@ -605,6 +605,20 @@
         "en": "EN"
       },
       "noVoice": "Ton navigateur n'a pas de voix anglaise. Tu peux quand même lire les répliques une à une."
+    },
+    "scene": {
+      "conversation": "Conversation",
+      "label": "Ta réponse en anglais",
+      "send": "Envoyer",
+      "retry": "Réessayer",
+      "sending": "La réponse arrive…",
+      "better": "Mieux dit",
+      "finished": "La scène est finie.",
+      "next": "Continuer",
+      "restart": "Recommencer",
+      "error": "La réponse n'est pas arrivée. Ton texte est toujours là.",
+      "limit": "Tu as atteint la limite de réponses pour aujourd'hui. Reviens demain.",
+      "noMic": "Je n'arrive pas à t'écouter pour l'instant. Tu peux écrire ta réponse."
     }
   },
   "games": {
