@@ -13,3 +13,4 @@ export * from './factory.js';
 export * from './compare.js';
 export * from './safety/distress.js';
 export * from './safety/output-guard.js';
+export * from './prompts/scene.v1.js';
