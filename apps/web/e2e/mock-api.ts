@@ -191,6 +191,15 @@ export async function signedIn(page: Page) {
     });
   await page.route('**/api/series/s1', (r) => r.fulfill(series('available')));
   await page.route('**/api/episodes/s1e01/progress', (r) => r.fulfill(series('done')));
+  await page.route('**/api/episodes/s1e01/scene', (r) =>
+    r.fulfill(
+      json({
+        speaker: 'jade',
+        reply: 'Nice to meet you, Awa. Where are you from?',
+        fix: { better: 'My name is Awa.', why: 'Il manque le verbe « is ».' },
+      }),
+    ),
+  );
   await page.route('**/api/progress', (r) =>
     r.fulfill(
       json({

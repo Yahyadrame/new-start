@@ -77,6 +77,15 @@ test('« Lire » ouvre l’épisode, « Retour à la série » ramène à la lis
   expect(
     repeat.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical'),
   ).toEqual([]);
+  await page.getByRole('tab', { name: 'Jouer' }).click();
+  await page.getByLabel('Ta réponse en anglais').fill('My name Awa');
+  await page.getByRole('button', { name: 'Envoyer' }).click();
+  await expect(page.getByText('Where are you from?')).toBeVisible();
+  await expect(page.getByText('1 sur 4')).toBeVisible();
+  const scene = await new AxeBuilder({ page }).analyze();
+  expect(scene.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')).toEqual(
+    [],
+  );
   await page.getByRole('link', { name: 'Retour à la série' }).click();
   await expect(page.getByRole('tab', { name: 'Série' })).toHaveAttribute('aria-selected', 'true');
 });

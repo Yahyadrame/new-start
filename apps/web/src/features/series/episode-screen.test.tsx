@@ -86,14 +86,15 @@ describe('EpisodeScreen', () => {
     expect(screen.getByRole('button', { name: t.repeat.start })).toBeTruthy();
   });
 
-  it('désactive les deux étapes à venir', () => {
+  it('ouvre « Jouer », puis « Libre » avec leur ouverture', () => {
     ensureSession.mockResolvedValue({ accessToken: 'jeton' });
     me({ firstName: 'Awa' });
     render(<EpisodeScreen episode={episode} />);
-    for (const step of [t.steps.act, t.steps.free]) {
-      const name = t.steps.soon.replace('{step}', step);
-      expect(tab(name).hasAttribute('disabled')).toBe(true);
-    }
+    open(t.steps.act);
+    expect(screen.getByText(episode.roleplay.opening)).toBeTruthy();
+    open(t.steps.free);
+    expect(screen.getByText(episode.variant.opening)).toBeTruthy();
+    expect(screen.queryByText(episode.roleplay.opening)).toBeNull();
   });
 
   it('remplace [prénom] par le prénom du compte', async () => {
