@@ -27,7 +27,7 @@
     { "en": "It's okay", "fr": "Ce n'est pas grave", "tip": "Pour rassurer quelqu'un" },
     { "en": "Oh my god", "fr": "Oh là là !", "tip": "Surprise, très fréquent à l'oral" }
   ],
-  "roleplay": {"userRole": "toi", "aiRoles": ["jade"], "goal": "Te présenter et poser au moins une question en retour."},
-  "variant": {"prompt": "Sam, le barista, t'accueille dans le hall par erreur. Il te pose 3 questions sur toi."},
+  "roleplay": {"userRole": "toi", "aiRoles": ["jade"], "goal": "Te présenter et poser au moins une question en retour.", "opening": "Hey! So, tell me about you. What's your name?"},
+  "variant": {"prompt": "Sam, le barista, t'accueille dans le hall par erreur. Il te pose 3 questions sur toi.", "aiRoles": ["sam"], "opening": "Hi there! Welcome. I'm Sam. What's your name?"},
   "teaser": "En partant, Jade lance : « Oh, and be careful with Leo. » Qui est Leo ?"
 }

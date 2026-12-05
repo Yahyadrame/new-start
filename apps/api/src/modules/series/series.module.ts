@@ -1,5 +1,10 @@
 import { Module } from '@nestjs/common';
+import type { AiProviders } from '@newstart/ai';
+import { AI } from '../../shared/ai/ai.module.js';
+import { PrismaService } from '../../shared/prisma/prisma.service.js';
+import { SceneService } from './application/scene.js';
 import { SERIES_STORE, SeriesService, type SeriesStore } from './application/series.js';
+import { loadEpisodes } from './infrastructure/episode-content.js';
 import { PrismaSeriesStore } from './infrastructure/prisma-series.store.js';
 import { SeriesController } from './interface/series.controller.js';
 
@@ -11,6 +16,21 @@ import { SeriesController } from './interface/series.controller.js';
       provide: SeriesService,
       inject: [SERIES_STORE],
       useFactory: (store: SeriesStore) => new SeriesService(store),
+    },
+    {
+      provide: SceneService,
+      inject: [SeriesService, AI, PrismaService],
+      useFactory: (series: SeriesService, ai: AiProviders, db: PrismaService) =>
+        new SceneService(
+          series,
+          ai.llm,
+          (userId) =>
+            db.user.findUniqueOrThrow({
+              where: { id: userId },
+              select: { firstName: true, level: true },
+            }),
+          loadEpisodes(),
+        ),
     },
   ],
 })

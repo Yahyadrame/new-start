@@ -24,7 +24,7 @@
     { "en": "Are you sure?", "fr": "Tu es sûr ?", "tip": "Pour vérifier avant d'agir" },
     { "en": "Thank god", "fr": "Dieu merci", "tip": "Soulagement, très fréquent" }
   ],
-  "roleplay": {"userRole": "toi", "aiRoles": ["jade", "sam"], "goal": "Décrire le sac (couleur, taille) avec des mots simples."},
-  "variant": {"prompt": "Va à l'accueil de l'université signaler la perte. Explique ce qui s'est passé et demande de l'aide."},
+  "roleplay": {"userRole": "toi", "aiRoles": ["jade", "sam"], "goal": "Décrire le sac (couleur, taille) avec des mots simples.", "opening": "Okay, calm down. What does your bag look like?"},
+  "variant": {"prompt": "Va à l'accueil de l'université signaler la perte. Explique ce qui s'est passé et demande de l'aide.", "aiRoles": ["agent"], "opening": "Hello, welcome to the front desk. How can I help you?"},
   "teaser": "Dans le sac, il manque une seule chose : la lettre de recommandation pour l'entretien de demain."
 }

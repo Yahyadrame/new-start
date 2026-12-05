@@ -27,7 +27,7 @@
     { "en": "Oh no", "fr": "Oh non", "tip": "Réaction à un petit problème" },
     { "en": "Come on", "fr": "Allez !", "tip": "Pour motiver, ou pour protester" }
   ],
-  "roleplay": {"userRole": "toi", "aiRoles": ["jade"], "goal": "Raconter ta journée avec « you know » et « I mean » au moins une fois chacun."},
-  "variant": {"prompt": "Cette fois, c'est Jade qui a passé une mauvaise journée. Pose-lui des questions et rassure-la."},
+  "roleplay": {"userRole": "toi", "aiRoles": ["jade"], "goal": "Raconter ta journée avec « you know » et « I mean » au moins une fois chacun.", "opening": "Hey! So, how was your day?"},
+  "variant": {"prompt": "Cette fois, c'est Jade qui a passé une mauvaise journée. Pose-lui des questions et rassure-la.", "aiRoles": ["jade"], "opening": "Hi… Oh, what a day. I'm so tired."},
   "teaser": "Ton téléphone vibre. Un message de Mrs. Carter : « Welcome meeting tomorrow, 9 a.m. Don't be late. »"
 }

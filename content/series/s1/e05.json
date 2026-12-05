@@ -26,7 +26,7 @@
     { "en": "I love it", "fr": "J'adore", "tip": "Réaction positive très fréquente" },
     { "en": "Let's go", "fr": "On y va !", "tip": "Pour se lancer ou motiver le groupe" }
   ],
-  "roleplay": {"userRole": "toi", "aiRoles": ["jade", "sam", "leo"], "goal": "Adapter ton ton à chacun : chaleureux avec Sam, calme avec Leo."},
-  "variant": {"prompt": "Fais un mini-discours de 3 phrases devant tout le monde : qui tu es, d'où tu viens, ce que tu veux faire ici."},
+  "roleplay": {"userRole": "toi", "aiRoles": ["jade", "sam", "leo"], "goal": "Adapter ton ton à chacun : chaleureux avec Sam, calme avec Leo.", "opening": "Okay, the party is on! How do you feel?"},
+  "variant": {"prompt": "Fais un mini-discours de 3 phrases devant tout le monde : qui tu es, d'où tu viens, ce que tu veux faire ici.", "aiRoles": ["jade", "sam", "leo"], "opening": "Everyone, listen! Our new roommate wants to say something."},
   "teaser": "Après le discours, tout le monde applaudit. Tu cherches ton sac… il a disparu."
 }

@@ -16,6 +16,7 @@ COPY packages/config packages/config
 COPY packages/ai packages/ai
 COPY packages/shared packages/shared
 COPY apps/api apps/api
+COPY content/series content/series
 RUN pnpm --filter @newstart/shared build \
  && pnpm --filter @newstart/ai build \
  && pnpm --filter @newstart/api build \
@@ -29,6 +30,8 @@ WORKDIR /app
 COPY --from=build --chown=node:node /out/node_modules ./node_modules
 COPY --from=build --chown=node:node /repo/apps/api/dist ./dist
 COPY --from=build --chown=node:node /repo/apps/api/package.json ./
+# Les épisodes, lus au démarrage (episode-content.ts).
+COPY --from=build --chown=node:node /repo/content/series /content/series
 USER node
 EXPOSE 4000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
