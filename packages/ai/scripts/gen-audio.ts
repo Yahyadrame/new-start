@@ -28,7 +28,7 @@ const audioDir = new URL('apps/web/public/audio/', root);
 
 const apiKey = process.env.GEMINI_API_KEY;
 if (!apiKey) throw new Error('GEMINI_API_KEY est requise');
-const tts = new GeminiTts({ apiKey });
+const tts = new GeminiTts({ apiKey, timeoutMs: 120_000 });
 const manifest = JSON.parse(readFileSync(manifestFile, 'utf8')) as Record<string, string>;
 
 const wanted = process.argv.slice(2);
