@@ -228,7 +228,9 @@ describe('Scene', () => {
     api.sendScene.mockResolvedValueOnce(reply(1, { support: true }));
     type('Hello');
     press(t.send);
-    await screen.findByText('Answer 1');
+    // Le soutien est en français : annoncé comme tel, sans voix anglaise.
+    expect((await screen.findByText('Answer 1')).getAttribute('lang')).toBe('fr');
+    expect(screen.getAllByRole('button', { name: fr.series.cards.listen })).toHaveLength(1);
     expect(screen.queryByLabelText(t.label)).toBeNull();
     expect(screen.queryByRole('button', { name: t.next })).toBeNull();
     expect(screen.queryByText(t.finished)).toBeNull();

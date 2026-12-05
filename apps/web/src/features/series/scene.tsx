@@ -20,6 +20,8 @@ interface Turn {
   text: string;
   speaker: keyof typeof fr.series.speakers;
   fix?: SceneReply['fix'];
+  /** Message de soutien, en français : jamais lu par la voix anglaise. */
+  support?: true | undefined;
 }
 
 interface Props {
@@ -110,7 +112,7 @@ function Conversation({
       setTurns([
         ...turns,
         { role: 'user', text, speaker: 'toi', fix: res.fix },
-        { role: 'ai', text: res.reply, speaker: res.speaker },
+        { role: 'ai', text: res.reply, speaker: res.speaker, support: res.support },
       ]);
       setDraft('');
       if (res.support) return setSupport(true);
@@ -230,12 +232,12 @@ function Bubble({ turn, muted }: Readonly<{ turn: Turn; muted: boolean }>) {
         {fr.series.speakers[turn.speaker]}
       </p>
       <p
-        lang="en"
+        lang={turn.support ? 'fr' : 'en'}
         className="max-w-[85%] rounded-2xl border border-line bg-surface-1 px-4 py-2 text-base"
       >
         {turn.text}
       </p>
-      {own ? null : (
+      {own || turn.support ? null : (
         <Button
           variant="outline"
           disabled={muted || !player.voiceAvailable}
