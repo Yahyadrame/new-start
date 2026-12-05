@@ -57,7 +57,8 @@ describe('SceneService', () => {
     });
     const sent = complete.mock.calls[0]?.[0];
     expect(sent.messages).toEqual([
-      { role: 'assistant', content: 'Hi!' },
+      // L'ouverture vient de l'épisode, jamais du client.
+      { role: 'assistant', content: loadEpisodes().get('s1e01')?.roleplay.opening },
       { role: 'user', content: 'Hello' },
     ]);
     expect(sent.system).toContain('Awa');
@@ -95,6 +96,16 @@ describe('SceneService', () => {
       speaker: 'jade',
       reply: DISTRESS_REPLY_FR,
       fix: null,
+      support: true,
+    });
+    expect(complete).not.toHaveBeenCalled();
+  });
+
+  it('reste arrêtée après une détresse dans un tour précédent', async () => {
+    const { service, complete } = setup();
+    const { turns } = request(2);
+    turns[1] = { role: 'user', text: 'I want to kill myself' };
+    expect(await service.reply('u1', 's1e01', { step: 'act', turns })).toMatchObject({
       support: true,
     });
     expect(complete).not.toHaveBeenCalled();

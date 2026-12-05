@@ -22,7 +22,8 @@ export type SceneProfile = (userId: string) => Promise<{ firstName: string; leve
 const log = new Logger('Scene');
 
 export class SceneService {
-  // ponytail: compteur en mémoire, une seule instance de l'API ; Redis au-delà.
+  // ponytail: compteur en mémoire, une seule instance de l'API (Render) ; avec plusieurs
+  // pods (Helm), la limite se multiplie : passer à Redis avant ce déploiement.
   private day = '';
   private readonly used = new Map<string, number>();
 
@@ -46,10 +47,11 @@ export class SceneService {
     const { episodes } = await this.series.season(userId);
     if (episodes.find((e) => e.id === episodeId)?.status === 'locked') return 'locked';
 
-    const { aiRoles } = step === 'act' ? episode.roleplay : episode.variant;
+    const { aiRoles, opening } = step === 'act' ? episode.roleplay : episode.variant;
     const answered = turns.length / 2;
     const speaker = aiRoles[answered % aiRoles.length] as SceneReply['speaker'];
-    if (detectDistress(turns.at(-1)?.text ?? '')) {
+    // Tous les tours de la personne : une détresse arrête la scène pour de bon.
+    if (turns.some(({ role, text }) => role === 'user' && detectDistress(text))) {
       return { speaker, reply: DISTRESS_REPLY_FR, fix: null, support: true };
     }
     this.count(userId);
@@ -61,9 +63,10 @@ export class SceneService {
       situation: step === 'act' ? episode.roleplay.goal : episode.variant.prompt,
       last: answered === SCENE_TURNS[step],
     });
-    const messages = turns.map(({ role, text }) => ({
+    const messages = turns.map(({ role, text }, i) => ({
       role: role === 'user' ? ('user' as const) : ('assistant' as const),
-      content: text,
+      // L'ouverture est connue du serveur : celle du client n'est pas reprise.
+      content: i === 0 ? opening : text,
     }));
     try {
       return await withRetry(
