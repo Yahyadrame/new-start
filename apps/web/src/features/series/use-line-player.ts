@@ -62,6 +62,7 @@ export function useLinePlayer(texts: readonly string[], speakers?: readonly Spea
     const fail = () => {
       if (current.current === token) setPlaying(false);
     };
+    audio.muted = false;
     audio.src = file;
     // Changer de source remet la vitesse par défaut.
     audio.defaultPlaybackRate = speed;
@@ -70,6 +71,10 @@ export function useLinePlayer(texts: readonly string[], speakers?: readonly Spea
       if (current.current === token) advance(at, speed);
     };
     audio.onerror = fail;
+    // Appel, Siri, écouteurs retirés : iOS met en pause sans nous le demander.
+    audio.onpause = () => {
+      if (!audio.ended) fail();
+    };
     current.current = token;
     setPlaying(true);
     audio.play().catch(fail);
@@ -129,9 +134,20 @@ export function useLinePlayer(texts: readonly string[], speakers?: readonly Spea
   const play = () => {
     setEnded(false);
     speak(index, rate);
-    // Un fichier d'abord, la voix du téléphone ensuite : un énoncé vide la débloque sur iOS.
-    if (files[texts[index] ?? ''] && texts.some((text) => !files[text])) {
-      synth()?.speak(new SpeechSynthesisUtterance(''));
+    // iOS ne débloque que pendant un toucher : on amorce aussi l'autre source de son.
+    const file = texts.map((text) => files[text]).find(Boolean);
+    if (files[texts[index] ?? '']) {
+      if (texts.some((text) => !files[text])) synth()?.speak(new SpeechSynthesisUtterance(''));
+    } else if (file && !player.current) {
+      const audio = (player.current = new Audio());
+      audio.muted = true;
+      audio.src = file;
+      audio.play().then(
+        () => {
+          if (audio.muted) audio.pause();
+        },
+        () => {},
+      );
     }
   };
 
@@ -140,7 +156,7 @@ export function useLinePlayer(texts: readonly string[], speakers?: readonly Spea
     playing,
     ended,
     rate,
-    voiceAvailable,
+    voiceAvailable: voiceAvailable || !!files[texts[index] ?? ''],
     play,
     pause: () => {
       stop();

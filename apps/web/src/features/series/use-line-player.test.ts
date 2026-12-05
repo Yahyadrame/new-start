@@ -194,6 +194,9 @@ describe('useLinePlayer avec des fichiers préparés', () => {
     src = '';
     playbackRate = 1;
     defaultPlaybackRate = 1;
+    muted = false;
+    ended = false;
+    onpause: (() => void) | null = null;
     onended: (() => void) | null = null;
     onerror: (() => void) | null = null;
     play = vi.fn(() => Promise.resolve());
@@ -266,5 +269,35 @@ describe('useLinePlayer avec des fichiers préparés', () => {
     audio().play.mockReturnValueOnce(Promise.reject(new Error('refus')));
     await act(async () => result.current.replay());
     expect(result.current.playing).toBe(false);
+  });
+
+  it('départ sur une réplique sans fichier : l’audio est débloqué pendant le toucher', async () => {
+    const { result } = renderHook(() => useLinePlayer(['phone only', 'clip two']));
+    await act(async () => result.current.play());
+    expect(audio()).toMatchObject({ src: '/audio/two.mp3', muted: true });
+    expect(audio().pause).toHaveBeenCalled();
+    act(() => last().onend?.());
+    act(() => void vi.advanceTimersByTime(1000));
+    expect(audio().muted).toBe(false);
+    expect(Clip.all).toHaveLength(1);
+  });
+
+  it('interruption (appel, écouteurs retirés) : la lecture passe en pause, pas la fin du fichier', () => {
+    const { result } = start();
+    audio().ended = true;
+    act(() => audio().onpause?.());
+    expect(result.current.playing).toBe(true);
+    audio().ended = false;
+    act(() => audio().onpause?.());
+    expect(result.current.playing).toBe(false);
+  });
+
+  it('sans voix anglaise, une réplique enregistrée reste écoutable', () => {
+    voices = [{ lang: 'fr-FR' }];
+    const { result } = renderHook(() => useLinePlayer(recorded));
+    expect(result.current.voiceAvailable).toBe(true);
+    act(() => result.current.next());
+    act(() => result.current.next());
+    expect(result.current.voiceAvailable).toBe(false);
   });
 });

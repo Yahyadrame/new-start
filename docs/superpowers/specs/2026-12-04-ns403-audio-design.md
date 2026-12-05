@@ -20,7 +20,7 @@ Hors périmètre : voix à la demande côté serveur, voix des discussions et de
 
 ## Fonctionnement
 
-- Un script (`scripts/gen-audio.mjs`) lit `content/series/`, enregistre en MP3 les répliques et les expressions qui manquent, et s'arrête proprement quand le quota est atteint. On le relance les jours suivants. Il demande `GEMINI_API_KEY` et `ffmpeg`, sur le poste uniquement.
+- Un script (`packages/ai/scripts/gen-audio.ts`) lit `content/series/`, enregistre en MP3 les répliques et les expressions qui manquent, et s'arrête proprement quand le quota est atteint. On le relance les jours suivants. Il demande `GEMINI_API_KEY` et `ffmpeg`, sur le poste uniquement.
 - Fichiers dans `apps/web/public/audio/`, versionnés (environ 3 Mo au total), avec une liste « texte anglais → fichier » lue par le lecteur.
 - `use-line-player.ts` : si le texte est dans la liste, il est joué par un seul élément `<audio>` réutilisé (iOS n'autorise la suite qu'après un premier toucher), vitesse par `playbackRate`, hauteur conservée. Sinon, voix du téléphone comme aujourd'hui. Si la lecture du fichier échoue, la lecture se met en pause.
 - Les phrases avec `[prénom]` ne sont jamais enregistrées : une fois le prénom inséré, elles ne sont pas dans la liste.

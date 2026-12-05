@@ -7,6 +7,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
+import { fileURLToPath } from 'node:url';
 import { GeminiTts } from '../src/providers/gemini.js';
 import { episodeClips, generateClips, type Clip } from '../src/series-audio.js';
 
@@ -40,7 +41,7 @@ const save = () => writeFileSync(manifestFile, `${JSON.stringify(manifest, null,
 async function make({ text, speaker, file }: Clip) {
   const { voice, style } = VOICES[speaker] ?? { voice: 'Kore' };
   const { audio } = await tts.synthesize({ text: style ? `${style}: ${text}` : text, voice });
-  const target = new URL(file, audioDir).pathname;
+  const target = fileURLToPath(new URL(file, audioDir));
   mkdirSync(dirname(target), { recursive: true });
   execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', '-', '-ac', '1', '-b:a', '64k', target], {
     input: audio,
@@ -48,6 +49,12 @@ async function make({ text, speaker, file }: Clip) {
   console.log(file, speaker, text);
   await sleep(21_000); // 3 demandes par minute au plus
 }
+
+// Ctrl+C pendant une pause : ne pas perdre ce qui a déjà consommé du quota.
+process.once('SIGINT', () => {
+  save();
+  process.exit(130);
+});
 
 try {
   const state = await generateClips(clips, manifest, make);
