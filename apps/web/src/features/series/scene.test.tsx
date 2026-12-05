@@ -126,7 +126,8 @@ describe('Scene', () => {
     pause.mockClear();
     press(fr.series.repeat.start);
     await screen.findByRole('button', { name: fr.series.repeat.stop });
-    expect(pause).toHaveBeenCalled();
+    // La coupure suit le rendu qui affiche « J'ai fini ».
+    await waitFor(() => expect(pause).toHaveBeenCalled());
   });
 
   it('sans enregistrement, pas de « Écouter »', () => {
