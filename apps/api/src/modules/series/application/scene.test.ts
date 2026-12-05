@@ -1,10 +1,17 @@
+import { readFileSync } from 'node:fs';
 import { HttpException } from '@nestjs/common';
 import { DISTRESS_REPLY_FR, type LlmProvider } from '@newstart/ai';
-import type { SceneRequest } from '@newstart/shared';
+import { Episode, SEASON_1_EPISODE_IDS, type SceneRequest } from '@newstart/shared';
 import { describe, expect, it, vi } from 'vitest';
-import { loadEpisodes } from '../infrastructure/episode-content.js';
 import { SCENE_REPLIES_PER_DAY, SceneService } from './scene.js';
 
+// Les vrais épisodes, lus ici : l'application ne dépend pas de l'infrastructure.
+const episodes = new Map(
+  SEASON_1_EPISODE_IDS.map((id) => {
+    const url = new URL(`../../../../../../content/series/s1/${id.slice(2)}.json`, import.meta.url);
+    return [id, Episode.parse(JSON.parse(readFileSync(url, 'utf8')))];
+  }),
+);
 const answer = (reply = 'Nice!') => ({ text: JSON.stringify({ reply, fix: null }) });
 
 function setup(complete = vi.fn().mockResolvedValue(answer())) {
@@ -20,7 +27,7 @@ function setup(complete = vi.fn().mockResolvedValue(answer())) {
     { season },
     { name: 'test', complete } as LlmProvider,
     async () => ({ firstName: 'Awa', level: 'A1' }),
-    loadEpisodes(),
+    episodes,
     () => now,
     async () => {},
   );
@@ -58,7 +65,7 @@ describe('SceneService', () => {
     const sent = complete.mock.calls[0]?.[0];
     expect(sent.messages).toEqual([
       // L'ouverture vient de l'épisode, jamais du client.
-      { role: 'assistant', content: loadEpisodes().get('s1e01')?.roleplay.opening },
+      { role: 'assistant', content: episodes.get('s1e01')?.roleplay.opening },
       { role: 'user', content: 'Hello' },
     ]);
     expect(sent.system).toContain('Awa');
