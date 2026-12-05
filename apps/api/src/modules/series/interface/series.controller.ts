@@ -10,17 +10,33 @@ import {
   Post,
   UseGuards,
 } from '@nestjs/common';
-import { EpisodeStepDone } from '@newstart/shared';
+import { EpisodeStepDone, SceneRequest } from '@newstart/shared';
 import { AccessGuard, CurrentUserId } from '../../../shared/auth/access.guard.js';
 import { parseBody } from '../../../shared/http/validate.js';
+import { SceneService } from '../application/scene.js';
 import { SeriesService } from '../application/series.js';
 
 const notFound = (message: string) => new NotFoundException({ code: 'NOT_FOUND', message });
 
+/** Traduit les deux refus communs des routes d'un épisode. */
+function opened<T>(result: T | 'locked' | null): T {
+  if (result === null) throw notFound('Épisode inconnu.');
+  if (result === 'locked') {
+    throw new ForbiddenException({
+      code: 'EPISODE_LOCKED',
+      message: 'Cet épisode n’est pas encore ouvert.',
+    });
+  }
+  return result;
+}
+
 @Controller()
 @UseGuards(AccessGuard)
 export class SeriesController {
-  constructor(@Inject(SeriesService) private readonly series: SeriesService) {}
+  constructor(
+    @Inject(SeriesService) private readonly series: SeriesService,
+    @Inject(SceneService) private readonly scenes: SceneService,
+  ) {}
 
   @Get('series/:season')
   season(@CurrentUserId() userId: string, @Param('season') season: string) {
@@ -33,14 +49,12 @@ export class SeriesController {
   @HttpCode(200)
   async progress(@CurrentUserId() userId: string, @Param('id') id: string, @Body() body: unknown) {
     parseBody(EpisodeStepDone, body);
-    const result = await this.series.complete(userId, id);
-    if (result === null) throw notFound('Épisode inconnu.');
-    if (result === 'locked') {
-      throw new ForbiddenException({
-        code: 'EPISODE_LOCKED',
-        message: 'Cet épisode n’est pas encore ouvert.',
-      });
-    }
-    return result;
+    return opened(await this.series.complete(userId, id));
+  }
+
+  @Post('episodes/:id/scene')
+  @HttpCode(200)
+  async scene(@CurrentUserId() userId: string, @Param('id') id: string, @Body() body: unknown) {
+    return opened(await this.scenes.reply(userId, id, parseBody(SceneRequest, body)));
   }
 }
