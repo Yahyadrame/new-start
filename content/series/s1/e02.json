@@ -27,7 +27,7 @@
     { "en": "I don't understand", "fr": "Je ne comprends pas", "tip": "Sans honte : c'est la phrase qui sauve" },
     { "en": "Have fun", "fr": "Amuse-toi bien", "tip": "Pour souhaiter un bon moment" }
   ],
-  "roleplay": {"userRole": "toi", "aiRoles": ["sam"], "goal": "Demander un prix et dire « I don't understand » au moins une fois."},
-  "variant": {"prompt": "Le café est bondé et Sam parle très vite. Fais-le répéter et commande pour Jade aussi."},
+  "roleplay": {"userRole": "toi", "aiRoles": ["sam"], "goal": "Demander un prix et dire « I don't understand » au moins une fois.", "opening": "Good morning! What can I get you?"},
+  "variant": {"prompt": "Le café est bondé et Sam parle très vite. Fais-le répéter et commande pour Jade aussi.", "aiRoles": ["sam"], "opening": "Hi! It's very busy today! What can I get you? Quick, please!"},
   "teaser": "Un garçon entre, double toute la file et dit : « The usual, Sam. » Sam soupire : « Hi, Leo. »"
 }

@@ -27,7 +27,7 @@
     { "en": "That's a good idea", "fr": "C'est une bonne idée", "tip": "Pour approuver une proposition" },
     { "en": "Well done", "fr": "Bien joué", "tip": "Félicitations, ton sérieux" }
   ],
-  "roleplay": {"userRole": "toi", "aiRoles": ["carter"], "goal": "Dire ton objectif en une phrase et proposer une solution pour la lettre."},
-  "variant": {"prompt": "Mrs. Carter pose 3 questions surprises : tes qualités, ton plus grand défi, pourquoi toi."},
+  "roleplay": {"userRole": "toi", "aiRoles": ["carter"], "goal": "Dire ton objectif en une phrase et proposer une solution pour la lettre.", "opening": "Come in. So, what is your goal this year?"},
+  "variant": {"prompt": "Mrs. Carter pose 3 questions surprises : tes qualités, ton plus grand défi, pourquoi toi.", "aiRoles": ["carter"], "opening": "Surprise! Three questions. First one: what are you good at?"},
   "teaser": "Leo a-t-il volé la lettre, ou l'a-t-il retrouvée ? Réponse dans l'épisode 1 de la semaine 2."
 }

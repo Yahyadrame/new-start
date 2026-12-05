@@ -23,7 +23,7 @@
     { "en": "See you later", "fr": "À plus tard", "tip": "Pour clore une conversation" },
     { "en": "I'm late", "fr": "Je suis en retard", "tip": "Excuse universelle pour partir vite" }
   ],
-  "roleplay": {"userRole": "toi", "aiRoles": ["leo"], "goal": "Rester poli sans te laisser faire, et partir avec « See you later »."},
-  "variant": {"prompt": "Leo se moque de ton accent. Réponds avec calme et confiance."},
+  "roleplay": {"userRole": "toi", "aiRoles": ["leo"], "goal": "Rester poli sans te laisser faire, et partir avec « See you later ».", "opening": "Hey, newbie. What are you doing here?"},
+  "variant": {"prompt": "Leo se moque de ton accent. Réponds avec calme et confiance.", "aiRoles": ["leo"], "opening": "Wow, I love your accent. Say that again?"},
   "teaser": "Mrs. Carter annonce : « One of you will present the program at Friday's party. » Leo lève la main… et toi aussi."
 }
