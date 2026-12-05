@@ -3,6 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import fr from '../../shared/i18n/fr.json';
 import { ExpressionCards } from './expression-cards';
 
+// Voix du téléphone : aucune réplique enregistrée ici.
+vi.mock('./audio-manifest.json', () => ({ default: {} }));
+
 const t = fr.series.cards;
 const expressions = [
   { en: 'Nice to meet you', fr: 'Ravi de te rencontrer', tip: 'À la première rencontre.' },
