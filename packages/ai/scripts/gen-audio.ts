@@ -12,13 +12,12 @@ import { fileURLToPath } from 'node:url';
 import { GeminiTts } from '../src/providers/gemini.js';
 import { episodeClips, generateClips, type Clip } from '../src/series-audio.js';
 
-// Jade et « toi » : les voix validées à l'essai, sans consigne.
+// Seules les voix validées par le porteur sont enregistrées (Jade et « toi », sans consigne).
+// À faire écouter avant d'ajouter : Charon (Sam, accent britannique), Fenrir (Leo), Aoede
+// (Mrs. Carter) et une voix pour l'agent d'accueil.
 const VOICES: Record<string, { voice: string; style?: string }> = {
   jade: { voice: 'Kore' },
   toi: { voice: 'Puck' },
-  sam: { voice: 'Charon', style: 'Say warmly, with a British accent' },
-  leo: { voice: 'Fenrir', style: 'Say confidently, with an American accent' },
-  carter: { voice: 'Aoede', style: 'Say calmly, in a composed tone' },
 };
 
 const root = new URL('../../../', import.meta.url);
@@ -35,6 +34,7 @@ const wanted = process.argv.slice(2);
 const clips = readdirSync(content)
   .sort((a, b) => a.localeCompare(b))
   .flatMap((name) => episodeClips(JSON.parse(readFileSync(new URL(name, content), 'utf8'))))
+  .filter((c) => c.speaker in VOICES)
   .filter((c) => !wanted.length || wanted.some((id) => c.file.startsWith(`${id}/`)));
 
 // Chemin complet : on n'exécute pas le premier « ffmpeg » trouvé dans le PATH.
@@ -43,7 +43,7 @@ const ffmpeg = process.env.FFMPEG_PATH ?? '/usr/bin/ffmpeg';
 const save = () => writeFileSync(manifestFile, `${JSON.stringify(manifest, null, 2)}\n`);
 
 async function make({ text, speaker, file }: Clip) {
-  const { voice, style } = VOICES[speaker] ?? { voice: 'Kore' };
+  const { voice, style } = VOICES[speaker] as (typeof VOICES)[string];
   const { audio } = await tts.synthesize({ text: style ? `${style}: ${text}` : text, voice });
   const target = fileURLToPath(new URL(file, audioDir));
   mkdirSync(dirname(target), { recursive: true });

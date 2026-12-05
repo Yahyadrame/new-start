@@ -10,7 +10,7 @@ import { LevelAnswerError, transcribeAnswer } from '../../shared/speech/transcri
 import { canRecord, useRecorder } from '../../shared/speech/use-recorder';
 import { useVoiceConsent } from '../../shared/voice-consent/use-voice-consent';
 import { SceneError, sendScene } from './scene-api';
-import { useLinePlayer } from './use-line-player';
+import { hasRecording, useLinePlayer } from './use-line-player';
 
 const t = fr.series.scene;
 const mic = fr.series.repeat;
@@ -136,8 +136,6 @@ function Conversation({
     if (!canRecord()) return setNote(mic.denied);
     if (!(await signIn())) return setNote(t.noMic);
     if (!(await consent.ensure())) return;
-    // Le micro capterait la voix du personnage.
-    window.speechSynthesis?.cancel();
     if (!(await recorder.start())) setNote(mic.denied);
   };
 
@@ -226,6 +224,11 @@ function Conversation({
 function Bubble({ turn, muted }: Readonly<{ turn: Turn; muted: boolean }>) {
   const player = useLinePlayer([turn.text]);
   const own = turn.role === 'user';
+  const { pause } = player;
+  // Le micro capterait la voix du personnage.
+  useEffect(() => {
+    if (muted) pause();
+  }, [muted]);
   return (
     <li className={`flex flex-col gap-1 ${own ? 'items-end' : 'items-start'}`}>
       <p className="px-1 text-[13px] font-semibold text-text-muted">
@@ -237,12 +240,9 @@ function Bubble({ turn, muted }: Readonly<{ turn: Turn; muted: boolean }>) {
       >
         {turn.text}
       </p>
-      {own || turn.support ? null : (
-        <Button
-          variant="outline"
-          disabled={muted || !player.voiceAvailable}
-          onClick={player.replay}
-        >
+      {/* Pas de voix du téléphone ici : sans enregistrement, pas de bouton. */}
+      {!own && !turn.support && hasRecording(turn.text) && (
+        <Button variant="outline" disabled={muted} onClick={player.replay}>
           <Volume2 aria-hidden="true" className="size-4" />
           {fr.series.cards.listen}
         </Button>

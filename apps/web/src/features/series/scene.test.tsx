@@ -8,7 +8,10 @@ import { EPISODES } from './episodes';
 import { Scene } from './scene';
 import { SceneError } from './scene-api';
 
-vi.mock('./audio-manifest.json', () => ({ default: {} }));
+// Seule l'ouverture de « Jouer » est enregistrée.
+vi.mock('./audio-manifest.json', () => ({
+  default: { "Hey! So, tell me about you. What's your name?": '/audio/ouverture.mp3' },
+}));
 const api = vi.hoisted(() => ({
   getVoiceConsent: vi.fn(),
   setVoiceConsent: vi.fn(),
@@ -102,6 +105,33 @@ describe('Scene', () => {
     expect(position(0)).toBeTruthy();
     expect(screen.getByRole('list').getAttribute('aria-live')).toBe('polite');
     expect(field().maxLength).toBe(300);
+  });
+
+  it('« Écouter » seulement pour ce qui est enregistré, coupé au micro', async () => {
+    const play = vi.fn().mockResolvedValue(undefined);
+    const pause = vi.fn();
+    vi.stubGlobal(
+      'Audio',
+      class {
+        play = play;
+        pause = pause;
+      },
+    );
+    show();
+    await say('Hello', 1);
+    // L'ouverture a son bouton, la réplique inventée n'en a pas.
+    expect(screen.getAllByRole('button', { name: fr.series.cards.listen })).toHaveLength(1);
+    press(fr.series.cards.listen);
+    expect(play).toHaveBeenCalled();
+    pause.mockClear();
+    press(fr.series.repeat.start);
+    await screen.findByRole('button', { name: fr.series.repeat.stop });
+    expect(pause).toHaveBeenCalled();
+  });
+
+  it('sans enregistrement, pas de « Écouter »', () => {
+    show('free');
+    expect(screen.queryByRole('button', { name: fr.series.cards.listen })).toBeNull();
   });
 
   it('« Libre » a sa consigne, son ouverture et 3 réponses', () => {

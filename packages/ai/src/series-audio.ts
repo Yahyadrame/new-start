@@ -13,11 +13,22 @@ interface Script {
   id: string;
   lines: readonly { speaker: string; en: string }[];
   expressions: readonly { en: string }[];
+  roleplay?: Opening;
+  variant?: Opening;
 }
 
-export function episodeClips({ id, lines, expressions }: Script): Clip[] {
+interface Opening {
+  aiRoles: readonly string[];
+  opening: string;
+}
+
+export function episodeClips({ id, lines, expressions, roleplay, variant }: Script): Clip[] {
   const clips = new Map<string, Clip>();
-  const all = [...lines, ...expressions.map(({ en }) => ({ speaker: 'jade', en }))];
+  // Les ouvertures d'abord : elles ne sont que deux et le quota est court.
+  const openings = [roleplay, variant].flatMap((scene) =>
+    scene ? [{ speaker: scene.aiRoles[0] ?? 'jade', en: scene.opening }] : [],
+  );
+  const all = [...openings, ...lines, ...expressions.map(({ en }) => ({ speaker: 'jade', en }))];
   for (const { speaker, en: text } of all) {
     if (text.includes('[prénom]') || clips.has(text)) continue;
     const hash = createHash('sha1').update(`${speaker}|${text}`).digest('hex').slice(0, 10);
