@@ -56,6 +56,18 @@ describe('EpisodeScreen', () => {
     );
   });
 
+  it('prépare les répliques au prénom avec le jeton', async () => {
+    ensureSession.mockResolvedValue({ accessToken: 'jeton' });
+    me({ firstName: 'Awa' });
+    render(<EpisodeScreen episode={episode} />);
+    await vi.waitFor(() =>
+      expect(fetch).toHaveBeenCalledWith(
+        `/api/episodes/${episode.id}/name-lines`,
+        expect.objectContaining({ method: 'POST' }),
+      ),
+    );
+  });
+
   it('montre les expressions dans « Décortiquer » et coupe le son', () => {
     const cancel = vi.fn();
     vi.stubGlobal('speechSynthesis', {

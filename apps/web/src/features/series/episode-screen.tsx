@@ -10,6 +10,7 @@ import fr from '../../shared/i18n/fr.json';
 import { EpisodePlayer } from './episode-player';
 import { ExpressionCards } from './expression-cards';
 import { FinishEpisode } from './finish-episode';
+import { prepareNameLines } from './name-lines';
 import { RepeatLines } from './repeat-lines';
 import { Scene } from './scene';
 
@@ -31,8 +32,9 @@ export function EpisodeScreen({ episode }: Readonly<{ episode: Episode }>) {
         headers: { authorization: `Bearer ${session.accessToken}` },
       }).catch(() => null);
       if (res?.ok) setName(((await res.json()) as { firstName: string }).firstName);
+      await prepareNameLines(session.accessToken, episode.id);
     })();
-  }, [router]);
+  }, [router, episode.id]);
 
   return (
     <main className="mx-auto flex w-full max-w-md flex-col gap-6 px-4 pt-12 pb-10 lg:max-w-2xl">
