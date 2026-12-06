@@ -3,6 +3,10 @@ import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useLinePlayer } from './use-line-player';
 
+vi.mock('./name-lines', () => ({
+  nameRecording: (text: string) => (text === "I'm Awa." ? 'blob:awa' : undefined),
+}));
+
 vi.mock('./audio-manifest.json', () => ({
   default: { 'clip one': '/audio/one.mp3', 'clip two': '/audio/two.mp3' },
 }));
@@ -228,6 +232,15 @@ describe('useLinePlayer avec des fichiers préparés', () => {
     act(() => result.current.setRate(1.5));
     expect(audio().playbackRate).toBe(1.5);
     expect(spoken.map((u) => u.text).filter(Boolean)).toEqual([]);
+  });
+
+  it('joue le son de la réplique au prénom, sinon la voix du téléphone', () => {
+    const hook = renderHook(() => useLinePlayer(["I'm Awa.", 'phone only']));
+    act(() => hook.result.current.play());
+    expect(audio().src).toBe('blob:awa');
+    act(() => audio().onended?.());
+    act(() => void vi.advanceTimersByTime(1000));
+    expect(last().text).toBe('phone only');
   });
 
   it('enchaîne sur le même élément, puis passe à la voix du téléphone', () => {

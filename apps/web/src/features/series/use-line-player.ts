@@ -1,12 +1,16 @@
 import type { Episode } from '@newstart/shared';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import manifest from './audio-manifest.json';
+import { nameRecording } from './name-lines';
 
 // Texte anglais → fichier enregistré (`pnpm --filter @newstart/ai audio`).
 const files = manifest as Record<string, string | undefined>;
 
+const recording = (text: string | undefined) =>
+  text ? (nameRecording(text) ?? files[text]) : undefined;
+
 /** Vrai si une voix préparée existe pour ce texte. */
-export const hasRecording = (text: string) => !!files[text];
+export const hasRecording = (text: string) => !!recording(text);
 
 const synth = () => (typeof window === 'undefined' ? undefined : window.speechSynthesis);
 
@@ -85,7 +89,7 @@ export function useLinePlayer(texts: readonly string[], speakers?: readonly Spea
 
   // Appelé depuis le clic : iOS refuse le son en dehors d'un geste.
   const speak = (at: number, speed: number) => {
-    const file = files[texts[at] ?? ''];
+    const file = recording(texts[at]);
     if (file) return playFile(file, at, speed);
     const voice = synth();
     if (!voice) return;
@@ -138,9 +142,9 @@ export function useLinePlayer(texts: readonly string[], speakers?: readonly Spea
     setEnded(false);
     speak(index, rate);
     // iOS ne débloque que pendant un toucher : on amorce aussi l'autre source de son.
-    const file = texts.map((text) => files[text]).find(Boolean);
-    if (files[texts[index] ?? '']) {
-      if (texts.some((text) => !files[text])) synth()?.speak(new SpeechSynthesisUtterance(''));
+    const file = texts.map(recording).find(Boolean);
+    if (recording(texts[index])) {
+      if (texts.some((text) => !recording(text))) synth()?.speak(new SpeechSynthesisUtterance(''));
     } else if (file && !player.current) {
       const audio = (player.current = new Audio());
       audio.muted = true;
@@ -159,7 +163,7 @@ export function useLinePlayer(texts: readonly string[], speakers?: readonly Spea
     playing,
     ended,
     rate,
-    voiceAvailable: voiceAvailable || !!files[texts[index] ?? ''],
+    voiceAvailable: voiceAvailable || !!recording(texts[index]),
     play,
     pause: () => {
       stop();

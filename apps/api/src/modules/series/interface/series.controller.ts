@@ -13,6 +13,7 @@ import {
 import { EpisodeStepDone, SceneRequest } from '@newstart/shared';
 import { AccessGuard, CurrentUserId } from '../../../shared/auth/access.guard.js';
 import { parseBody } from '../../../shared/http/validate.js';
+import { NameLinesService } from '../application/name-lines.js';
 import { SceneService } from '../application/scene.js';
 import { SeriesService } from '../application/series.js';
 
@@ -36,6 +37,7 @@ export class SeriesController {
   constructor(
     @Inject(SeriesService) private readonly series: SeriesService,
     @Inject(SceneService) private readonly scenes: SceneService,
+    @Inject(NameLinesService) private readonly nameLines: NameLinesService,
   ) {}
 
   @Get('series/:season')
@@ -56,5 +58,11 @@ export class SeriesController {
   @HttpCode(200)
   async scene(@CurrentUserId() userId: string, @Param('id') id: string, @Body() body: unknown) {
     return opened(await this.scenes.reply(userId, id, parseBody(SceneRequest, body)));
+  }
+
+  @Post('episodes/:id/name-lines')
+  @HttpCode(200)
+  async lines(@CurrentUserId() userId: string, @Param('id') id: string) {
+    return opened(await this.nameLines.lines(userId, id));
   }
 }
