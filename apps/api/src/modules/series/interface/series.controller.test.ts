@@ -3,6 +3,7 @@ import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { ACCESS_VERIFIER, AccessGuard } from '../../../shared/auth/access.guard.js';
+import { NameLinesService } from '../application/name-lines.js';
 import { SceneService } from '../application/scene.js';
 import { SeriesService } from '../application/series.js';
 import { SeriesController } from './series.controller.js';
@@ -16,6 +17,9 @@ const said = { speaker: 'jade', reply: 'Nice!', fix: null };
 const sceneReply = vi.fn(async (_u: string, id: string) =>
   id === 's1e01' ? said : id === 's1e02' ? 'locked' : null,
 );
+const nameLines = vi.fn(async (_u: string, id: string) =>
+  id === 's1e01' ? { lines: [] } : id === 's1e02' ? 'locked' : null,
+);
 const verifier = { verify: async (t: string) => (t.startsWith('tok-') ? t.slice(4) : null) };
 let app: INestApplication;
 beforeAll(async () => {
@@ -24,6 +28,7 @@ beforeAll(async () => {
     providers: [
       { provide: SeriesService, useValue: { season, complete } },
       { provide: SceneService, useValue: { reply: sceneReply } },
+      { provide: NameLinesService, useValue: { lines: nameLines } },
       { provide: ACCESS_VERIFIER, useValue: verifier },
       AccessGuard,
     ],
@@ -86,5 +91,19 @@ describe('scène', () => {
     const locked = await scene('s1e02');
     expect([locked.status, locked.body.code]).toEqual([403, 'EPISODE_LOCKED']);
     expect((await scene('zzz')).status).toBe(404);
+  });
+
+  it('rend les répliques au prénom (403 si verrouillé, 404 si inconnu)', async () => {
+    const post = (id: string) =>
+      request(app.getHttpServer()).post(`/episodes/${id}/name-lines`).set(auth);
+    const res = await post('s1e01');
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ lines: [] });
+    expect(nameLines).toHaveBeenCalledWith('u1', 's1e01');
+    expect((await post('s1e02')).status).toBe(403);
+    expect((await post('zzz')).status).toBe(404);
+    expect((await request(app.getHttpServer()).post('/episodes/s1e01/name-lines')).status).toBe(
+      401,
+    );
   });
 });

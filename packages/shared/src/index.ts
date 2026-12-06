@@ -17,4 +17,5 @@ export * from './plans.js';
 export * from './stickers.js';
 export * from './episodes.js';
 export * from './series.js';
+export * from './name-lines.js';
 export * from './scene.js';
