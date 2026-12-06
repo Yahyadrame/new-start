@@ -5,6 +5,9 @@ import manifest from './audio-manifest.json';
 // Texte anglais → fichier enregistré (`pnpm --filter @newstart/ai audio`).
 const files = manifest as Record<string, string | undefined>;
 
+/** Vrai si une voix préparée existe pour ce texte. */
+export const hasRecording = (text: string) => !!files[text];
+
 const synth = () => (typeof window === 'undefined' ? undefined : window.speechSynthesis);
 
 export const RATES = [0.5, 0.75, 1, 1.25, 1.5, 2] as const;

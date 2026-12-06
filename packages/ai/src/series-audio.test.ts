@@ -24,6 +24,21 @@ describe('episodeClips', () => {
   });
 });
 
+describe('episodeClips : ouvertures de scène', () => {
+  it('les enregistre en premier, avec la voix du premier personnage', () => {
+    const clips = episodeClips({
+      ...episode,
+      roleplay: { aiRoles: ['jade'], opening: 'Tell me about you.' },
+      variant: { aiRoles: ['sam', 'leo'], opening: 'Welcome!' },
+    });
+    expect(clips.slice(0, 3).map((c) => [c.speaker, c.text])).toEqual([
+      ['jade', 'Tell me about you.'],
+      ['sam', 'Welcome!'],
+      ['jade', 'Hey!'],
+    ]);
+  });
+});
+
 describe('generateClips', () => {
   const clips = episodeClips(episode);
 
