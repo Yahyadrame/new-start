@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react';
 import { ensureSession } from '../../shared/auth/session';
 import fr from '../../shared/i18n/fr.json';
 import { EpisodeArt } from './episode-art';
+import { readLocal } from './episode-local';
 import { EPISODES } from './episodes';
 import { fetchSeries, type Statuses } from './series-api';
 
@@ -44,6 +45,9 @@ export function SeriesList() {
               <div className="min-w-0 flex-1">
                 <p className="flex items-center gap-1 text-[13px] text-text-muted">
                   {t.day.replace('{n}', String(index + 1))}
+                  {status === 'available' && readLocal(episode.id).started && (
+                    <span className="ml-1">{t.inProgress}</span>
+                  )}
                   {status === 'done' && (
                     <span className="ml-1 flex items-center gap-1">
                       <Check aria-hidden className="size-3.5" />

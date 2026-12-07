@@ -2,6 +2,7 @@ import type { Episode } from '@newstart/shared';
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import fr from '../../shared/i18n/fr.json';
+import { markLocal } from './episode-local';
 import { EPISODES } from './episodes';
 
 const ensureSession = vi.fn(async (): Promise<unknown> => null);
@@ -50,5 +51,16 @@ describe('SeriesList', () => {
     });
     expect(locked.hasAttribute('disabled')).toBe(true);
     expect(screen.getAllByRole('link')).toHaveLength(6);
+  });
+
+  it('dit « En cours » d’un épisode commencé, pas d’un épisode terminé', async () => {
+    markLocal('s1e01', 'started');
+    markLocal('s1e02', 'started');
+    ensureSession.mockResolvedValueOnce({ accessToken: 'jeton' });
+    fetchSeries.mockResolvedValue({ s1e01: 'done', s1e02: 'available' });
+    render(<SeriesList />);
+    expect(await screen.findByText(fr.series.done)).toBeTruthy();
+    expect(screen.getAllByText(fr.series.inProgress)).toHaveLength(1);
+    localStorage.clear();
   });
 });

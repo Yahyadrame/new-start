@@ -2,6 +2,7 @@ import type { Episode } from '@newstart/shared';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import fr from '../../shared/i18n/fr.json';
+import { markLocal, readLocal } from './episode-local';
 import { EPISODES } from './episodes';
 
 // Voix du téléphone : aucune réplique enregistrée ici.
@@ -12,7 +13,9 @@ const router = { replace };
 vi.mock('next/navigation', () => ({ useRouter: () => router }));
 const ensureSession = vi.fn();
 vi.mock('../../shared/auth/session', () => ({ ensureSession }));
-vi.mock('./finish-episode', () => ({ FinishEpisode: () => null }));
+vi.mock('./finish-episode', () => ({
+  FinishEpisode: ({ canFinish }: { canFinish: boolean }) => <output>{String(canFinish)}</output>,
+}));
 const { EpisodeScreen } = await import('./episode-screen');
 
 const episode = EPISODES[0] as Episode;
@@ -28,6 +31,7 @@ afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
   vi.clearAllMocks();
+  localStorage.clear();
 });
 
 describe('EpisodeScreen', () => {
@@ -125,6 +129,29 @@ describe('EpisodeScreen', () => {
     goToNameLine();
     expect(document.body.textContent).not.toContain('[prénom]');
     expect(screen.getByText(`I'm ${t.yourName}. Nice to meet you too.`)).toBeTruthy();
+  });
+
+  it('retient l’épisode commencé et ouvre la fin quand la scène est bloquée', async () => {
+    ensureSession.mockResolvedValue({ accessToken: 'jeton' });
+    me({}, false);
+    render(<EpisodeScreen episode={episode} />);
+    expect(readLocal(episode.id).started).toBe(false);
+    open(t.steps.free);
+    expect(readLocal(episode.id).started).toBe(true);
+    expect(screen.getByText('false')).toBeTruthy();
+    fireEvent.change(screen.getByLabelText(t.scene.label), { target: { value: 'Hello' } });
+    fireEvent.click(screen.getByRole('button', { name: t.scene.send }));
+    // `fetch` répond sans `ok` ni statut : la scène est tenue pour bloquée.
+    expect(await screen.findByText('true')).toBeTruthy();
+    expect(readLocal(episode.id).canFinish).toBe(true);
+  });
+
+  it('retrouve la fin déjà ouverte sur cet appareil', async () => {
+    markLocal(episode.id, 'canFinish');
+    ensureSession.mockResolvedValue({ accessToken: 'jeton' });
+    me({ firstName: 'Awa' });
+    render(<EpisodeScreen episode={episode} />);
+    expect(await screen.findByText('true')).toBeTruthy();
   });
 
   it('renvoie à l’accueil sans session', async () => {
