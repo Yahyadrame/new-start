@@ -115,7 +115,10 @@ function Conversation({
         { role: 'ai', text: res.reply, speaker: res.speaker, support: res.support },
       ]);
       setDraft('');
-      if (res.support) return setSupport(true);
+      if (res.support) {
+        onBlocked?.();
+        return setSupport(true);
+      }
       if (count + 1 === total) onDone?.();
     } catch (e) {
       if (!alive.current) return;

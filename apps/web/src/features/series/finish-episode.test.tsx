@@ -24,7 +24,7 @@ afterEach(() => {
 describe('FinishEpisode', () => {
   it('enregistre l’épisode puis annonce le suivant pour demain', async () => {
     completeEpisode.mockResolvedValue({ s1e01: 'done' });
-    render(<FinishEpisode id="s1e01" />);
+    render(<FinishEpisode id="s1e01" canFinish />);
     fireEvent.click(button());
     expect((await screen.findByRole('status')).textContent).toBe(`${t.finished} ${t.nextTomorrow}`);
     expect(completeEpisode).toHaveBeenCalledWith('jeton', 's1e01');
@@ -32,13 +32,13 @@ describe('FinishEpisode', () => {
 
   it('n’annonce pas de suivant après le dernier épisode', async () => {
     fetchSeries.mockResolvedValue({ s1e07: 'done' });
-    render(<FinishEpisode id="s1e07" />);
+    render(<FinishEpisode id="s1e07" canFinish={false} />);
     expect((await screen.findByRole('status')).textContent).toBe(t.finished);
   });
 
   it('remplace le bouton par une explication si l’épisode est fermé', async () => {
     fetchSeries.mockResolvedValue({ s1e02: 'locked' });
-    render(<FinishEpisode id="s1e02" />);
+    render(<FinishEpisode id="s1e02" canFinish={false} />);
     expect(await screen.findByText(t.notOpen)).toBeTruthy();
     expect(screen.queryByRole('button')).toBeNull();
   });
@@ -46,9 +46,15 @@ describe('FinishEpisode', () => {
   it('garde le bouton et signale l’échec de l’envoi', async () => {
     fetchSeries.mockRejectedValue(new Error('réseau'));
     completeEpisode.mockRejectedValue(new Error('réseau'));
-    render(<FinishEpisode id="s1e01" />);
+    render(<FinishEpisode id="s1e01" canFinish />);
     fireEvent.click(button());
     expect((await screen.findByRole('alert')).textContent).toBe(t.finishError);
     expect(button()).toBeTruthy();
+  });
+
+  it('attend la fin de la variante libre avant de proposer le bouton', async () => {
+    render(<FinishEpisode id="s1e01" canFinish={false} />);
+    expect(await screen.findByText(t.finishAfterFree)).toBeTruthy();
+    expect(screen.queryByRole('button')).toBeNull();
   });
 });

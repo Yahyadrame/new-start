@@ -266,6 +266,8 @@ describe('Scene', () => {
     expect(screen.queryByRole('button', { name: t.next })).toBeNull();
     expect(screen.queryByText(t.finished)).toBeNull();
     expect(onDone).not.toHaveBeenCalled();
+    // La consigne « termine la variante » serait maladroite après un message d'aide.
+    expect(onBlocked).toHaveBeenCalled();
   });
 
   it('ignore la réponse arrivée après « Recommencer » ou après le départ', async () => {
