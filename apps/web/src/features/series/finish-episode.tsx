@@ -10,7 +10,7 @@ import { completeEpisode, fetchSeries, type Statuses } from './series-api';
 const t = fr.series;
 
 /** Bas de l'épisode : « J'ai terminé », ou l'état si l'épisode est déjà fait ou fermé (NS-402). */
-export function FinishEpisode({ id }: Readonly<{ id: string }>) {
+export function FinishEpisode({ id, canFinish }: Readonly<{ id: string; canFinish: boolean }>) {
   const [statuses, setStatuses] = useState<Statuses>({});
   const [sending, setSending] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -48,6 +48,7 @@ export function FinishEpisode({ id }: Readonly<{ id: string }>) {
       </p>
     );
   }
+  if (!canFinish) return <p className="text-text-muted">{t.finishAfterFree}</p>;
   return (
     <div className="flex flex-col gap-2">
       <Button onClick={() => void finish()} disabled={sending}>

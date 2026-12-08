@@ -95,6 +95,14 @@ test('la série ferme les épisodes suivants et « J’ai terminé » confirme',
   await page.goto('/play?tab=series');
   await expect(page.getByRole('button', { name: /^Fermé/ })).toHaveCount(6);
   await page.getByRole('link', { name: /^Lire\s:\sL'arrivée$/ }).click();
-  await page.getByRole('button', { name: "J'ai terminé" }).click();
+  const finish = page.getByRole('button', { name: "J'ai terminé" });
+  await expect(finish).toHaveCount(0);
+  await page.getByRole('tab', { name: 'Libre' }).click();
+  for (const turn of [1, 2, 3]) {
+    await page.getByLabel('Ta réponse en anglais').fill('I am from Dakar');
+    await page.getByRole('button', { name: 'Envoyer' }).click();
+    await expect(page.getByText(`${turn} sur 3`)).toBeVisible();
+  }
+  await finish.click();
   await expect(page.getByRole('status').filter({ hasText: 'demain' })).toBeVisible();
 });

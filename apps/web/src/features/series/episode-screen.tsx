@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { ensureSession } from '../../shared/auth/session';
 import fr from '../../shared/i18n/fr.json';
+import { markLocal, readLocal } from './episode-local';
 import { EpisodePlayer } from './episode-player';
 import { ExpressionCards } from './expression-cards';
 import { FinishEpisode } from './finish-episode';
@@ -22,6 +23,20 @@ export function EpisodeScreen({ episode }: Readonly<{ episode: Episode }>) {
   const router = useRouter();
   const [name, setName] = useState(t.yourName);
   const [step, setStep] = useState<string>('watch');
+
+  const [canFinish, setCanFinish] = useState(false);
+
+  // Lu dans un effet : le serveur n'a pas accès au stockage de l'appareil.
+  useEffect(() => setCanFinish(readLocal(episode.id).canFinish), [episode.id]);
+
+  const goTo = (value: string) => {
+    markLocal(episode.id, 'started');
+    setStep(value);
+  };
+  const allowFinish = () => {
+    markLocal(episode.id, 'canFinish');
+    setCanFinish(true);
+  };
 
   useEffect(() => {
     void (async () => {
@@ -47,7 +62,7 @@ export function EpisodeScreen({ episode }: Readonly<{ episode: Episode }>) {
         </h1>
         <p className="text-text-muted">{episode.summary}</p>
       </header>
-      <Tabs value={step} onValueChange={setStep}>
+      <Tabs value={step} onValueChange={goTo}>
         <TabsList className="flex max-w-full overflow-x-auto">
           {STEPS.map((value) => (
             <TabsTrigger
@@ -69,13 +84,25 @@ export function EpisodeScreen({ episode }: Readonly<{ episode: Episode }>) {
           <RepeatLines lines={episode.lines} name={name} />
         </TabsContent>
         <TabsContent value="act">
-          <Scene episode={episode} step="act" name={name} onNext={() => setStep('free')} />
+          <Scene
+            episode={episode}
+            step="act"
+            name={name}
+            onNext={() => goTo('free')}
+            onBlocked={allowFinish}
+          />
         </TabsContent>
         <TabsContent value="free">
-          <Scene episode={episode} step="free" name={name} />
+          <Scene
+            episode={episode}
+            step="free"
+            name={name}
+            onDone={allowFinish}
+            onBlocked={allowFinish}
+          />
         </TabsContent>
       </Tabs>
-      <FinishEpisode id={episode.id} />
+      <FinishEpisode id={episode.id} canFinish={canFinish} />
     </main>
   );
 }

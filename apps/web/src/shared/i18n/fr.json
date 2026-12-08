@@ -548,9 +548,11 @@
       "next": "Suivante"
     },
     "done": "Terminé",
+    "inProgress": "En cours",
     "locked": "Fermé",
     "lockedLabel": "Fermé : {title}",
     "finish": "J'ai terminé",
+    "finishAfterFree": "Termine la variante libre pour finir l'épisode.",
     "finished": "Épisode terminé.",
     "nextTomorrow": "Le suivant s'ouvre demain.",
     "notOpen": "Cet épisode n'est pas encore ouvert. Termine le précédent, il s'ouvrira le lendemain.",
