@@ -75,15 +75,76 @@ export const matchQuestions = (token: string, count = 3) =>
 export const missingWordQuestions = (token: string, count = 8) =>
   questions<MissingWordQuestion>('missing-word', token, count);
 
+const OUTBOX_KEY = 'ns.games.outbox';
+const OUTBOX_MAX = 50;
+
+interface Queued {
+  path: string;
+  body: unknown;
+}
+
+function readOutbox(): Queued[] {
+  try {
+    return JSON.parse(localStorage.getItem(OUTBOX_KEY) ?? '[]') as Queued[];
+  } catch {
+    return [];
+  }
+}
+
+function writeOutbox(list: Queued[]): void {
+  try {
+    localStorage.setItem(OUTBOX_KEY, JSON.stringify(list.slice(-OUTBOX_MAX)));
+  } catch {
+    // stockage refusé : on perd juste un bonus
+  }
+}
+
+function postJson(path: string, token: string, body: unknown): Promise<Response> {
+  return fetch(path, {
+    method: 'POST',
+    headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+}
+
+/**
+ * Envoie un résultat de partie. Sans réseau, il part dans une file (localStorage) et on rend null :
+ * il sera renvoyé au retour de la connexion (NS-305). Une erreur de l'API reste une erreur.
+ */
+async function postOrQueue<T>(path: string, token: string, body: unknown): Promise<T | null> {
+  let res: Response;
+  try {
+    res = await postJson(path, token, body);
+  } catch {
+    writeOutbox([...readOutbox(), { path, body }]);
+    return null;
+  }
+  if (!res.ok) throw new GamesError(res.status);
+  return (await res.json().catch(() => null)) as T | null;
+}
+
+/** Renvoie les résultats gardés hors connexion, dans l'ordre. S'arrête au premier échec réseau. */
+export async function flushOutbox(token: string): Promise<void> {
+  let rest = readOutbox();
+  while (rest.length > 0) {
+    const [next, ...others] = rest;
+    if (!next) break;
+    try {
+      const res = await postJson(next.path, token, next.body);
+      // 401/5xx : on garde pour plus tard ; les autres refus (4xx) ne passeront jamais.
+      if (res.status === 401 || res.status >= 500) break;
+    } catch {
+      break;
+    }
+    rest = others;
+    writeOutbox(rest);
+  }
+}
+
 /** Les expressions ratées pendant une partie deviennent des cartes de révision. */
 export async function sendMissed(token: string, expressionIds: number[]): Promise<void> {
   if (expressionIds.length === 0) return;
-  const res = await fetch('/api/reviews/missed', {
-    method: 'POST',
-    headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
-    body: JSON.stringify({ expressionIds }),
-  });
-  if (!res.ok) throw new GamesError(res.status);
+  await postOrQueue('/api/reviews/missed', token, { expressionIds });
 }
 
 /** Le bilan d'une partie : combien de bonnes réponses, et quelles expressions ratées. */
@@ -93,14 +154,9 @@ export interface GameOutcome {
 }
 
 /** Fin de partie : l'XP gagné (5 par bonne réponse), calculé par l'API. */
-export async function sendResult(token: string, correct: number): Promise<number> {
-  const res = await fetch('/api/games/results', {
-    method: 'POST',
-    headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
-    body: JSON.stringify({ correct }),
-  });
-  if (!res.ok) throw new GamesError(res.status);
-  return ((await res.json()) as { gained: number }).gained;
+export async function sendResult(token: string, correct: number): Promise<number | null> {
+  const res = await postOrQueue<{ gained: number }>('/api/games/results', token, { correct });
+  return res?.gained ?? null;
 }
 
 /** Série de jours de la personne (lue dans son résumé de progrès). */
@@ -122,19 +178,9 @@ export async function fetchDaily(token: string): Promise<DailyChallenge> {
   return (await res.json()) as DailyChallenge;
 }
 
-/** Fin du défi : l'XP gagné et la part du bonus du jour (0 si déjà pris). */
-export async function sendDailyResult(
-  token: string,
-  correct: number,
-): Promise<{ gained: number; bonus: number }> {
-  const res = await fetch('/api/games/daily/results', {
-    method: 'POST',
-    headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
-    body: JSON.stringify({ correct }),
-  });
-  if (!res.ok) throw new GamesError(res.status);
-  return (await res.json()) as { gained: number; bonus: number };
-}
+/** Fin du défi : l'XP gagné et la part du bonus du jour (0 si déjà pris) ; null hors connexion. */
+export const sendDailyResult = (token: string, correct: number) =>
+  postOrQueue<{ gained: number; bonus: number }>('/api/games/daily/results', token, { correct });
 
 /** Les cartes à réviser aujourd'hui (au plus 20, calculées par l'API). */
 export async function fetchDueReviews(token: string): Promise<DueReviewItem[]> {

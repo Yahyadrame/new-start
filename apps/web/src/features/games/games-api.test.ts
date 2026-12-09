@@ -11,6 +11,7 @@ import {
   gradeReview,
   fetchStreak,
   sendDailyResult,
+  flushOutbox,
 } from './games-api';
 
 afterEach(() => {
@@ -71,7 +72,7 @@ describe('sendMissed', () => {
   });
 
   it('envoie les identifiants avec le jeton', async () => {
-    const fetchMock = vi.fn().mockResolvedValue({ ok: true });
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => ({}) });
     vi.stubGlobal('fetch', fetchMock);
     await sendMissed('tok', [1, 2]);
     expect(fetchMock).toHaveBeenCalledWith('/api/reviews/missed', {
@@ -223,5 +224,69 @@ describe('questions hors connexion (NS-305)', () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 500 }));
     await expect(trueFalseQuestions('tok')).rejects.toBeInstanceOf(GamesError);
     expect(localStorage.getItem('ns.games.true-false')).toBeNull();
+  });
+});
+
+describe('file d’attente des résultats (NS-305)', () => {
+  const offline = () => vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('x')));
+  const queued = () => JSON.parse(localStorage.getItem('ns.games.outbox') ?? '[]') as unknown[];
+
+  it('garde le résultat sans réseau et rend null', async () => {
+    offline();
+    expect(await sendResult('tok', 4)).toBeNull();
+    expect(await sendDailyResult('tok', 3)).toBeNull();
+    await sendMissed('tok', [7]);
+    expect(queued()).toEqual([
+      { path: '/api/games/results', body: { correct: 4 } },
+      { path: '/api/games/daily/results', body: { correct: 3 } },
+      { path: '/api/reviews/missed', body: { expressionIds: [7] } },
+    ]);
+  });
+
+  it('ne garde rien quand l’API répond une erreur', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 500 }));
+    await expect(sendResult('tok', 4)).rejects.toBeInstanceOf(GamesError);
+    expect(queued()).toEqual([]);
+  });
+
+  it('renvoie la file dans l’ordre puis la vide', async () => {
+    offline();
+    await sendResult('tok', 1);
+    await sendResult('tok', 2);
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, status: 200 });
+    vi.stubGlobal('fetch', fetchMock);
+    await flushOutbox('tok2');
+    expect(fetchMock.mock.calls.map((c) => JSON.parse(c[1].body as string))).toEqual([
+      { correct: 1 },
+      { correct: 2 },
+    ]);
+    expect(fetchMock.mock.calls[0]?.[1].headers.authorization).toBe('Bearer tok2');
+    expect(queued()).toEqual([]);
+  });
+
+  it('s’arrête au premier échec réseau et garde le reste', async () => {
+    offline();
+    await sendResult('tok', 1);
+    await sendResult('tok', 2);
+    await flushOutbox('tok');
+    expect(queued()).toHaveLength(2);
+  });
+
+  it('garde la file sur 401 ou 5xx, mais jette un résultat refusé pour de bon', async () => {
+    offline();
+    await sendResult('tok', 1);
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 401 }));
+    await flushOutbox('tok');
+    expect(queued()).toHaveLength(1);
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 400 }));
+    await flushOutbox('tok');
+    expect(queued()).toEqual([]);
+  });
+
+  it('ne fait rien quand la file est vide', async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    await flushOutbox('tok');
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });
