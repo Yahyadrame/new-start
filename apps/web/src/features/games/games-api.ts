@@ -2,6 +2,7 @@ import type {
   DueReviewItem,
   GradeReview,
   MatchQuestion,
+  MissingWordQuestion,
   TrueFalseQuestion,
 } from '@newstart/shared';
 
@@ -26,6 +27,10 @@ export const trueFalseQuestions = (token: string, count = 10) =>
 /** Des tableaux Associer : quatre expressions à relier à leur sens. */
 export const matchQuestions = (token: string, count = 3) =>
   questions<MatchQuestion>('match', token, count);
+
+/** Des phrases à trou : quatre expressions au choix. */
+export const missingWordQuestions = (token: string, count = 8) =>
+  questions<MissingWordQuestion>('missing-word', token, count);
 
 /** Les expressions ratées pendant une partie deviennent des cartes de révision. */
 export async function sendMissed(token: string, expressionIds: number[]): Promise<void> {

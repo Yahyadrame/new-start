@@ -1,8 +1,10 @@
 import {
   buildMatch,
+  buildMissingWord,
   buildTrueFalse,
   type GameExpression,
   type MatchQuestion,
+  type MissingWordQuestion,
   type Rng,
   type TrueFalseQuestion,
 } from '@newstart/shared';
@@ -20,8 +22,8 @@ export interface GamesStore {
   claimChallenge(userId: string, day: string): Promise<boolean>;
 }
 
-export type GameType = 'true-false' | 'match';
-export const GAME_TYPES: readonly GameType[] = ['true-false', 'match'];
+export type GameType = 'true-false' | 'match' | 'missing-word';
+export const GAME_TYPES: readonly GameType[] = ['true-false', 'match', 'missing-word'];
 
 /** XP par bonne réponse (règle de NS-501). */
 export const XP_PER_CORRECT = 5;
@@ -50,12 +52,23 @@ export class GamesService {
   ) {}
 
   /** `count` questions du jeu ; moins si le noyau ne permet pas d'en faire autant. */
-  async questions(type: GameType, count: number): Promise<(TrueFalseQuestion | MatchQuestion)[]> {
+  async questions(
+    type: GameType,
+    count: number,
+  ): Promise<(TrueFalseQuestion | MatchQuestion | MissingWordQuestion)[]> {
     const pool = await this.store.expressions();
     if (type === 'match') {
       return Array.from({ length: count }, () => buildMatch(pool, this.rng)).filter(
         (q): q is MatchQuestion => q !== null,
       );
+    }
+    if (type === 'missing-word') {
+      // seules les expressions avec une phrase d'exemple peuvent faire une question
+      return [...pool]
+        .sort(() => this.rng() - 0.5)
+        .map((t) => buildMissingWord(t, pool, this.rng))
+        .filter((q): q is MissingWordQuestion => q !== null)
+        .slice(0, count);
     }
     const targets = [...pool].sort(() => this.rng() - 0.5).slice(0, count);
     return targets.map((t) => buildTrueFalse(t, pool, this.rng));

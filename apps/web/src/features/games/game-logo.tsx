@@ -32,6 +32,13 @@ const DRAWINGS = {
       <path d="M33 14h16a5 5 0 0 1 5 5v26a5 5 0 0 1-5 5H33v-7.2a11 11 0 1 0 0-21.6z" fill={WHITE} />
     </>
   ),
+  'missing-word': (
+    <>
+      <rect x="8" y="12" width="48" height="40" rx="8" fill={WHITE} />
+      <path d="M16 26h14M38 26h10M16 38h8" {...stroke(INK, 5)} />
+      <rect x="27" y="33" width="21" height="10" rx="5" fill={GREEN} />
+    </>
+  ),
   'time-attack': (
     <>
       <rect x="26" y="6" width="12" height="7" rx="3" fill={GREEN} />

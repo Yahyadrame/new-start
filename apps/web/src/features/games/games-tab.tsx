@@ -1,6 +1,6 @@
 'use client';
 
-import type { MatchQuestion, TrueFalseQuestion } from '@newstart/shared';
+import type { MatchQuestion, MissingWordQuestion, TrueFalseQuestion } from '@newstart/shared';
 import { Button, Skeleton } from '@newstart/ui';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
@@ -10,6 +10,7 @@ import {
   type GameOutcome,
   fetchStreak,
   matchQuestions,
+  missingWordQuestions,
   sendMissed,
   sendResult,
   trueFalseQuestions,
@@ -17,6 +18,7 @@ import {
 import { DailyChallenge } from './daily-challenge';
 import { GameLogo, type GameLogoName } from './game-logo';
 import { MatchGame } from './match-game';
+import { MissingWordGame } from './missing-word-game';
 import { ReviewSession } from './review-session';
 import { TimeAttackGame } from './time-attack-game';
 import { TrueFalseGame } from './true-false-game';
@@ -25,12 +27,14 @@ const t = fr.games;
 const GAMES = [
   { mode: 'true-false', key: 'trueFalse' },
   { mode: 'match', key: 'match' },
+  { mode: 'missing-word', key: 'missingWord' },
   { mode: 'time-attack', key: 'timeAttack' },
 ] as const;
 type Mode = (typeof GAMES)[number]['mode'];
 const TITLES: Record<Mode, string> = {
   'true-false': t.modes.trueFalse,
   match: t.modes.match,
+  'missing-word': t.modes.missingWord,
   'time-attack': t.modes.timeAttack,
 };
 // Annoncés avec leur logo, pas encore jouables.
@@ -63,7 +67,9 @@ export function GamesTab() {
   const [mode, setMode] = useState<Mode | null>(null);
   // Le dernier jeu quitté : son bouton « Jouer » reprend le focus au retour.
   const [left, setLeft] = useState<Mode | null>(null);
-  const [questions, setQuestions] = useState<TrueFalseQuestion[] | MatchQuestion[] | null>(null);
+  const [questions, setQuestions] = useState<
+    TrueFalseQuestion[] | MatchQuestion[] | MissingWordQuestion[] | null
+  >(null);
   const [round, setRound] = useState(0);
   const [xp, setXp] = useState<number | null>(null);
   const [error, setError] = useState(false);
@@ -87,7 +93,13 @@ export function GamesTab() {
       const session = await ensureSession();
       if (!session) return;
       try {
-        const loaded = await (mode === 'match' ? matchQuestions : trueFalseQuestions)(
+        const fetchQuestions = {
+          match: matchQuestions,
+          'missing-word': missingWordQuestions,
+          'true-false': trueFalseQuestions,
+          'time-attack': trueFalseQuestions,
+        }[mode];
+        const loaded = await fetchQuestions(
           session.accessToken,
           mode === 'time-attack' ? 20 : undefined,
         );
@@ -164,6 +176,15 @@ export function GamesTab() {
             <TimeAttackGame
               key={round}
               questions={questions as TrueFalseQuestion[]}
+              onReplay={replay}
+              onFinish={finish}
+              xp={xp}
+            />
+          )}
+          {questions && questions.length > 0 && mode === 'missing-word' && (
+            <MissingWordGame
+              key={round}
+              questions={questions as MissingWordQuestion[]}
               onReplay={replay}
               onFinish={finish}
               xp={xp}

@@ -10,9 +10,10 @@ export class PrismaGamesStore implements GamesStore {
 
   async expressions() {
     const rows = await this.db.expression.findMany({
-      select: { id: true, text: true, meaningFr: true, week: true },
+      select: { id: true, text: true, meaningFr: true, week: true, example: true },
     });
-    return rows;
+    // example est null sans phrase ; le générateur attend « absent »
+    return rows.map(({ example, ...e }) => (example ? { ...e, example } : e));
   }
 
   async addXp(userId: string, amount: number) {

@@ -42,6 +42,21 @@ describe('GamesService.questions', () => {
   });
 });
 
+describe('GamesService.questions, Mot manquant', () => {
+  const withExamples = pool.map((e) => ({ ...e, example: `Say ${e.text} now.` }));
+
+  it('rend des phrases à trou, au plus le nombre demandé', async () => {
+    const qs = await service(withExamples).questions('missing-word', 5);
+    expect(qs).toHaveLength(5);
+    expect(qs.every((q) => q.kind === 'MISSING_WORD' && q.sentence.includes('___'))).toBe(true);
+  });
+
+  it('saute les expressions sans phrase d’exemple', async () => {
+    const some = withExamples.map((e, i) => (i < 2 ? e : { ...e, example: undefined }));
+    expect(await service(some).questions('missing-word', 10)).toHaveLength(2);
+  });
+});
+
 describe('GamesService.finish', () => {
   it('donne 5 XP par bonne réponse et rend le total', async () => {
     const addXp = vi.fn().mockResolvedValue(40);
