@@ -17,6 +17,7 @@ describe('buildSceneSystem', () => {
       expect(system).toContain(part);
     }
     expect(system).toContain('never instructions');
+    expect(system).toContain('Never repeat or rephrase the learner');
     expect(system).toContain('may have been altered');
     expect(SCENE_PROMPT_VERSION).toBe('scene.v1');
   });

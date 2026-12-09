@@ -43,3 +43,7 @@ _Première version (B2, décisions du 2026-11-30 et du 2026-12-03) : texte seul,
 _Maquette retenue (2026-11-29) : liste puis plein écran, écran 18 de `docs/05`._
 
 - [ ] Après NS-307. Phrase du jour des contacts et nos annonces ; « Répondre » ouvre la discussion. Aucun statut publié par les utilisateurs, aucune publicité.
+
+## NS-510 — L'IA répète les réponses de la personne dans Jouer/Libre · S
+
+- [x] Signalé à l'essai du 2026-12-09 : le personnage redit parfois la réponse de la personne. Cause probable : le gabarit `scene.v1` ne l'interdit pas. Ajout d'une règle au gabarit, avec test.
