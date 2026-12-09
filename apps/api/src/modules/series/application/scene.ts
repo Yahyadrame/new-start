@@ -15,6 +15,7 @@ import { type Episode, SCENE_TURNS, type SceneReply, type SceneRequest } from '@
 import type { SeriesService } from './series.js';
 
 /** Réponses de scène par personne et par jour (UTC). */
+import { DailyCounter } from '../../../shared/daily-counter.js';
 export const SCENE_REPLIES_PER_DAY = 40;
 
 export type SceneProfile = (userId: string) => Promise<{ firstName: string; level: string }>;
@@ -22,10 +23,8 @@ export type SceneProfile = (userId: string) => Promise<{ firstName: string; leve
 const log = new Logger('Scene');
 
 export class SceneService {
-  // ponytail: compteur en mémoire, une seule instance de l'API (Render) ; avec plusieurs
-  // pods (Helm), la limite se multiplie : passer à Redis avant ce déploiement.
-  private day = '';
-  private readonly used = new Map<string, number>();
+  // Une seule instance de l'API (Render) ; avec plusieurs pods, passer le compteur à Redis.
+  private readonly daily = new DailyCounter(SCENE_REPLIES_PER_DAY, () => this.now());
 
   constructor(
     private readonly series: Pick<SeriesService, 'season'>,
@@ -93,18 +92,10 @@ export class SceneService {
   }
 
   private count(userId: string) {
-    const today = this.now().toISOString().slice(0, 10);
-    if (today !== this.day) {
-      this.day = today;
-      this.used.clear();
-    }
-    const used = this.used.get(userId) ?? 0;
-    if (used >= SCENE_REPLIES_PER_DAY) {
-      throw new HttpException(
-        { code: 'SCENE_DAILY_LIMIT', message: 'Limite de scènes atteinte pour aujourd’hui.' },
-        429,
-      );
-    }
-    this.used.set(userId, used + 1);
+    if (this.daily.take(userId)) return;
+    throw new HttpException(
+      { code: 'SCENE_DAILY_LIMIT', message: 'Limite de scènes atteinte pour aujourd’hui.' },
+      429,
+    );
   }
 }
