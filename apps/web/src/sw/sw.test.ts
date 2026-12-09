@@ -16,6 +16,9 @@ vi.mock('serwist', () => ({
   CacheFirst: class {
     constructor(readonly opts: unknown) {}
   },
+  NetworkFirst: class {
+    constructor(readonly opts: unknown) {}
+  },
   ExpirationPlugin: class {
     constructor(readonly opts: unknown) {}
   },
@@ -52,6 +55,16 @@ describe('service worker', () => {
     const [rule] = options[0]?.runtimeCaching as { matcher: Matcher }[];
     expect(rule?.matcher({ url: new URL('https://x.test/_next/static/a.js') })).toBe(true);
     expect(rule?.matcher({ url: new URL('https://x.test/api/progress') })).toBe(false);
+  });
+
+  it('garde la page /play pour jouer hors connexion, et rien d’autre', () => {
+    const rule = (options[0]?.runtimeCaching as { matcher: Matcher }[])[1];
+    const doc = { destination: 'document' };
+    expect(rule?.matcher({ request: doc, url: new URL('https://x.test/play') })).toBe(true);
+    expect(rule?.matcher({ request: doc, url: new URL('https://x.test/profile') })).toBe(false);
+    expect(
+      rule?.matcher({ request: { destination: '' }, url: new URL('https://x.test/play') }),
+    ).toBe(false);
   });
 
   it('branche les notifications push dans le même worker', () => {

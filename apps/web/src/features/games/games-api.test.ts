@@ -13,7 +13,10 @@ import {
   sendDailyResult,
 } from './games-api';
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  localStorage.clear();
+});
 
 describe('trueFalseQuestions', () => {
   it('appelle la route avec le jeton et le nombre demandé', async () => {
@@ -188,5 +191,37 @@ describe('gradeReview', () => {
   it('lève GamesError quand l’API refuse', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 404 }));
     await expect(gradeReview('tok', 'c1', 'easy')).rejects.toBeInstanceOf(GamesError);
+  });
+});
+
+describe('questions hors connexion (NS-305)', () => {
+  it('rejoue les questions déjà reçues quand le réseau tombe', async () => {
+    const qs = [{ id: 1 }, { id: 2 }, { id: 3 }];
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => qs }));
+    await trueFalseQuestions('tok', 3);
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')));
+    const offline = await trueFalseQuestions('tok', 2);
+    expect(offline).toHaveLength(2);
+    for (const q of offline) expect(qs).toContainEqual(q);
+  });
+
+  it('ne garde pas de doublon entre deux lots', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => [{ id: 1 }] });
+    vi.stubGlobal('fetch', fetchMock);
+    await matchQuestions('tok');
+    await matchQuestions('tok');
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('x')));
+    expect(await matchQuestions('tok', 5)).toEqual([{ id: 1 }]);
+  });
+
+  it('relance l’erreur réseau s’il n’y a rien en réserve', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')));
+    await expect(missingWordQuestions('tok')).rejects.toBeInstanceOf(TypeError);
+  });
+
+  it('ne cache pas une réponse d’erreur de l’API', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 500 }));
+    await expect(trueFalseQuestions('tok')).rejects.toBeInstanceOf(GamesError);
+    expect(localStorage.getItem('ns.games.true-false')).toBeNull();
   });
 });
