@@ -685,6 +685,7 @@
     "modes": {
       "trueFalse": "Vrai ou faux",
       "match": "Associer",
+      "missingWord": "Mot manquant",
       "timeAttack": "Contre-la-montre"
     },
     "grid": "Les jeux",
@@ -694,6 +695,7 @@
     "hints": {
       "trueFalse": "Le sens proposé est-il le bon ?",
       "match": "Relie chaque expression à son sens.",
+      "missingWord": "Complète la phrase avec la bonne expression.",
       "timeAttack": "Réponds avant la fin du temps."
     },
     "upcoming": {
@@ -712,6 +714,9 @@
       "score": "{score} points",
       "combo": "Combo x{n}",
       "record": "Record : {record} points"
+    },
+    "missingWord": {
+      "hint": "Quelle expression complète la phrase ?"
     },
     "match": {
       "hint": "Touche une expression, puis son sens.",

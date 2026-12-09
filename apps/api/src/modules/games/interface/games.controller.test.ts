@@ -47,6 +47,11 @@ describe('GET /games/:type/questions', () => {
     expect(questions).toHaveBeenCalledWith('match', 5);
   });
 
+  it('accepte le jeu Mot manquant', async () => {
+    await get('/games/missing-word/questions?count=4');
+    expect(questions).toHaveBeenCalledWith('missing-word', 4);
+  });
+
   it.each([
     '/games/chess/questions',
     '/games/match/questions?count=0',

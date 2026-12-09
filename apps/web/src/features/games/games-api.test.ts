@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   GamesError,
   matchQuestions,
+  missingWordQuestions,
   sendMissed,
   sendResult,
   trueFalseQuestions,
@@ -46,6 +47,15 @@ describe('matchQuestions', () => {
     vi.stubGlobal('fetch', fetchMock);
     await matchQuestions('tok');
     expect(fetchMock.mock.calls[0]?.[0]).toBe('/api/games/match/questions?count=3');
+  });
+});
+
+describe('missingWordQuestions', () => {
+  it('demande huit phrases par défaut', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => [] });
+    vi.stubGlobal('fetch', fetchMock);
+    await missingWordQuestions('tok');
+    expect(fetchMock.mock.calls[0]?.[0]).toBe('/api/games/missing-word/questions?count=8');
   });
 });
 

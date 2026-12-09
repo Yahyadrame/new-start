@@ -13,7 +13,7 @@ _Fonctions pures dans `packages/shared/src/game-questions.ts` (faites, 2026-11-2
 
 ## NS-303 — Jeu en cours (8) · L
 
-_Découpé le 2026-11-20 : (1) API `GET /games/:type/questions` pour Vrai ou faux et Associer (faite ; Mot manquant attend les phrases d'exemple de NS-301), (2) écran de jeu (Vrai ou faux fait ; Associer reste à brancher), (3) contre-la-montre et record, (4) écran de fin et XP, (5) envoi des résultats et des expressions ratées (crée les cartes NS-304)._
+_Découpé le 2026-11-20 : (1) API `GET /games/:type/questions` pour Vrai ou faux et Associer (faite, Mot manquant compris depuis le 2026-12-09 : les 399 phrases d'exemple de NS-301 sont en base), (2) écran de jeu (Vrai ou faux, Associer et Mot manquant faits), (3) contre-la-montre et record, (4) écran de fin et XP, (5) envoi des résultats et des expressions ratées (crée les cartes NS-304)._
 
 - [ ] Les 4 jeux du MVP, retour immédiat avec sens et exemple, bouton écouter.
 - [x] Contre-la-montre : 60 s, combo x2/x3, record personnel (record gardé sur l'appareil, serveur plus tard).
