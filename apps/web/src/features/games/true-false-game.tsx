@@ -4,6 +4,7 @@ import type { TrueFalseQuestion } from '@newstart/shared';
 import { Button } from '@newstart/ui';
 import { useState } from 'react';
 import fr from '../../shared/i18n/fr.json';
+import { GameEnd } from './game-end';
 import type { GameOutcome } from './games-api';
 
 const t = fr.games;
@@ -33,16 +34,13 @@ export function TrueFalseGame({
   const question = questions.at(index);
   if (!question) {
     return (
-      <section className="flex flex-col gap-4" aria-live="polite">
-        <h2 className="font-display text-2xl font-bold">{t.end.title}</h2>
-        <p>
-          {t.end.score
-            .replace('{score}', String(score))
-            .replace('{total}', String(questions.length))}
-        </p>
-        {xp !== null && <p>{t.end.xp.replace('{n}', String(xp))}</p>}
-        <Button onClick={onReplay}>{replayLabel}</Button>
-      </section>
+      <GameEnd
+        score={score}
+        total={questions.length}
+        xp={xp}
+        onReplay={onReplay}
+        replayLabel={replayLabel}
+      />
     );
   }
 
