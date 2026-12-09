@@ -37,7 +37,11 @@ describe('toWords / toExpressions', () => {
       sceneType: 'Coloc & amis',
       week: 1,
       frequency: 2485.3,
+      example: null,
     });
+    expect(
+      toExpressions(EXPR, 'Rang,Phrase\n1,"It was late, you know, so we left."\n')[0]?.example,
+    ).toBe('It was late, you know, so we left.');
   });
   it('refuse une ligne avec le mauvais nombre de colonnes', () => {
     expect(() => toWords('a,b\n1,the\n')).toThrow(
@@ -99,7 +103,7 @@ describe('seedNoyau', () => {
       [37265.1, 29674.2],
     ]);
     const exprArgs = (executeRaw.mock.calls[1] as unknown as [string[], ...unknown[]]).slice(1);
-    expect(exprArgs).toHaveLength(8);
+    expect(exprArgs).toHaveLength(9);
     expect(exprArgs[1]).toEqual(['You know']);
   });
   it('ne touche pas la base si un fichier est invalide', async () => {
