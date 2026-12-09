@@ -12,3 +12,8 @@ coverage/
 
 playwright-report/
 test-results/
+
+# Service worker généré par Serwist (NS-305)
+apps/web/public/sw.js
+apps/web/public/sw.js.map
+apps/web/public/swe-worker-*.js

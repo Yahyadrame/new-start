@@ -1,4 +1,5 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { registerPush, safePath } from './push';
 
 type Listener = (event: unknown) => void;
 const listeners = new Map<string, Listener>();
@@ -6,13 +7,12 @@ const showNotification = vi.fn().mockResolvedValue(undefined);
 const openWindow = vi.fn().mockResolvedValue(undefined);
 const matchAll = vi.fn();
 
-beforeAll(async () => {
-  vi.stubGlobal('self', {
-    addEventListener: (type: string, listener: Listener) => listeners.set(type, listener),
+beforeAll(() => {
+  registerPush({
+    addEventListener: (type, listener) => listeners.set(type, listener as Listener),
     registration: { showNotification },
     clients: { matchAll, openWindow },
   });
-  await import('../../../public/sw.js');
 });
 
 afterEach(() => {
@@ -103,5 +103,16 @@ describe('service worker, clic sur la notification', () => {
     matchAll.mockResolvedValue([]);
     await click().pending;
     expect(openWindow).toHaveBeenCalledWith('/');
+  });
+});
+
+describe('safePath', () => {
+  it.each([
+    ['/play', '/play'],
+    ['//evil.test', '/'],
+    ['https://evil.test', '/'],
+    [undefined, '/'],
+  ])('%s devient %s', (input, expected) => {
+    expect(safePath(input)).toBe(expected);
   });
 });

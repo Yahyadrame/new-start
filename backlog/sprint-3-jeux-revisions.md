@@ -29,9 +29,9 @@ _Décidé le 2026-11-20 : les cartes ne viennent que des expressions ratées dan
 
 ## NS-305 — Hors connexion (17) · L
 
-- [ ] PWA (Serwist) : interface, jeux de base et 200 prochaines cartes en cache.
+- [ ] PWA (Serwist) : interface, jeux de base et 200 prochaines cartes en cache. _Interface en cache faite (tranche 1) ; jeux et cartes restent (tranche 2)._
 - [ ] File d'attente IndexedDB des réponses, synchronisée au retour du réseau.
-- [ ] Écran et bandeau « Pas de connexion ». _Bandeau fait (2026-11-21, `shared/network`, sur toutes les pages) ; reste l'écran dédié, qui dépend du service worker._
+- [ ] Écran et bandeau « Pas de connexion ». _Bandeau fait (2026-11-21, `shared/network`, sur toutes les pages). Écran dédié `/offline` et service worker Serwist faits le 2026-12-09 (tranche 1 sur 3)._
 
 ## NS-306 — Argot récent · M
 
