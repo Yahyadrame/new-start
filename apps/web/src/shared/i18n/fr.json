@@ -741,7 +741,12 @@
   },
   "offline": {
     "title": "Pas de connexion.",
-    "hint": "Certaines pages ne se chargeront pas."
+    "hint": "Certaines pages ne se chargeront pas.",
+    "page": {
+      "title": "Cette page a besoin d'internet",
+      "text": "Tu n'as pas de connexion pour le moment. Reconnecte-toi, puis réessaie.",
+      "retry": "Réessayer"
+    }
   },
   "legal": {
     "draft": "Version provisoire, en cours de relecture juridique. Elle peut changer avant l'ouverture au public.",

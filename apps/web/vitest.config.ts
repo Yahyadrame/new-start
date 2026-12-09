@@ -14,7 +14,6 @@ export default defineConfig({
         'api-rewrites.mjs',
         'redirects.mjs',
         'security-headers.mjs',
-        'public/sw.js',
       ],
       exclude: ['src/**/*.test.{ts,tsx}'],
     },

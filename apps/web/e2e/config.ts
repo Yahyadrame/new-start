@@ -38,6 +38,8 @@ export function buildConfig(
     use: {
       baseURL: `http://localhost:${port}`,
       trace: 'on-first-retry',
+      // Le service worker (NS-305) mettrait des fichiers en cache entre deux tests : on le bloque.
+      serviceWorkers: 'block' as const,
       // L'écran de démarrage est coupé par défaut ; son propre test l'active.
       storageState: {
         cookies: [],
