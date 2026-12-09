@@ -58,12 +58,27 @@ describe('reliableLlm', () => {
     const llm = reliableLlm(primary, new FakeLlm(), { cap: new UsageCap(5), retry, onFallback });
     expect((await llm.complete(request)).text).toBe('Got it: hi');
     expect(primary.complete).toHaveBeenCalledTimes(3);
-    expect(onFallback).toHaveBeenCalledWith('error', 'primary');
+    expect(onFallback).toHaveBeenCalledWith('error', 'primary', {
+      error: 'ProviderError',
+      status: 429,
+      attempts: 3,
+    });
   });
 
   it('laisse remonter une erreur définitive (clé refusée)', async () => {
-    const llm = reliableLlm(failing(401), new FakeLlm(), { cap: new UsageCap(5), retry });
+    const onFallback = vi.fn();
+    const llm = reliableLlm(failing(401), new FakeLlm(), {
+      cap: new UsageCap(5),
+      retry,
+      onFallback,
+    });
     await expect(llm.complete(request)).rejects.toThrow('HTTP 401');
+    // L'échec est signalé avec son type et son code, sans le message du fournisseur.
+    expect(onFallback).toHaveBeenCalledWith('error', 'primary', {
+      error: 'ProviderError',
+      status: 401,
+      attempts: 1,
+    });
   });
 });
 

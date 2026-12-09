@@ -50,8 +50,26 @@ export class UsageCap {
 export interface FallbackOptions {
   cap: UsageCap;
   retry?: RetryOptions;
-  /** Appelé à chaque repli, avec la raison ; ne reçoit jamais le contenu de la demande. */
-  onFallback?: (reason: 'cap' | 'error', provider: string) => void;
+  /**
+   * Appelé à chaque repli ou échec du fournisseur ; ne reçoit jamais le contenu de la demande
+   * ni celui de la réponse.
+   */
+  onFallback?: (reason: 'cap' | 'error', provider: string, failure?: Failure) => void;
+}
+
+export interface Failure {
+  error: string;
+  status?: number;
+  attempts: number;
+}
+
+/** Seulement le type et le code HTTP : le message d'erreur peut citer la demande. */
+function describeFailure(error: unknown, attempts: number): Failure {
+  return {
+    error: error instanceof Error ? error.name : typeof error,
+    ...(error instanceof ProviderError && { status: error.status }),
+    attempts,
+  };
 }
 
 /** Quota épuisé chez le fournisseur : inutile d'insister, on passe au factice. */
@@ -69,11 +87,15 @@ async function guarded<T>(
     o.onFallback?.('cap', name);
     return fallback();
   }
+  let attempts = 0;
   try {
-    return await withRetry(primary, o.retry);
+    return await withRetry(() => {
+      attempts++;
+      return primary();
+    }, o.retry);
   } catch (error) {
+    o.onFallback?.('error', name, describeFailure(error, attempts));
     if (!quotaExhausted(error)) throw error;
-    o.onFallback?.('error', name);
     return fallback();
   }
 }
