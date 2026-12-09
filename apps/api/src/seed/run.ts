@@ -11,7 +11,11 @@ const db = new PrismaClient({
   adapter: new PrismaPg({ connectionString: parseEnv(process.env).DATABASE_URL }),
 });
 try {
-  const n = await seedNoyau(db, { mots: read('mots.csv'), expressions: read('expressions.csv') });
+  const n = await seedNoyau(db, {
+    mots: read('mots.csv'),
+    expressions: read('expressions.csv'),
+    exemples: read('exemples.csv'),
+  });
   console.log(`Noyau chargé : ${n.words} mots, ${n.expressions} expressions`);
   const c = await seedCatalogue(db, read('catalogue.json'));
   console.log(`Catalogue chargé : ${c.topics} thèmes, ${c.agents} contacts`);

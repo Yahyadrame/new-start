@@ -10,6 +10,8 @@ export interface LlmRequest {
   messages: LlmMessage[];
   /** Demande une sortie JSON seule, à valider ensuite avec Zod. */
   json?: boolean;
+  /** Plafond de la réponse en tokens (400 par défaut : une réplique de chat). */
+  maxTokens?: number;
   signal?: AbortSignal;
 }
 

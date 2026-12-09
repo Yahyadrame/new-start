@@ -14,6 +14,7 @@ export type ExpressionRow = {
   sceneType: string;
   week: number;
   frequency: number;
+  example: string | null;
 };
 
 // CSV simple : champs entre guillemets possibles, sans guillemet échappé ni saut de ligne dans un champ.
@@ -59,7 +60,8 @@ export function toWords(csv: string): WordRow[] {
   });
 }
 
-export function toExpressions(csv: string): ExpressionRow[] {
+export function toExpressions(csv: string, examples = ''): ExpressionRow[] {
+  const example = new Map(parseCsv(examples).map(([id, phrase]) => [Number(id), phrase ?? '']));
   return parseCsv(csv).map((r) => {
     const [id, text, meaningFr, situation, register, sceneType, w, freq] = need(
       r,
@@ -75,6 +77,7 @@ export function toExpressions(csv: string): ExpressionRow[] {
       sceneType,
       week: week(w),
       frequency: Number(freq),
+      example: example.get(Number(id)) || null,
     };
   });
 }
@@ -87,9 +90,12 @@ export type NoyauDb = {
 
 // Une requête par table au lieu d'un upsert par ligne : sur Neon, 1 339 allers-retours dépassent
 // le délai de 5 s des transactions Prisma. Idempotent : relancer met à jour sans doublon.
-export async function seedNoyau(db: NoyauDb, files: { mots: string; expressions: string }) {
+export async function seedNoyau(
+  db: NoyauDb,
+  files: { mots: string; expressions: string; exemples?: string },
+) {
   const words = toWords(files.mots);
-  const expressions = toExpressions(files.expressions);
+  const expressions = toExpressions(files.expressions, files.exemples);
   const col = <T, K extends keyof T>(rows: T[], key: K) => rows.map((r) => r[key]);
   await db.$transaction(async (tx) => {
     await tx.$executeRaw`
@@ -99,14 +105,15 @@ export async function seedNoyau(db: NoyauDb, files: { mots: string; expressions:
       ON CONFLICT ("id") DO UPDATE SET "text" = EXCLUDED."text", "translation" = EXCLUDED."translation",
         "week" = EXCLUDED."week", "frequency" = EXCLUDED."frequency"`;
     await tx.$executeRaw`
-      INSERT INTO "Expression" ("id", "text", "meaningFr", "situation", "register", "sceneType", "week", "frequency")
+      INSERT INTO "Expression" ("id", "text", "meaningFr", "situation", "register", "sceneType", "week", "frequency", "example")
       SELECT * FROM unnest(${col(expressions, 'id')}::int[], ${col(expressions, 'text')}::text[],
         ${col(expressions, 'meaningFr')}::text[], ${col(expressions, 'situation')}::text[],
         ${col(expressions, 'register')}::text[], ${col(expressions, 'sceneType')}::text[],
-        ${col(expressions, 'week')}::int[], ${col(expressions, 'frequency')}::float8[])
+        ${col(expressions, 'week')}::int[], ${col(expressions, 'frequency')}::float8[],
+        ${col(expressions, 'example')}::text[])
       ON CONFLICT ("id") DO UPDATE SET "text" = EXCLUDED."text", "meaningFr" = EXCLUDED."meaningFr",
         "situation" = EXCLUDED."situation", "register" = EXCLUDED."register", "sceneType" = EXCLUDED."sceneType",
-        "week" = EXCLUDED."week", "frequency" = EXCLUDED."frequency"`;
+        "week" = EXCLUDED."week", "frequency" = EXCLUDED."frequency", "example" = EXCLUDED."example"`;
   });
   return { words: words.length, expressions: expressions.length };
 }

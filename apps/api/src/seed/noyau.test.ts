@@ -37,7 +37,11 @@ describe('toWords / toExpressions', () => {
       sceneType: 'Coloc & amis',
       week: 1,
       frequency: 2485.3,
+      example: null,
     });
+    expect(
+      toExpressions(EXPR, 'Rang,Phrase\n1,"It was late, you know, so we left."\n')[0]?.example,
+    ).toBe('It was late, you know, so we left.');
   });
   it('refuse une ligne avec le mauvais nombre de colonnes', () => {
     expect(() => toWords('a,b\n1,the\n')).toThrow(
@@ -74,6 +78,18 @@ describe('argot récent (NS-306)', () => {
   });
 });
 
+describe("phrases d'exemple (NS-301)", () => {
+  const file = (n: string) =>
+    readFileSync(new URL(`../../../../data/${n}`, import.meta.url), 'utf8');
+  it("donne une phrase à chaque expression, et elle contient l'expression", () => {
+    const expressions = toExpressions(file('expressions.csv'), file('exemples.csv'));
+    const bad = expressions.filter(
+      (e) => !e.example || !e.example.toLowerCase().includes(e.text.toLowerCase()),
+    );
+    expect(bad.map((e) => e.text)).toEqual([]);
+  });
+});
+
 describe('seedNoyau', () => {
   const fakeDb = () => {
     const executeRaw = vi.fn(async () => 0);
@@ -99,7 +115,7 @@ describe('seedNoyau', () => {
       [37265.1, 29674.2],
     ]);
     const exprArgs = (executeRaw.mock.calls[1] as unknown as [string[], ...unknown[]]).slice(1);
-    expect(exprArgs).toHaveLength(8);
+    expect(exprArgs).toHaveLength(9);
     expect(exprArgs[1]).toEqual(['You know']);
   });
   it('ne touche pas la base si un fichier est invalide', async () => {

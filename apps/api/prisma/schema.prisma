@@ -271,6 +271,7 @@ model Expression {
   sceneType   String
   week        Int
   frequency   Float
+  example     String? // phrase relue, data/exemples.csv (NS-301)
 }
 
 model Word {
