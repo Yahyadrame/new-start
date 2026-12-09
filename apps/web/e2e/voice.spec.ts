@@ -19,11 +19,11 @@ test('le micro demande l’accord avant d’enregistrer', async ({ page }, info)
   });
   await page.goto('/chats/jade');
   const mic = page.getByRole('button', { name: 'Enregistrer un message vocal' });
-  const dialog = page.getByRole('dialog', { name: 'Envoyer des messages vocaux ?' });
+  const dialog = page.getByRole('dialog', { name: 'Activer le micro ?' });
   const timer = page.getByRole('timer', { name: 'Enregistrement en cours' });
 
   await mic.click();
-  await expect(dialog).toContainText('pour que Jade puisse te répondre');
+  await expect(dialog).toContainText('gardés 30 jours');
   await page.screenshot({ path: info.outputPath('accord-vocal.png') });
   await dialog.getByRole('button', { name: 'Écrire plutôt' }).click();
   await expect(dialog).toBeHidden();
