@@ -6,12 +6,12 @@ Tout le contenu (leçons, scènes, jeux, consignes des agents) s'appuie sur le n
 
 | Fichier                | Contenu                                                      | Colonnes                                                                                |
 | ---------------------- | ------------------------------------------------------------ | --------------------------------------------------------------------------------------- |
-| `data/expressions.csv` | 339 expressions de 2 à 6 mots, triées par fréquence à l'oral | Rang, Expression, Sens en français, Situation, Registre, Scène-type, Semaine, Fréquence |
+| `data/expressions.csv` | 399 expressions de 1 à 6 mots : 339 triées par fréquence à l'oral, puis 60 d'argot récent (rangs 340 à 399, semaine 4, fréquence 0 car non mesurée) | Rang, Expression, Sens en français, Situation, Registre, Scène-type, Semaine, Fréquence |
 | `data/mots.csv`        | 1 000 mots les plus fréquents à l'oral                       | Rang, Mot, Traduction, Semaine, Fréquence                                               |
 
 **Sources du calcul** : Cornell Movie-Dialogs (617 films, 304 713 répliques), transcriptions de _Friends_ (10 saisons), listes de fréquence OpenSubtitles 2018, bibliothèque `wordfreq`. Les textes sources ont servi uniquement à compter : ils ne sont ni copiés ni distribués. Avant tout usage commercial d'un corpus dans le produit, vérifier sa licence.
 
-**Limite connue** : corpus surtout américains et antérieurs à 2010. L'argot récent (« no cap », « lowkey ») est à ajouter dans un ticket dédié (`backlog/`).
+**Limite connue** : corpus surtout américains et antérieurs à 2010. L'argot récent (« no cap », « lowkey ») est dans les rangs 340 à 399 (NS-306) ; il date de 2026 et vieillit vite, à relire chaque année.
 
 **Import** : un script `apps/api/prisma/seed.ts` importe les deux CSV dans les tables `Expression` et `Word`. La colonne « Semaine » (valeurs « Semaine 1 » à « Semaine 4 », à convertir en entier à l'import) place chaque élément dans le parcours de 30 jours (1 = bases et réactions, 2 = questions et conversation, 3 = avis et émotions, 4 = nuances et persuasion).
 
