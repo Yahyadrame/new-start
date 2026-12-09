@@ -78,6 +78,18 @@ describe('argot récent (NS-306)', () => {
   });
 });
 
+describe("phrases d'exemple (NS-301)", () => {
+  const file = (n: string) =>
+    readFileSync(new URL(`../../../../data/${n}`, import.meta.url), 'utf8');
+  it("donne une phrase à chaque expression, et elle contient l'expression", () => {
+    const expressions = toExpressions(file('expressions.csv'), file('exemples.csv'));
+    const bad = expressions.filter(
+      (e) => !e.example || !e.example.toLowerCase().includes(e.text.toLowerCase()),
+    );
+    expect(bad.map((e) => e.text)).toEqual([]);
+  });
+});
+
 describe('seedNoyau', () => {
   const fakeDb = () => {
     const executeRaw = vi.fn(async () => 0);
