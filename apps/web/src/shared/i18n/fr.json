@@ -203,8 +203,8 @@
       "transcribing": "Je note ce que tu as dit…",
       "writeInstead": "Écrire plutôt",
       "consent": {
-        "title": "Répondre à voix haute ?",
-        "body": "Ton micro enregistre ta réponse le temps de la dire. Le son est envoyé à notre service de transcription, qui le transforme en texte, puis il n'est pas gardé. Tu relis le texte avant de l'envoyer, et tu peux toujours écrire. Tu peux retirer ton accord quand tu veux.",
+        "title": "Activer le micro ?",
+        "body": "Ce que tu dis est envoyé à notre service de transcription, qui le transforme en texte. Au test de niveau et dans la série, le son n'est pas gardé. Les vocaux envoyés à tes contacts sont gardés 30 jours, puis seul le texte reste. Ton accord vaut pour les trois, et tu peux le retirer quand tu veux.",
         "accept": "J'accepte, activer le micro",
         "decline": "Écrire plutôt"
       },
@@ -412,8 +412,8 @@
     "recordingCancel": "Annuler l'enregistrement",
     "recordingStop": "Terminer l'enregistrement",
     "voiceConsent": {
-      "title": "Envoyer des messages vocaux ?",
-      "body": "Ton vocal part à notre service de transcription, qui en tire le texte pour que {name} puisse te répondre. L'enregistrement est gardé 30 jours, puis seul le texte reste.",
+      "title": "Activer le micro ?",
+      "body": "Ce que tu dis est envoyé à notre service de transcription, qui le transforme en texte. Au test de niveau et dans la série, le son n'est pas gardé. Les vocaux envoyés à tes contacts sont gardés 30 jours, puis seul le texte reste. Ton accord vaut pour les trois, et tu peux le retirer quand tu veux.",
       "accept": "J'accepte, activer le micro",
       "decline": "Écrire plutôt"
     },
@@ -586,8 +586,8 @@
       "tooLong": "L'enregistrement s'est arrêté au bout d'une minute. Réessaie.",
       "unavailable": "Je n'arrive pas à t'écouter pour l'instant. Tu peux passer à la suivante.",
       "consent": {
-        "title": "Répéter à voix haute ?",
-        "body": "Ton micro enregistre la réplique le temps de la dire. Le son est envoyé à notre service de transcription, qui le transforme en texte, puis il n'est pas gardé. Tu peux retirer ton accord quand tu veux.",
+        "title": "Activer le micro ?",
+        "body": "Ce que tu dis est envoyé à notre service de transcription, qui le transforme en texte. Au test de niveau et dans la série, le son n'est pas gardé. Les vocaux envoyés à tes contacts sont gardés 30 jours, puis seul le texte reste. Ton accord vaut pour les trois, et tu peux le retirer quand tu veux.",
         "accept": "J'accepte, activer le micro",
         "decline": "Pas maintenant"
       }
