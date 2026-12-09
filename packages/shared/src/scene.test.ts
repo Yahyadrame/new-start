@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SceneRequest } from './scene.js';
+import { SceneRequest, SceneTranslateRequest } from './scene.js';
 
 const ai = { role: 'ai', text: 'Hi!' };
 const me = (text = 'Hello') => ({ role: 'user', text });
@@ -27,5 +27,21 @@ describe('SceneRequest', () => {
     expect(ok('act', Array(4).fill([ai, me()]).flat())).toBe(true);
     expect(ok('act', Array(5).fill([ai, me()]).flat())).toBe(false);
     expect(ok('free', Array(4).fill([ai, me()]).flat())).toBe(false);
+  });
+});
+
+describe('SceneTranslateRequest', () => {
+  it('accepte une phrase et une langue, refuse le reste', () => {
+    expect(SceneTranslateRequest.parse({ text: ' Hi! ', to: 'fr' })).toEqual({
+      text: 'Hi!',
+      to: 'fr',
+    });
+    for (const bad of [
+      { text: '', to: 'fr' },
+      { text: 'a'.repeat(601), to: 'fr' },
+      { text: 'a', to: 'es' },
+    ]) {
+      expect(SceneTranslateRequest.safeParse(bad).success).toBe(false);
+    }
   });
 });

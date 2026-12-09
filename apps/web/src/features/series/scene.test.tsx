@@ -17,6 +17,7 @@ const api = vi.hoisted(() => ({
   setVoiceConsent: vi.fn(),
   transcribeAnswer: vi.fn(),
   sendScene: vi.fn(),
+  translateScene: vi.fn(),
   ensureSession: vi.fn(),
 }));
 vi.mock('../../shared/voice-consent/voice-consent-api', () => api);
@@ -28,6 +29,7 @@ vi.mock('../../shared/auth/session', () => ({ ensureSession: api.ensureSession }
 vi.mock('./scene-api', async (orig) => ({
   ...(await orig<typeof import('./scene-api')>()),
   sendScene: api.sendScene,
+  translateScene: api.translateScene,
 }));
 
 const t = fr.series.scene;
@@ -98,6 +100,41 @@ afterEach(() => {
 });
 
 describe('Scene', () => {
+  it('traduit une réplique du personnage, une seule fois, et la masque', async () => {
+    api.translateScene.mockResolvedValue('Salut, comment tu t’appelles ?');
+    show();
+    // Une seule phrase du personnage pour l'instant : un seul bouton.
+    press(t.translate);
+    expect(await screen.findByText('Salut, comment tu t’appelles ?')).toBeTruthy();
+    expect(api.translateScene).toHaveBeenCalledWith('jeton', episode.id, {
+      text: episode.roleplay.opening,
+      to: 'fr',
+    });
+    press(t.hideTranslation);
+    expect(screen.queryByText('Salut, comment tu t’appelles ?')).toBeNull();
+    press(t.translate);
+    expect(screen.getByText('Salut, comment tu t’appelles ?')).toBeTruthy();
+    expect(api.translateScene).toHaveBeenCalledTimes(1);
+  });
+
+  it('dit que la traduction ne marche pas, sans bloquer la scène', async () => {
+    api.translateScene.mockRejectedValue(new SceneError(503));
+    show();
+    press(t.translate);
+    expect((await screen.findByRole('alert')).textContent).toBe(t.translateError);
+    expect(button(t.translate)).toBeTruthy();
+    expect(field().readOnly).toBe(false);
+  });
+
+  it('ne propose pas de traduire les phrases de soutien', async () => {
+    api.sendScene.mockResolvedValueOnce(reply(1, { support: true }));
+    show();
+    type('Hello');
+    press(t.send);
+    await screen.findByText('Answer 1');
+    expect(screen.getAllByRole('button', { name: t.translate })).toHaveLength(1);
+  });
+
   it('montre la consigne, l’ouverture et le compteur', () => {
     show();
     expect(screen.getByText(episode.roleplay.goal)).toBeTruthy();

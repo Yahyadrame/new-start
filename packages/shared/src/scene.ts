@@ -32,3 +32,10 @@ export interface SceneReply {
   /** Réponse de soutien : la scène s'arrête. */
   support?: true;
 }
+
+/** Corps de `POST /episodes/:id/translate` : une phrase de la scène, vers le français ou l'anglais. */
+export const SceneTranslateRequest = z.object({
+  text: z.string().trim().min(1).max(600),
+  to: z.enum(['fr', 'en']),
+});
+export type SceneTranslateRequest = z.infer<typeof SceneTranslateRequest>;
