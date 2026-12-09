@@ -12,12 +12,55 @@ export class GamesError extends Error {
   }
 }
 
+const POOL_MAX = 60;
+
+function readPool<T>(type: string): T[] {
+  try {
+    return JSON.parse(localStorage.getItem(`ns.games.${type}`) ?? '[]') as T[];
+  } catch {
+    return [];
+  }
+}
+
+/** Garde les dernières questions reçues (sans doublon) pour jouer hors connexion. */
+function savePool<T>(type: string, fresh: T[]): void {
+  const seen = new Set(fresh.map((q) => JSON.stringify(q)));
+  const older = readPool<T>(type).filter((q) => !seen.has(JSON.stringify(q)));
+  try {
+    localStorage.setItem(
+      `ns.games.${type}`,
+      JSON.stringify([...fresh, ...older].slice(0, POOL_MAX)),
+    );
+  } catch {
+    // stockage plein ou refusé : le jeu en ligne marche quand même
+  }
+}
+
+/** Mélange une copie (clés tirées avec crypto, pour ne pas dépendre de Math.random). */
+function shuffled<T>(list: T[]): T[] {
+  const keys = crypto.getRandomValues(new Uint32Array(list.length));
+  return list
+    .map((q, i) => ({ q, k: keys.at(i) ?? 0 }))
+    .sort((a, b) => a.k - b.k)
+    .map((e) => e.q);
+}
+
 async function questions<T>(type: string, token: string, count: number): Promise<T[]> {
-  const res = await fetch(`/api/games/${type}/questions?count=${count}`, {
-    headers: { authorization: `Bearer ${token}` },
-  });
+  let res: Response;
+  try {
+    res = await fetch(`/api/games/${type}/questions?count=${count}`, {
+      headers: { authorization: `Bearer ${token}` },
+    });
+  } catch (error) {
+    // Pas de réseau : on rejoue des questions déjà reçues (NS-305).
+    const pool = readPool<T>(type);
+    if (pool.length === 0) throw error;
+    return shuffled(pool).slice(0, count);
+  }
   if (!res.ok) throw new GamesError(res.status);
-  return (await res.json()) as T[];
+  const list = (await res.json()) as T[];
+  savePool(type, list);
+  return list;
 }
 
 /** Des questions Vrai ou faux ; la réponse est dans la question, l'écran corrige seul. */

@@ -1,4 +1,4 @@
-import { CacheFirst, ExpirationPlugin, type PrecacheEntry, Serwist } from 'serwist';
+import { CacheFirst, ExpirationPlugin, NetworkFirst, type PrecacheEntry, Serwist } from 'serwist';
 import { type PushScope, registerPush } from './push';
 
 /**
@@ -21,6 +21,11 @@ const serwist = new Serwist({
         cacheName: 'next-static',
         plugins: [new ExpirationPlugin({ maxEntries: 128, maxAgeSeconds: 30 * 24 * 60 * 60 })],
       }),
+    },
+    {
+      // La page des jeux : la dernière version vue sert hors connexion (elle ne contient aucune donnée privée).
+      matcher: ({ request, url }) => request.destination === 'document' && url.pathname === '/play',
+      handler: new NetworkFirst({ cacheName: 'pages', networkTimeoutSeconds: 4 }),
     },
   ],
   fallbacks: {
