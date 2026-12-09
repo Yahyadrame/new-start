@@ -47,3 +47,7 @@ _Maquette retenue (2026-11-29) : liste puis plein écran, écran 18 de `docs/05`
 ## NS-510 — L'IA répète les réponses de la personne dans Jouer/Libre · S
 
 - [x] Signalé à l'essai du 2026-12-09 : le personnage redit parfois la réponse de la personne. Cause probable : le gabarit `scene.v1` ne l'interdit pas. Ajout d'une règle au gabarit, avec test.
+
+## NS-511 — L'IA redit sa propre question dans Jouer/Libre · S
+
+- [x] Signalé à l'essai du 2026-12-09 : après la réponse de la personne, le personnage repose la même question que son ouverture. Le serveur rappelle maintenant au modèle ses répliques déjà dites (ouverture comprise) et lui interdit de les redire. Tests prompt + service.
