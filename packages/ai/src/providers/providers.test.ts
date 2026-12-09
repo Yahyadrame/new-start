@@ -143,6 +143,17 @@ describe('GeminiLlm', () => {
     expect(llm.name).toBe('gemini/gemini-3.5-flash-lite');
   });
 
+  it('plafonne la réponse à 400 tokens, ou à maxTokens quand il est donné', async () => {
+    const ok = () => reply({ candidates: [{ content: { parts: [{ text: 'ok' }] } }] });
+    const cap = async (extra: { maxTokens?: number }) => {
+      const f = mockFetch(ok());
+      await new GeminiLlm({ apiKey: KEY, fetch: f }).complete({ ...request, ...extra });
+      return JSON.parse(String(call(f).init.body)).generationConfig.maxOutputTokens;
+    };
+    expect(await cap({})).toBe(400);
+    expect(await cap({ maxTokens: 2500 })).toBe(2500);
+  });
+
   it("renvoie un texte vide quand il n'y a aucun candidat", async () => {
     const out = await new GeminiLlm({ apiKey: KEY, fetch: mockFetch(reply({})) }).complete(request);
     expect(out).toEqual({ text: '' });

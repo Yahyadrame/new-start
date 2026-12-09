@@ -59,6 +59,7 @@ for (let i = 0; i < todo.length; i += 20) {
           system: EXAMPLES_SYSTEM,
           messages: [{ role: 'user', content: examplesPrompt(batch) }],
           json: true,
+          maxTokens: 2500,
         }),
       { retries: 4, delayMs: 10_000 },
     );

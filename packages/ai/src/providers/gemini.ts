@@ -63,7 +63,7 @@ export class GeminiLlm implements LlmProvider {
           parts: [{ text: m.content }],
         })),
         generationConfig: {
-          maxOutputTokens: 400,
+          maxOutputTokens: request.maxTokens ?? 400,
           ...(request.json ? { responseMimeType: 'application/json' } : {}),
         },
       },
