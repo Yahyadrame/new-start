@@ -45,20 +45,32 @@ describe('toWords / toExpressions', () => {
     );
     expect(() => toExpressions('a,b\n1,x\n')).toThrow('expressions.csv');
   });
-  it('lit les vrais fichiers du dépôt : 1 000 mots et 339 expressions, rangs uniques', () => {
+  it('lit les vrais fichiers du dépôt : 1 000 mots et 399 expressions, rangs uniques', () => {
     const read = (n: string) =>
       readFileSync(new URL(`../../../../data/${n}`, import.meta.url), 'utf8');
     const words = toWords(read('mots.csv'));
     const expressions = toExpressions(read('expressions.csv'));
     expect(words).toHaveLength(1000);
-    expect(expressions).toHaveLength(339);
+    expect(expressions).toHaveLength(399);
     expect(new Set(words.map((w) => w.id)).size).toBe(1000);
-    expect(new Set(expressions.map((e) => e.text)).size).toBe(339);
+    expect(new Set(expressions.map((e) => e.text)).size).toBe(399);
     expect(
       [...words, ...expressions].every(
         (r) => r.week >= 1 && r.week <= 4 && Number.isFinite(r.frequency),
       ),
     ).toBe(true);
+  });
+});
+
+describe('argot récent (NS-306)', () => {
+  const read = readFileSync(new URL('../../../../data/expressions.csv', import.meta.url), 'utf8');
+  const slang = toExpressions(read).filter((e) => e.id >= 340);
+  it('ajoute 60 expressions familières de semaine 4, rangs 340 à 399', () => {
+    expect(slang.map((e) => e.id)).toEqual(Array.from({ length: 60 }, (_, i) => 340 + i));
+    expect(slang.every((e) => e.week === 4 && e.register === 'Familier')).toBe(true);
+  });
+  it('a un sens et une situation pour chaque expression', () => {
+    expect(slang.every((e) => e.meaningFr && e.situation && e.sceneType)).toBe(true);
   });
 });
 

@@ -35,7 +35,7 @@ _Décidé le 2026-11-20 : les cartes ne viennent que des expressions ratées dan
 
 ## NS-306 — Argot récent · M
 
-- [ ] Ajouter 60 expressions récentes (réseaux, séries et animés récents) relues à la main, au même format que `data/expressions.csv`.
+- [x] Ajouter 60 expressions récentes (réseaux, séries et animés récents) relues à la main, au même format que `data/expressions.csv`. _Faites : rangs 340 à 399, semaine 4, registre Familier, fréquence 0 (non mesurée). Relecture du porteur dans la PR._
 
 ## NS-307 — Maquettes de la navigation avec « Jouer » et « Statuts » · M
 
