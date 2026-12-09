@@ -71,6 +71,11 @@ const schema = z.object({
     emptyToUndefined,
     z.coerce.number().int().min(1).default(30),
   ),
+  // Réponses transcrites (test de niveau et série) : garde-fou du budget IA, par personne.
+  TRANSCRIPTIONS_PER_DAY: z.preprocess(
+    emptyToUndefined,
+    z.coerce.number().int().min(1).default(100),
+  ),
   PHOTOS_PER_DAY: z.preprocess(emptyToUndefined, z.coerce.number().int().min(1).default(10)),
   // Limite de débit générale par adresse IP (requêtes par minute). 0 = éteinte (défaut) : à régler après TRUST_PROXY_HOPS.
   RATE_LIMIT_PER_MINUTE: z.preprocess(emptyToUndefined, z.coerce.number().int().min(0).default(0)),

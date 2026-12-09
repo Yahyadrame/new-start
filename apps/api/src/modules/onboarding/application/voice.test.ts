@@ -1,3 +1,4 @@
+import { DailyCounter } from '../../../shared/daily-counter.js';
 import type { SttProvider } from '@newstart/ai';
 import { describe, expect, it, vi } from 'vitest';
 import { Voice, type VoiceStore } from './voice.js';
@@ -25,6 +26,16 @@ const code = async (p: Promise<unknown>) =>
   );
 
 describe('Voice', () => {
+  it('s’arrête à la limite du jour, sans appeler la transcription', async () => {
+    const { store, stt } = setup();
+    const voice = new Voice(store, stt, new DailyCounter(1));
+    await voice.transcribe('u1', new Uint8Array([1]), 'audio/webm');
+    await expect(voice.transcribe('u1', new Uint8Array([1]), 'audio/webm')).rejects.toMatchObject({
+      status: 429,
+    });
+    expect(stt.transcribe).toHaveBeenCalledTimes(1);
+  });
+
   it('transcrit et nettoie le texte', async () => {
     const { voice, stt } = setup();
     expect(await voice.transcribe('u', audio, 'audio/webm')).toEqual({ text: 'Hello there' });

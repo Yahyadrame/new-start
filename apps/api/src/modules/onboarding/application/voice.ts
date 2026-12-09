@@ -1,5 +1,6 @@
 import { HttpException } from '@nestjs/common';
 import type { SttProvider } from '@newstart/ai';
+import { DailyCounter } from '../../../shared/daily-counter.js';
 
 export const VOICE_STORE = Symbol('VOICE_STORE');
 
@@ -22,6 +23,7 @@ export class Voice {
   constructor(
     private readonly store: VoiceStore,
     private readonly stt: SttProvider,
+    private readonly daily = new DailyCounter(100),
   ) {}
 
   async consent(userId: string, kind: ConsentKind = 'voice') {
@@ -40,6 +42,8 @@ export class Voice {
       throw fail(413, 'VALIDATION_FAILED', 'Cet enregistrement est trop long.');
     // L'adaptateur factice renverrait un faux texte : mieux vaut proposer d'écrire.
     if (this.stt.name === 'fake') throw this.unavailable();
+    if (!this.daily.take(userId))
+      throw fail(429, 'USAGE_LIMIT', "Tu as bien parlé aujourd'hui. Écris, ou reviens demain.");
     try {
       const { text, fake } = await this.stt.transcribe({ audio, mimeType });
       // Repli factice en cours de route : plafond du mois atteint ou quota du fournisseur épuisé.
