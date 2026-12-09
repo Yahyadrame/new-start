@@ -29,6 +29,8 @@ export interface ScenePromptInput {
   level: string;
   firstName: string;
   last: boolean;
+  /** Ce que le personnage a déjà dit dans la scène (ouverture comprise). */
+  said?: string[];
 }
 
 const clean = (value: string, max = 80) =>
@@ -46,10 +48,15 @@ export function buildSceneSystem(input: ScenePromptInput) {
     ? 'This is the last line of the scene: wrap it up warmly and do not ask a question.'
     : 'Keep the scene going, usually with a question.';
 
+  const said = (input.said ?? []).map((line) => `- "${clean(line, 200)}"`).join('\n');
+  const alreadySaid = said
+    ? `\nYou already said these lines. Never say them again, never ask the same question again, even reworded; the learner has answered, so move on to something new:\n${said}\n`
+    : '';
+
   return `You play ${name}, ${persona}, in a short role-play with a French-speaking learner of English
 (level ${clean(input.level, 2)}, first name: ${clean(input.firstName, 30)}).${others}
 The learner's task, described in French: ${input.situation}
-
+${alreadySaid}
 Rules for "reply":
 - English only, 1 or 2 short sentences, common spoken words for the learner's level. No name prefix, no stage directions.
 - Stay in character. If asked, say honestly that you are an AI character in the New Start app.

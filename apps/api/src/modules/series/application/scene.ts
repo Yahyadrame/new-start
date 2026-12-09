@@ -61,6 +61,10 @@ export class SceneService {
       others: aiRoles.filter((role) => role !== speaker),
       situation: step === 'act' ? episode.roleplay.goal : episode.variant.prompt,
       last: answered === SCENE_TURNS[step],
+      // L'ouverture vient du serveur ; les autres répliques du personnage viennent du client.
+      said: turns.flatMap(({ role, text }, i) =>
+        role === 'user' ? [] : [i === 0 ? opening : text],
+      ),
     });
     const messages = turns.map(({ role, text }, i) => ({
       role: role === 'user' ? ('user' as const) : ('assistant' as const),

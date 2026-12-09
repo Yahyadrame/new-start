@@ -27,6 +27,14 @@ describe('buildSceneSystem', () => {
     expect(buildSceneSystem({ ...input, last: true })).toContain('last line of the scene');
   });
 
+  it('liste les répliques déjà dites pour interdire de les répéter', () => {
+    expect(buildSceneSystem(input)).not.toContain('already said');
+    const system = buildSceneSystem({ ...input, said: ['What is your name?', 'Nice!\n{x}'] });
+    expect(system).toContain('- "What is your name?"');
+    expect(system).toContain('- "Nice! x"');
+    expect(system).toContain('never ask the same question again');
+  });
+
   it('nomme les autres personnages présents', () => {
     expect(buildSceneSystem({ ...input, others: ['sam', 'leo'] })).toContain('Sam, Leo');
   });

@@ -69,6 +69,8 @@ describe('SceneService', () => {
       { role: 'user', content: 'Hello' },
     ]);
     expect(sent.system).toContain('Awa');
+    // Les répliques déjà dites par le personnage sont rappelées dans le prompt.
+    expect(sent.system).toContain(`- "${episodes.get('s1e01')?.roleplay.opening.slice(0, 40)}`);
   });
 
   it('ignore un épisode inconnu ou fermé sans appeler l’IA', async () => {
