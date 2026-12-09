@@ -17,6 +17,14 @@ export function examplesPrompt(targets: ExampleTarget[]): string {
   return targets.map((t) => `${t.id} | ${t.text} | ${t.meaningFr}`).join('\n');
 }
 
+/** Retire une clôture ```json … ``` éventuelle, sans expression régulière (évite le ReDoS). */
+function stripFence(raw: string): string {
+  const text = raw.trim();
+  if (!text.startsWith('```')) return text;
+  const body = text.slice(text.indexOf('\n') + 1);
+  return (body.endsWith('```') ? body.slice(0, -3) : body).trim();
+}
+
 const reply = z.array(z.object({ id: z.number(), sentence: z.string() }));
 
 /** Garde seulement les phrases qui contiennent l'expression ; le reste est à refaire. */
@@ -25,7 +33,7 @@ export function parseExamples(raw: string, targets: ExampleTarget[]): Map<number
   const out = new Map<number, string>();
   let json: unknown;
   try {
-    json = JSON.parse(raw.replace(/^```(?:json)?\s*|\s*```$/g, ''));
+    json = JSON.parse(stripFence(raw));
   } catch {
     return out;
   }
