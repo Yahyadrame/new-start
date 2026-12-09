@@ -123,7 +123,7 @@ Tenu par Claude Code. Une ligne par décision du porteur du projet. À relire av
 | 2026-11-25 | Avatars : réglages sans redéploiement | Option A : le style des contacts et la forme viennent des variables `NEXT_PUBLIC_AVATAR_CONTACT_STYLE` (défaut `duo`) et `NEXT_PUBLIC_AVATAR_SHAPE` (défaut `carre`). Un changement demande un redéploiement du web, pas de code. Pas de table de réglages en base. | Choix du porteur du projet | — |
 | 2026-11-26 | Fiche contact (NS-051, parties 2 et 3) | Partie 2 : présentation, centres d'intérêt et niveau écrits à la main dans le catalogue. Partie 3 : les quatre variantes (ton, accent, difficulté, avatar) d'un coup ; l'accent demande des voix en plus, donc coût fournisseur à confirmer avant de coder | Choix du porteur du projet |
 | 2026-12-09 | Autonomie jusqu'à 6 h | Même régime que les précédentes : option recommandée retenue, PR vertes poussées et fusionnées sans demander. Toujours ni compte créé, ni clé d'API ou secret posé, et prudence sur les dépenses. | Choix du porteur du projet |
-| 2026-12-09 | Choix pris pendant l'autonomie, à confirmer | (1) Un adaptateur IA factice avertit sans bloquer le démarrage (NS-028). (2) Même texte d'accord vocal sur les trois écrans (NS-403). (3) 100 transcriptions par jour et par personne (NS-509). | Options recommandées retenues |
+| 2026-12-09 | Choix pris pendant l'autonomie, confirmés | (1) Un adaptateur IA factice avertit sans bloquer le démarrage (NS-028). (2) Même texte d'accord vocal sur les trois écrans (NS-403). (3) 100 transcriptions par jour et par personne (NS-509). | Confirmé par le porteur du projet le 09/12 |
 
 ## 2026-11-26 — Réactions sur un message (NS-054, NS-055)
 
