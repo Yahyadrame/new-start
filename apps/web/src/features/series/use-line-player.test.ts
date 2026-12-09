@@ -234,6 +234,15 @@ describe('useLinePlayer avec des fichiers préparés', () => {
     expect(spoken.map((u) => u.text).filter(Boolean)).toEqual([]);
   });
 
+  it('changer la vitesse ne reprend pas le fichier, et la réplique suivante la garde', () => {
+    const { result } = start();
+    act(() => result.current.setRate(2));
+    expect(audio().play).toHaveBeenCalledTimes(1);
+    act(() => audio().onended?.());
+    act(() => void vi.advanceTimersByTime(1000));
+    expect(audio()).toMatchObject({ src: '/audio/two.mp3', playbackRate: 2 });
+  });
+
   it('joue le son de la réplique au prénom, sinon la voix du téléphone', () => {
     const hook = renderHook(() => useLinePlayer(["I'm Awa.", 'phone only']));
     act(() => hook.result.current.play());

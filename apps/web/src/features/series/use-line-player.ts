@@ -35,6 +35,8 @@ export function useLinePlayer(texts: readonly string[], speakers?: readonly Spea
   const [ended, setEnded] = useState(false);
   const [rate, setRate] = useState<Rate>(0.75);
   const [voiceAvailable, setVoiceAvailable] = useState(true);
+  // Lue par les enchaînements déjà programmés, qui doivent suivre un changement de vitesse.
+  const speedRef = useRef<Rate>(rate);
   // La lecture en cours : les rappels d'une lecture annulée sont ignorés.
   const current = useRef<object | null>(null);
   // Un seul élément audio : iOS n'autorise la suite que sur celui touché en premier.
@@ -50,11 +52,11 @@ export function useLinePlayer(texts: readonly string[], speakers?: readonly Spea
   }, []);
 
   // Fin d'une réplique : silence puis la suivante.
-  const advance = (at: number, speed: number) => {
+  const advance = (at: number) => {
     if (at < texts.length - 1) {
       timer.current = setTimeout(() => {
         setIndex(at + 1);
-        speak(at + 1, speed);
+        speak(at + 1, speedRef.current);
       }, SILENCE);
     } else {
       setPlaying(false);
@@ -75,7 +77,7 @@ export function useLinePlayer(texts: readonly string[], speakers?: readonly Spea
     audio.defaultPlaybackRate = speed;
     audio.playbackRate = speed;
     audio.onended = () => {
-      if (current.current === token) advance(at, speed);
+      if (current.current === token) advance(at);
     };
     audio.onerror = fail;
     // Appel, Siri, écouteurs retirés : iOS met en pause sans nous le demander.
@@ -107,7 +109,7 @@ export function useLinePlayer(texts: readonly string[], speakers?: readonly Spea
       }
     }
     utterance.onend = () => {
-      if (current.current === utterance) advance(at, speed);
+      if (current.current === utterance) advance(at);
     };
     utterance.onerror = () => {
       if (current.current === utterance) setPlaying(false);
@@ -179,7 +181,13 @@ export function useLinePlayer(texts: readonly string[], speakers?: readonly Spea
     previous: () => go(Math.max(index - 1, 0)),
     setRate: (speed: Rate) => {
       setRate(speed);
-      if (playing) speak(index, speed);
+      speedRef.current = speed;
+      if (!playing) return;
+      // Un fichier change de vitesse sans repartir du début ; la voix du téléphone ne le peut pas.
+      if (recording(texts[index]) && player.current) {
+        player.current.defaultPlaybackRate = speed;
+        player.current.playbackRate = speed;
+      } else speak(index, speed);
     },
   };
 }
