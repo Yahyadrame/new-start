@@ -36,6 +36,15 @@ function savePool<T>(type: string, fresh: T[]): void {
   }
 }
 
+/** Mélange une copie (clés tirées avec crypto, pour ne pas dépendre de Math.random). */
+function shuffled<T>(list: T[]): T[] {
+  const keys = crypto.getRandomValues(new Uint32Array(list.length));
+  return list
+    .map((q, i) => ({ q, k: keys.at(i) ?? 0 }))
+    .sort((a, b) => a.k - b.k)
+    .map((e) => e.q);
+}
+
 async function questions<T>(type: string, token: string, count: number): Promise<T[]> {
   let res: Response;
   try {
@@ -46,7 +55,7 @@ async function questions<T>(type: string, token: string, count: number): Promise
     // Pas de réseau : on rejoue des questions déjà reçues (NS-305).
     const pool = readPool<T>(type);
     if (pool.length === 0) throw error;
-    return pool.sort(() => Math.random() - 0.5).slice(0, count);
+    return shuffled(pool).slice(0, count);
   }
   if (!res.ok) throw new GamesError(res.status);
   const list = (await res.json()) as T[];
