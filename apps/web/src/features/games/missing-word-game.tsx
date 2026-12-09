@@ -2,10 +2,10 @@
 
 import type { MissingWordQuestion } from '@newstart/shared';
 import { Button } from '@newstart/ui';
-import { useState } from 'react';
 import fr from '../../shared/i18n/fr.json';
 import { GameEnd } from './game-end';
 import type { GameOutcome } from './games-api';
+import { useQuizRound } from './use-quiz-round';
 
 const t = fr.games;
 
@@ -23,28 +23,13 @@ export function MissingWordGame({
   /** L'XP gagné, une fois connu. */
   xp: number | null;
 }>) {
-  const [index, setIndex] = useState(0);
-  const [picked, setPicked] = useState<string | null>(null);
-  const [score, setScore] = useState(0);
-  const [missed, setMissed] = useState<number[]>([]);
-
-  const question = questions.at(index);
+  const { index, question, picked, answered, score, choose, next } = useQuizRound<
+    string,
+    MissingWordQuestion
+  >(questions, onFinish);
   if (!question) {
     return <GameEnd score={score} total={questions.length} xp={xp} onReplay={onReplay} />;
   }
-
-  const answered = picked !== null;
-  const choose = (value: string) => {
-    if (answered) return;
-    setPicked(value);
-    if (value === question.answer) setScore((s) => s + 1);
-    else setMissed((m) => [...m, question.expressionId]);
-  };
-  const next = () => {
-    if (index + 1 === questions.length) onFinish({ correct: score, missedIds: missed });
-    setPicked(null);
-    setIndex((i) => i + 1);
-  };
 
   return (
     <section className="flex flex-col gap-5">

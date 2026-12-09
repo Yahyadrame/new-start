@@ -2,10 +2,10 @@
 
 import type { TrueFalseQuestion } from '@newstart/shared';
 import { Button } from '@newstart/ui';
-import { useState } from 'react';
 import fr from '../../shared/i18n/fr.json';
 import { GameEnd } from './game-end';
 import type { GameOutcome } from './games-api';
+import { useQuizRound } from './use-quiz-round';
 
 const t = fr.games;
 
@@ -26,12 +26,10 @@ export function TrueFalseGame({
   /** Texte du bouton de fin (« Rejouer » par défaut). */
   replayLabel?: string;
 }>) {
-  const [index, setIndex] = useState(0);
-  const [picked, setPicked] = useState<boolean | null>(null);
-  const [score, setScore] = useState(0);
-  const [missed, setMissed] = useState<number[]>([]);
-
-  const question = questions.at(index);
+  const { index, question, picked, answered, score, choose, next } = useQuizRound<
+    boolean,
+    TrueFalseQuestion
+  >(questions, onFinish);
   if (!question) {
     return (
       <GameEnd
@@ -44,19 +42,7 @@ export function TrueFalseGame({
     );
   }
 
-  const answered = picked !== null;
   const correct = picked === question.answer;
-  const choose = (value: boolean) => {
-    if (answered) return;
-    setPicked(value);
-    if (value === question.answer) setScore((s) => s + 1);
-    else setMissed((m) => [...m, question.expressionId]);
-  };
-  const next = () => {
-    if (index + 1 === questions.length) onFinish({ correct: score, missedIds: missed });
-    setPicked(null);
-    setIndex((i) => i + 1);
-  };
 
   return (
     <section className="flex flex-col gap-5">
