@@ -11,6 +11,7 @@ import {
   fetchStreak,
   matchQuestions,
   missingWordQuestions,
+  flushOutbox,
   sendMissed,
   sendResult,
   trueFalseQuestions,
@@ -80,9 +81,17 @@ export function GamesTab() {
     void (async () => {
       const session = await ensureSession();
       if (!session) return router.replace('/');
+      await flushOutbox(session.accessToken);
       setStreak(await fetchStreak(session.accessToken).catch(() => null));
     })();
   }, [router, round, mode]);
+
+  // Au retour du réseau, les résultats gardés hors connexion partent (NS-305).
+  useEffect(() => {
+    const sync = () => void ensureSession().then((s) => s && flushOutbox(s.accessToken));
+    window.addEventListener('online', sync);
+    return () => window.removeEventListener('online', sync);
+  }, []);
 
   useEffect(() => {
     setQuestions(null);

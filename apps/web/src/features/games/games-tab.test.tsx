@@ -14,6 +14,7 @@ const fetchDaily = vi.fn();
 const fetchDueReviews = vi.fn();
 const gradeReview = vi.fn();
 const sendDailyResult = vi.fn();
+const flushOutbox = vi.fn();
 const router = { replace };
 vi.mock('next/navigation', () => ({ useRouter: () => router }));
 vi.mock('../../shared/auth/session', () => ({ ensureSession }));
@@ -28,6 +29,7 @@ vi.mock('./games-api', () => ({
   sendDailyResult,
   fetchDueReviews,
   gradeReview,
+  flushOutbox,
 }));
 const { GamesTab } = await import('./games-tab');
 
@@ -44,6 +46,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   ensureSession.mockResolvedValue({ accessToken: 'tok' });
   sendMissed.mockResolvedValue(undefined);
+  flushOutbox.mockResolvedValue(undefined);
   sendResult.mockResolvedValue(0);
   fetchStreak.mockResolvedValue(0);
   fetchDueReviews.mockResolvedValue([]);
@@ -64,6 +67,16 @@ async function open(name: string) {
 }
 
 describe('GamesTab', () => {
+  it('renvoie les résultats gardés hors connexion à l’ouverture puis au retour du réseau', async () => {
+    render(<GamesTab />);
+    await waitFor(() => expect(flushOutbox).toHaveBeenCalledWith('tok'));
+    flushOutbox.mockClear();
+    act(() => {
+      window.dispatchEvent(new Event('online'));
+    });
+    await waitFor(() => expect(flushOutbox).toHaveBeenCalledWith('tok'));
+  });
+
   it('présente chaque jeu sur sa ligne : nom, phrase et bouton « Jouer », sans lancer de partie', async () => {
     render(<GamesTab />);
     const list = screen.getByRole('region', { name: t.grid });
