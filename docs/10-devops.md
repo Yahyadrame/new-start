@@ -83,6 +83,19 @@ Quand l'aperçu est validé, Claude Code prépare un **comparatif de coûts** et
 
 Avant tout usage d'AWS : **alerte de budget AWS Budgets** à un montant fixé par le porteur du projet, région choisie avec lui, et estimation faite avec l'AWS Pricing Calculator jointe au comparatif. Le comparatif indique le coût mensuel une fois les crédits épuisés.
 
+### Variables IA de l'API sur Render
+
+| Variable | Rôle |
+| --- | --- |
+| `LLM_PROVIDER` | `groq` ou `gemini` |
+| `STT_PROVIDER` | `groq` |
+| `TTS_PROVIDER` | `gemini` |
+| `VISION_PROVIDER` | `groq` |
+| `GROQ_API_KEY`, `GEMINI_API_KEY` | Clés, saisies par le porteur du projet |
+| `AI_MAX_CALLS_PER_MONTH` | Plafond d'appels, 2000 par défaut |
+
+Une valeur absente ou une clé manquante donne un adaptateur factice. L'API le dit au démarrage et dans `/health/ready` (champ `ai`).
+
 ## Docker
 
 Une image par application, construite en plusieurs étapes, exécutée sans droits root.
