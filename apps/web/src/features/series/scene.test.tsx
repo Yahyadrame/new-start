@@ -100,6 +100,29 @@ afterEach(() => {
 });
 
 describe('Scene', () => {
+  it('« En anglais » remplace le texte français par sa version anglaise, à relire', async () => {
+    api.translateScene.mockResolvedValue('My name is Awa.');
+    show();
+    expect(button(t.help).disabled).toBe(true);
+    type('Je m’appelle Awa');
+    press(t.help);
+    await waitFor(() => expect(field().value).toBe('My name is Awa.'));
+    expect(api.translateScene).toHaveBeenCalledWith('jeton', episode.id, {
+      text: 'Je m’appelle Awa',
+      to: 'en',
+    });
+    expect(api.sendScene).not.toHaveBeenCalled();
+  });
+
+  it('garde le texte et le dit quand l’aide ne marche pas', async () => {
+    api.translateScene.mockRejectedValue(new SceneError(503));
+    show();
+    type('Bonjour');
+    press(t.help);
+    expect((await screen.findByRole('alert')).textContent).toBe(t.helpError);
+    expect(field().value).toBe('Bonjour');
+  });
+
   it('traduit une réplique du personnage, une seule fois, et la masque', async () => {
     api.translateScene.mockResolvedValue('Salut, comment tu t’appelles ?');
     show();

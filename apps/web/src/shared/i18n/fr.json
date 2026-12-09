@@ -617,6 +617,8 @@
       "better": "Mieux dit",
       "translate": "Traduire",
       "hideTranslation": "Masquer la traduction",
+      "help": "En anglais",
+      "helpError": "La version anglaise n'est pas arrivée. Ton texte est toujours là.",
       "translating": "Traduction…",
       "translateError": "La traduction ne marche pas. Réessaie dans un instant.",
       "finished": "La scène est finie.",

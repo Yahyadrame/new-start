@@ -59,7 +59,7 @@ function Conversation({
     { role: 'ai', text: fill(part.opening), speaker: part.aiRoles[0] as Turn['speaker'] },
   ]);
   const [draft, setDraft] = useState('');
-  const [busy, setBusy] = useState<'' | 'send' | 'mic'>('');
+  const [busy, setBusy] = useState<'' | 'send' | 'mic' | 'help'>('');
   const [note, setNote] = useState('');
   const [error, setError] = useState('');
   const [support, setSupport] = useState(false);
@@ -91,7 +91,7 @@ function Conversation({
     return translateScene(token.current, episode.id, { text, to: 'fr' });
   };
 
-  const run = async (kind: 'send' | 'mic', action: () => Promise<void>) => {
+  const run = async (kind: 'send' | 'mic' | 'help', action: () => Promise<void>) => {
     if (lock.current) return;
     lock.current = true;
     setBusy(kind);
@@ -130,6 +130,18 @@ function Conversation({
       const status = e instanceof SceneError ? e.status : 0;
       setError(status === 429 ? t.limit : t.error);
       if (!status || status === 429 || status >= 500) onBlocked?.();
+    }
+  };
+
+  // Le texte en français devient sa version anglaise, à relire avant d'envoyer.
+  const help = async () => {
+    setError('');
+    try {
+      if (!(await signIn())) return setError(t.error);
+      const english = await translateScene(token.current, episode.id, { text: draft, to: 'en' });
+      if (alive.current) setDraft(english.slice(0, SCENE_REPLY_MAX));
+    } catch {
+      if (alive.current) setError(t.helpError);
     }
   };
 
@@ -205,6 +217,15 @@ function Conversation({
               <Icon aria-hidden="true" className="size-4" />
               {recorder.recording ? mic.stop : mic.start}
             </Button>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={!draft.trim() || !!busy || recorder.recording}
+              onClick={() => void run('help', help)}
+            >
+              <Languages aria-hidden="true" className="size-4" />
+              {t.help}
+            </Button>
             <Button type="submit" disabled={!draft.trim() || !!busy || recorder.recording}>
               {error ? t.retry : t.send}
             </Button>
@@ -213,6 +234,7 @@ function Conversation({
       )}
       <div aria-live="polite" className="flex flex-col gap-2 text-text-muted">
         {busy === 'send' && <p>{t.sending}</p>}
+        {busy === 'help' && <p>{t.translating}</p>}
         {busy === 'mic' && !recorder.recording && <p>{mic.sending}</p>}
         {note && <p>{note}</p>}
         {recorder.timedOut && !busy && !recorder.recording && <p>{mic.tooLong}</p>}

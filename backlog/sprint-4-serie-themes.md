@@ -55,4 +55,4 @@ _Maquette retenue (2026-11-29) : liste puis plein écran, écran 18 de `docs/05`
 ## NS-512 — Traduire dans Jouer/Libre · M
 
 - [x] Demandé à l'essai du 2026-12-09 : pas de moyen de comprendre une question du personnage. Bouton « Traduire » sur chaque phrase du personnage (`POST /episodes/:id/translate`, 60 par jour).
-- [ ] Seconde PR : aide pour dire sa réponse en anglais depuis le français (même route, `to: "en"`).
+- [x] Seconde PR : bouton « En anglais » ; aide pour dire sa réponse en anglais depuis le français (même route, `to: "en"`).
