@@ -4,6 +4,7 @@ import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { ACCESS_VERIFIER, AccessGuard } from '../../../shared/auth/access.guard.js';
 import { NameLinesService } from '../application/name-lines.js';
+import { SceneTranslateService } from '../application/scene-translate.js';
 import { SceneService } from '../application/scene.js';
 import { SeriesService } from '../application/series.js';
 import { SeriesController } from './series.controller.js';
@@ -17,6 +18,9 @@ const said = { speaker: 'jade', reply: 'Nice!', fix: null };
 const sceneReply = vi.fn(async (_u: string, id: string) =>
   id === 's1e01' ? said : id === 's1e02' ? 'locked' : null,
 );
+const translated = vi.fn(async (_u: string, id: string) =>
+  id === 's1e01' ? { text: 'Salut !' } : id === 's1e02' ? 'locked' : null,
+);
 const nameLines = vi.fn(async (_u: string, id: string) =>
   id === 's1e01' ? { lines: [] } : id === 's1e02' ? 'locked' : null,
 );
@@ -28,6 +32,7 @@ beforeAll(async () => {
     providers: [
       { provide: SeriesService, useValue: { season, complete } },
       { provide: SceneService, useValue: { reply: sceneReply } },
+      { provide: SceneTranslateService, useValue: { translate: translated } },
       { provide: NameLinesService, useValue: { lines: nameLines } },
       { provide: ACCESS_VERIFIER, useValue: verifier },
       AccessGuard,
@@ -84,6 +89,17 @@ describe('scène', () => {
     const res = await scene('s1e01');
     expect([res.status, res.body]).toEqual([200, said]);
     expect(sceneReply).toHaveBeenCalledWith('u1', 's1e01', body);
+  });
+
+  it('traduit une phrase de la scène', async () => {
+    const send = (id: string, payload: object) =>
+      request(app.getHttpServer()).post(`/episodes/${id}/translate`).set(auth).send(payload);
+    const ok = await send('s1e01', { text: 'Hi!', to: 'fr' });
+    expect([ok.status, ok.body]).toEqual([200, { text: 'Salut !' }]);
+    expect(translated).toHaveBeenCalledWith('u1', 's1e01', { text: 'Hi!', to: 'fr' });
+    expect((await send('s1e01', { text: 'Hi!', to: 'es' })).status).toBe(400);
+    expect((await send('s1e02', { text: 'Hi!', to: 'fr' })).body.code).toBe('EPISODE_LOCKED');
+    expect((await send('zzz', { text: 'Hi!', to: 'fr' })).status).toBe(404);
   });
 
   it('rend 400 si le corps est faux, 403 si fermé, 404 si inconnu', async () => {

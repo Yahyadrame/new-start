@@ -2,14 +2,14 @@
 
 import { SCENE_REPLY_MAX, SCENE_TURNS, type Episode, type SceneReply } from '@newstart/shared';
 import { Button, Input } from '@newstart/ui';
-import { Mic, Square, Volume2 } from 'lucide-react';
+import { Languages, Mic, Square, Volume2 } from 'lucide-react';
 import { type FormEvent, useEffect, useId, useRef, useState } from 'react';
 import { ensureSession } from '../../shared/auth/session';
 import fr from '../../shared/i18n/fr.json';
 import { LevelAnswerError, transcribeAnswer } from '../../shared/speech/transcribe';
 import { canRecord, useRecorder } from '../../shared/speech/use-recorder';
 import { useVoiceConsent } from '../../shared/voice-consent/use-voice-consent';
-import { SceneError, sendScene } from './scene-api';
+import { SceneError, sendScene, translateScene } from './scene-api';
 import { hasRecording, useLinePlayer } from './use-line-player';
 
 const t = fr.series.scene;
@@ -84,6 +84,11 @@ function Conversation({
     const session = await ensureSession();
     token.current = session?.accessToken ?? '';
     return !!session;
+  };
+
+  const translate = async (text: string) => {
+    if (!(await signIn())) throw new SceneError(401);
+    return translateScene(token.current, episode.id, { text, to: 'fr' });
   };
 
   const run = async (kind: 'send' | 'mic', action: () => Promise<void>) => {
@@ -169,7 +174,7 @@ function Conversation({
       </p>
       <ul aria-live="polite" aria-label={t.conversation} className="flex flex-col gap-3">
         {turns.map((turn, i) => (
-          <Bubble key={i} turn={turn} muted={recorder.recording} />
+          <Bubble key={i} turn={turn} muted={recorder.recording} onTranslate={translate} />
         ))}
       </ul>
       {over ? (
@@ -224,7 +229,30 @@ function Conversation({
   );
 }
 
-function Bubble({ turn, muted }: Readonly<{ turn: Turn; muted: boolean }>) {
+function Bubble({
+  turn,
+  muted,
+  onTranslate,
+}: Readonly<{ turn: Turn; muted: boolean; onTranslate: (text: string) => Promise<string> }>) {
+  const [french, setFrench] = useState('');
+  const [shown, setShown] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const toggle = async () => {
+    if (shown) return setShown(false);
+    setFailed(false);
+    if (!french) {
+      setLoading(true);
+      try {
+        setFrench(await onTranslate(turn.text));
+      } catch {
+        return setFailed(true);
+      } finally {
+        setLoading(false);
+      }
+    }
+    setShown(true);
+  };
   const player = useLinePlayer([turn.text]);
   const own = turn.role === 'user';
   const { pause } = player;
@@ -249,6 +277,26 @@ function Bubble({ turn, muted }: Readonly<{ turn: Turn; muted: boolean }>) {
           <Volume2 aria-hidden="true" className="size-4" />
           {fr.series.cards.listen}
         </Button>
+      )}
+      {!own && !turn.support && (
+        <Button
+          variant="outline"
+          aria-disabled={loading}
+          onClick={() => void (!loading && toggle())}
+        >
+          <Languages aria-hidden="true" className="size-4" />
+          {loading ? t.translating : shown ? t.hideTranslation : t.translate}
+        </Button>
+      )}
+      {shown && (
+        <p lang="fr" className="max-w-[85%] px-1 text-[15px] text-text-muted">
+          {french}
+        </p>
+      )}
+      {failed && (
+        <p role="alert" className="px-1 text-[13px]">
+          {t.translateError}
+        </p>
       )}
       {turn.fix && (
         <div className="max-w-[85%] px-1 text-right">

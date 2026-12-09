@@ -51,3 +51,8 @@ _Maquette retenue (2026-11-29) : liste puis plein écran, écran 18 de `docs/05`
 ## NS-511 — L'IA redit sa propre question dans Jouer/Libre · S
 
 - [x] Signalé à l'essai du 2026-12-09 : après la réponse de la personne, le personnage repose la même question que son ouverture. Le serveur rappelle maintenant au modèle ses répliques déjà dites (ouverture comprise) et lui interdit de les redire. Tests prompt + service.
+
+## NS-512 — Traduire dans Jouer/Libre · M
+
+- [x] Demandé à l'essai du 2026-12-09 : pas de moyen de comprendre une question du personnage. Bouton « Traduire » sur chaque phrase du personnage (`POST /episodes/:id/translate`, 60 par jour).
+- [ ] Seconde PR : aide pour dire sa réponse en anglais depuis le français (même route, `to: "en"`).

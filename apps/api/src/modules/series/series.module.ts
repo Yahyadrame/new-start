@@ -3,6 +3,7 @@ import type { AiProviders } from '@newstart/ai';
 import { AI } from '../../shared/ai/ai.module.js';
 import { PrismaService } from '../../shared/prisma/prisma.service.js';
 import { NameLinesService } from './application/name-lines.js';
+import { SceneTranslateService } from './application/scene-translate.js';
 import { SceneService } from './application/scene.js';
 import { SERIES_STORE, SeriesService, type SeriesStore } from './application/series.js';
 import { loadEpisodes } from './infrastructure/episode-content.js';
@@ -34,6 +35,12 @@ import { SeriesController } from './interface/series.controller.js';
             ).firstName,
           loadEpisodes(),
         ),
+    },
+    {
+      provide: SceneTranslateService,
+      inject: [SeriesService, AI],
+      useFactory: (series: SeriesService, ai: AiProviders) =>
+        new SceneTranslateService(series, ai.llm),
     },
     {
       provide: SceneService,

@@ -1,4 +1,4 @@
-import type { SceneReply, SceneRequest } from '@newstart/shared';
+import type { SceneReply, SceneRequest, SceneTranslateRequest } from '@newstart/shared';
 
 export class SceneError extends Error {
   constructor(readonly status: number) {
@@ -19,4 +19,19 @@ export async function sendScene(
   });
   if (!res.ok) throw new SceneError(res.status);
   return (await res.json()) as SceneReply;
+}
+
+/** Traduit une phrase de la scène ; rien n'est gardé côté serveur. */
+export async function translateScene(
+  token: string,
+  id: string,
+  request: SceneTranslateRequest,
+): Promise<string> {
+  const res = await fetch(`/api/episodes/${id}/translate`, {
+    method: 'POST',
+    headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+    body: JSON.stringify(request),
+  });
+  if (!res.ok) throw new SceneError(res.status);
+  return ((await res.json()) as { text: string }).text;
 }
