@@ -40,7 +40,7 @@ export function toStatusItems(csv: string): StatusItemRow[] {
 export function readStatusFiles(dir: string): StatusItemRow[] {
   return readdirSync(dir)
     .filter((name) => name.endsWith('.csv'))
-    .sort()
+    .sort((a, b) => a.localeCompare(b))
     .flatMap((name) => toStatusItems(readFileSync(join(dir, name), 'utf8')));
 }
 
