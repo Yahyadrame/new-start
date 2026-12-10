@@ -686,6 +686,7 @@
       "trueFalse": "Vrai ou faux",
       "match": "Associer",
       "missingWord": "Mot manquant",
+      "listen": "Écoute et choisis",
       "timeAttack": "Contre-la-montre"
     },
     "grid": "Les jeux",
@@ -696,6 +697,7 @@
       "trueFalse": "Le sens proposé est-il le bon ?",
       "match": "Relie chaque expression à son sens.",
       "missingWord": "Complète la phrase avec la bonne expression.",
+      "listen": "Écoute une phrase et choisis l'expression entendue.",
       "timeAttack": "Réponds avant la fin du temps."
     },
     "upcoming": {
@@ -717,6 +719,12 @@
     },
     "missingWord": {
       "hint": "Quelle expression complète la phrase ?"
+    },
+    "listen": {
+      "hint": "Quelle expression entends-tu dans la phrase ?",
+      "play": "Écouter",
+      "slow": "Plus lentement",
+      "unsupported": "Ton navigateur ne sait pas lire l'anglais à voix haute. Essaie sur un autre."
     },
     "match": {
       "hint": "Touche une expression, puis son sens.",

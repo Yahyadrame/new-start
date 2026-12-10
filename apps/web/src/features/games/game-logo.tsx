@@ -39,6 +39,12 @@ const DRAWINGS = {
       <rect x="27" y="33" width="21" height="10" rx="5" fill={GREEN} />
     </>
   ),
+  listen: (
+    <>
+      <path d="M10 26h11l14-11v34L21 38H10z" fill={WHITE} />
+      <path d="M42 24a11 11 0 0 1 0 16M48 17a20 20 0 0 1 0 30" {...stroke(GREEN, 5)} />
+    </>
+  ),
   'time-attack': (
     <>
       <rect x="26" y="6" width="12" height="7" rx="3" fill={GREEN} />
