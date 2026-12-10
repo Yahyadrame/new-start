@@ -87,6 +87,7 @@ model User {
   notifications     NotificationLog[]
   pushSubscriptions PushSubscription[]
   episodes          EpisodeProgress[]
+  statusViews       StatusView[]
 }
 
 model AuthIdentity {
@@ -169,6 +170,7 @@ model Agent {
   conversations   Conversation[]
   contactAvatars  ContactAvatar[]
   contactVariants ContactVariant[]
+  statusPosts     StatusPost[]
 
   @@index([topicId])
 }
@@ -276,8 +278,8 @@ model Expression {
 }
 
 model Word {
-  id          Int    @id // rang dans data/mots.csv
-  text        String @unique
+  id          Int     @id // rang dans data/mots.csv
+  text        String  @unique
   translation String
   week        Int
   frequency   Float
@@ -418,4 +420,68 @@ model PlanPrice {
   plan        Plan   @relation(fields: [planCode], references: [code], onDelete: Cascade)
 
   @@id([planCode, currency])
+}
+
+enum StatusKind {
+  WORD
+  EXPRESSION
+  GRAMMAR
+  PRONUNCIATION
+  TIP
+}
+
+enum StatusState {
+  DRAFT
+  APPROVED
+  ARCHIVED
+}
+
+// Banque de contenus des statuts (NS-406). Rien n'est publié sans l'état APPROVED.
+model StatusItem {
+  id        String       @id @default(uuid(7)) @db.Uuid
+  kind      StatusKind
+  topicSlug String? // null = tous les thèmes
+  agentSlug String? // null = tous les contacts
+  level     Cefr? // null = tous les niveaux
+  headline  String
+  bodyEn    String
+  bodyFr    String
+  source    String // "seed", "csv", "admin" ou "ai"
+  state     StatusState  @default(DRAFT)
+  hash      String       @unique // anti-doublon
+  createdAt DateTime     @default(now())
+  posts     StatusPost[]
+
+  @@index([state, topicSlug])
+}
+
+model StatusPost {
+  id      String       @id @default(uuid(7)) @db.Uuid
+  agentId String       @db.Uuid
+  day     DateTime     @db.Date
+  level   Cefr
+  itemId  String       @db.Uuid
+  agent   Agent        @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  item    StatusItem   @relation(fields: [itemId], references: [id])
+  views   StatusView[]
+
+  @@unique([agentId, day, level])
+}
+
+model StatusView {
+  userId   String     @db.Uuid
+  postId   String     @db.Uuid
+  viewedAt DateTime   @default(now())
+  user     User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  post     StatusPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@id([userId, postId])
+}
+
+model Announcement {
+  id       String    @id @default(uuid(7)) @db.Uuid
+  title    String
+  body     String
+  startsAt DateTime  @default(now())
+  endsAt   DateTime?
 }

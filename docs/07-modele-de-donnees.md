@@ -260,3 +260,10 @@ model UsageCounter {
 - Les messages sont **paginés par curseur** (`createdAt`, `id`), 30 par page.
 - Rétention : audio brut des notes vocales supprimé après 30 jours (la transcription reste) ; vocaux et photos effacés avec leur message ou leur compte ; journaux d'IA anonymisés après 90 jours.
 - Index revus à chaque nouvelle requête lente (seuil : 100 ms, suivi par `pg_stat_statements`).
+
+## Statuts des contacts (NS-406)
+
+- `StatusItem` : la banque de contenus (type, thème, contact, niveau, titre, texte anglais et français, état brouillon, validé ou archivé, empreinte anti-doublon).
+- `StatusPost` : le contenu choisi pour un contact, un jour et un niveau (un seul par triplet).
+- `StatusView` : les statuts déjà vus par une personne, effacés avec son compte.
+- `Announcement` : nos annonces, avec leur période.
