@@ -280,6 +280,7 @@ model Word {
   translation String
   week        Int
   frequency   Float
+  stress      String? // « com-FORT-a-ble » : syllabes, accent en majuscules (NS-312)
 }
 
 // Code à usage unique envoyé par e-mail ou SMS. Seul son hachage (HMAC) est stocké.

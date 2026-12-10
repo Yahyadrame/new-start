@@ -15,6 +15,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "compare": "tsx --env-file=../../.env.ai.local scripts/compare.ts",
     "examples": "tsx --env-file=../../.env.ai.local scripts/gen-examples.ts",
+    "stress": "tsx --env-file=../../.env.ai.local scripts/gen-stress.ts",
     "audio": "tsx --env-file=../../.env.ai.local scripts/gen-audio.ts"
   },
   "devDependencies": {

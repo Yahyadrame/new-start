@@ -3,7 +3,7 @@
  * Lit GEMINI_API_KEY dans .env.ai.local. Reprend où il s'est arrêté (quota) : seuls les id absents sont faits.
  * Le porteur relit data/exemples.csv avant la fusion ; ce fichier est la source, la base le reçoit au seed.
  */
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, writeFileSync } from 'node:fs';
 import { setTimeout as sleep } from 'node:timers/promises';
 import {
   examplesPrompt,
@@ -11,20 +11,9 @@ import {
   parseExamples,
   type ExampleTarget,
 } from '../src/examples.js';
-import { GeminiLlm } from '../src/providers/gemini.js';
 import { withRetry } from '../src/retry.js';
+import { dir, llm, rows } from './shared.js';
 
-const apiKey = process.env.GEMINI_API_KEY;
-if (!apiKey) throw new Error('GEMINI_API_KEY est requise');
-const llm = new GeminiLlm({
-  apiKey,
-  timeoutMs: 120_000,
-  ...(process.env.EXAMPLES_MODEL ? { model: process.env.EXAMPLES_MODEL } : {}),
-});
-
-const dir = new URL('../../../data/', import.meta.url);
-const rows = (name: string) =>
-  readFileSync(new URL(name, dir), 'utf8').split(/\r?\n/).slice(1).filter(Boolean);
 const targets: ExampleTarget[] = rows('expressions.csv').map((line) => {
   const [id, text, meaningFr] = line
     .match(/("[^"]*"|[^,]*)(?:,|$)/g)
