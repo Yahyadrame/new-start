@@ -4,6 +4,7 @@ export type WordRow = {
   translation: string;
   week: number;
   frequency: number;
+  stress: string | null;
 };
 export type ExpressionRow = {
   id: number;
@@ -47,7 +48,8 @@ function need(row: string[], size: number, file: string): string[] {
   return row;
 }
 
-export function toWords(csv: string): WordRow[] {
+export function toWords(csv: string, accents = ''): WordRow[] {
+  const stress = new Map(parseCsv(accents).map(([id, syllables]) => [Number(id), syllables ?? '']));
   return parseCsv(csv).map((r) => {
     const [id, text, translation, w, freq] = need(r, 5, 'mots.csv') as [
       string,
@@ -56,7 +58,14 @@ export function toWords(csv: string): WordRow[] {
       string,
       string,
     ];
-    return { id: Number(id), text, translation, week: week(w), frequency: Number(freq) };
+    return {
+      id: Number(id),
+      text,
+      translation,
+      week: week(w),
+      frequency: Number(freq),
+      stress: stress.get(Number(id)) || null,
+    };
   });
 }
 
@@ -92,18 +101,19 @@ export type NoyauDb = {
 // le délai de 5 s des transactions Prisma. Idempotent : relancer met à jour sans doublon.
 export async function seedNoyau(
   db: NoyauDb,
-  files: { mots: string; expressions: string; exemples?: string },
+  files: { mots: string; expressions: string; exemples?: string; accents?: string },
 ) {
-  const words = toWords(files.mots);
+  const words = toWords(files.mots, files.accents);
   const expressions = toExpressions(files.expressions, files.exemples);
   const col = <T, K extends keyof T>(rows: T[], key: K) => rows.map((r) => r[key]);
   await db.$transaction(async (tx) => {
     await tx.$executeRaw`
-      INSERT INTO "Word" ("id", "text", "translation", "week", "frequency")
+      INSERT INTO "Word" ("id", "text", "translation", "week", "frequency", "stress")
       SELECT * FROM unnest(${col(words, 'id')}::int[], ${col(words, 'text')}::text[],
-        ${col(words, 'translation')}::text[], ${col(words, 'week')}::int[], ${col(words, 'frequency')}::float8[])
+        ${col(words, 'translation')}::text[], ${col(words, 'week')}::int[], ${col(words, 'frequency')}::float8[],
+        ${col(words, 'stress')}::text[])
       ON CONFLICT ("id") DO UPDATE SET "text" = EXCLUDED."text", "translation" = EXCLUDED."translation",
-        "week" = EXCLUDED."week", "frequency" = EXCLUDED."frequency"`;
+        "week" = EXCLUDED."week", "frequency" = EXCLUDED."frequency", "stress" = EXCLUDED."stress"`;
     await tx.$executeRaw`
       INSERT INTO "Expression" ("id", "text", "meaningFr", "situation", "register", "sceneType", "week", "frequency", "example")
       SELECT * FROM unnest(${col(expressions, 'id')}::int[], ${col(expressions, 'text')}::text[],

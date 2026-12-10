@@ -15,3 +15,4 @@ export * from './safety/distress.js';
 export * from './safety/output-guard.js';
 export * from './prompts/scene.v1.js';
 export * from './examples.js';
+export * from './stress.js';

@@ -15,6 +15,7 @@ try {
     mots: read('mots.csv'),
     expressions: read('expressions.csv'),
     exemples: read('exemples.csv'),
+    accents: read('accents.csv'),
   });
   console.log(`Noyau chargé : ${n.words} mots, ${n.expressions} expressions`);
   const c = await seedCatalogue(db, read('catalogue.json'));

@@ -27,6 +27,7 @@ describe('toWords / toExpressions', () => {
       translation: 'le, la, les',
       week: 1,
       frequency: 37265.1,
+      stress: null,
     });
     expect(toExpressions(EXPR)[0]).toEqual({
       id: 1,
@@ -90,6 +91,28 @@ describe("phrases d'exemple (NS-301)", () => {
   });
 });
 
+describe('accent tonique des mots (NS-312)', () => {
+  const file = (n: string) =>
+    readFileSync(new URL(`../../../../data/${n}`, import.meta.url), 'utf8');
+  it('lit la coupe en syllabes, vide pour un monosyllabe ou un mot absent', () => {
+    const accents = 'Rang,Syllabes\n1,\n2,\n';
+    expect(toWords(MOTS, accents).map((w) => w.stress)).toEqual([null, null]);
+    const withStress = toWords(MOTS, 'Rang,Syllabes\n2,YOU-ish\n');
+    expect(withStress.map((w) => w.stress)).toEqual([null, 'YOU-ish']);
+  });
+  it('chaque coupe de data/accents.csv reforme le mot et a une seule syllabe forte', () => {
+    const words = toWords(file('mots.csv'), file('accents.csv'));
+    const bad = words.filter((w) => {
+      if (!w.stress) return false;
+      const parts = w.stress.split('-');
+      const strong = parts.filter((p) => p === p.toUpperCase() && p !== p.toLowerCase());
+      return parts.join('').toLowerCase() !== w.text.toLowerCase() || strong.length !== 1;
+    });
+    expect(bad.map((w) => w.text)).toEqual([]);
+    expect(words.filter((w) => w.stress).length).toBeGreaterThan(100);
+  });
+});
+
 describe('seedNoyau', () => {
   const fakeDb = () => {
     const executeRaw = vi.fn(async () => 0);
@@ -113,6 +136,7 @@ describe('seedNoyau', () => {
       ['le, la, les', 'tu, vous'],
       [1, 2],
       [37265.1, 29674.2],
+      [null, null],
     ]);
     const exprArgs = (executeRaw.mock.calls[1] as unknown as [string[], ...unknown[]]).slice(1);
     expect(exprArgs).toHaveLength(9);
