@@ -3,6 +3,7 @@ import type {
   GradeReview,
   MatchQuestion,
   MissingWordQuestion,
+  StressQuestion,
   TrueFalseQuestion,
 } from '@newstart/shared';
 
@@ -74,6 +75,10 @@ export const matchQuestions = (token: string, count = 3) =>
 /** Des phrases à trou : quatre expressions au choix. */
 export const missingWordQuestions = (token: string, count = 8) =>
   questions<MissingWordQuestion>('missing-word', token, count);
+
+/** Des mots dont il faut trouver la syllabe accentuée. */
+export const stressQuestions = (token: string, count = 8) =>
+  questions<StressQuestion>('stress', token, count);
 
 const OUTBOX_KEY = 'ns.games.outbox';
 const OUTBOX_MAX = 50;

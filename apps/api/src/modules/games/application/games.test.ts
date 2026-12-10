@@ -57,6 +57,23 @@ describe('GamesService.questions, Mot manquant', () => {
   });
 });
 
+describe('GamesService.questions (stress)', () => {
+  const words = [
+    { id: 1, stress: 'com-FORT-a-ble' },
+    { id: 2, stress: 'ta-BLE' },
+    { id: 3, stress: 'water' },
+    { id: 4, stress: 'BA-na-na' },
+  ];
+  const stressService = () =>
+    new GamesService({ stressedWords: vi.fn().mockResolvedValue(words) } as unknown as GamesStore);
+
+  it('ne garde que les mots lisibles et respecte le nombre demandé', async () => {
+    const qs = await stressService().questions('stress', 10);
+    expect(qs.map((q) => q.kind)).toEqual(['STRESS', 'STRESS']);
+    expect(await stressService().questions('stress', 1)).toHaveLength(1);
+  });
+});
+
 describe('GamesService.finish', () => {
   it('donne 5 XP par bonne réponse et rend le total', async () => {
     const addXp = vi.fn().mockResolvedValue(40);

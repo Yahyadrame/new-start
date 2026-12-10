@@ -687,6 +687,7 @@
       "match": "Associer",
       "missingWord": "Mot manquant",
       "listen": "Écoute et choisis",
+      "stress": "Le bon temps",
       "timeAttack": "Contre-la-montre"
     },
     "grid": "Les jeux",
@@ -698,6 +699,7 @@
       "match": "Relie chaque expression à son sens.",
       "missingWord": "Complète la phrase avec la bonne expression.",
       "listen": "Écoute une phrase et choisis l'expression entendue.",
+      "stress": "Trouve la syllabe sur laquelle on appuie.",
       "timeAttack": "Réponds avant la fin du temps."
     },
     "upcoming": {
@@ -719,6 +721,11 @@
     },
     "missingWord": {
       "hint": "Quelle expression complète la phrase ?"
+    },
+    "stress": {
+      "hint": "Sur quelle syllabe appuie-t-on ?",
+      "play": "Écouter",
+      "listen": "Écouter le mot {word}"
     },
     "listen": {
       "hint": "Quelle expression entends-tu dans la phrase ?",

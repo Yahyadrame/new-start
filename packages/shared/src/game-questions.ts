@@ -40,6 +40,19 @@ export const MatchQuestion = z.object({
 });
 export type MatchQuestion = z.infer<typeof MatchQuestion>;
 
+export const StressQuestion = z.object({
+  kind: z.literal('STRESS'),
+  /** Rang du mot dans data/mots.csv. */
+  expressionId: z.number().int(),
+  /** Le mot, d'un seul bloc : « comfortable ». */
+  word: z.string(),
+  /** Ses syllabes, dans l'ordre : « com », « fort », « a », « ble ». */
+  choices: z.array(z.string()).min(2).max(8),
+  /** La syllabe accentuée. */
+  answer: z.string(),
+});
+export type StressQuestion = z.infer<typeof StressQuestion>;
+
 export type Rng = () => number;
 
 const shuffle = <T>(items: readonly T[], rng: Rng): T[] => {
@@ -112,6 +125,23 @@ export function buildMatch(pool: readonly GameExpression[], rng: Rng): MatchQues
       four.map((e) => ({ expressionId: e.id, meaningFr: e.meaningFr })),
       rng,
     ),
+  };
+}
+
+/** Le bon temps : lit « com-FORT-a-ble » ; rend null sans syllabe accentuée unique ou avec deux syllabes identiques. */
+export function buildStress(id: number, stress: string): StressQuestion | null {
+  const parts = stress.split('-');
+  const loud = parts.filter((p) => p !== p.toLowerCase());
+  const choices = parts.map((p) => p.toLowerCase());
+  if (parts.length < 2 || loud.length !== 1 || new Set(choices).size !== choices.length) {
+    return null;
+  }
+  return {
+    kind: 'STRESS',
+    expressionId: id,
+    word: choices.join(''),
+    choices,
+    answer: (loud[0] as string).toLowerCase(),
   };
 }
 

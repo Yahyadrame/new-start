@@ -1,6 +1,11 @@
 'use client';
 
-import type { MatchQuestion, MissingWordQuestion, TrueFalseQuestion } from '@newstart/shared';
+import type {
+  MatchQuestion,
+  MissingWordQuestion,
+  StressQuestion,
+  TrueFalseQuestion,
+} from '@newstart/shared';
 import { Button, Skeleton } from '@newstart/ui';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
@@ -11,6 +16,7 @@ import {
   fetchStreak,
   matchQuestions,
   missingWordQuestions,
+  stressQuestions,
   flushOutbox,
   sendMissed,
   sendResult,
@@ -22,6 +28,7 @@ import { ListenGame } from './listen-game';
 import { MatchGame } from './match-game';
 import { MissingWordGame } from './missing-word-game';
 import { ReviewSession } from './review-session';
+import { StressGame } from './stress-game';
 import { TimeAttackGame } from './time-attack-game';
 import { TrueFalseGame } from './true-false-game';
 
@@ -31,6 +38,7 @@ const GAMES = [
   { mode: 'match', key: 'match' },
   { mode: 'missing-word', key: 'missingWord' },
   { mode: 'listen', key: 'listen' },
+  { mode: 'stress', key: 'stress' },
   { mode: 'time-attack', key: 'timeAttack' },
 ] as const;
 type Mode = (typeof GAMES)[number]['mode'];
@@ -39,6 +47,7 @@ const TITLES: Record<Mode, string> = {
   match: t.modes.match,
   'missing-word': t.modes.missingWord,
   listen: t.modes.listen,
+  stress: t.modes.stress,
   'time-attack': t.modes.timeAttack,
 };
 // Annoncés avec leur logo, pas encore jouables.
@@ -72,7 +81,7 @@ export function GamesTab() {
   // Le dernier jeu quitté : son bouton « Jouer » reprend le focus au retour.
   const [left, setLeft] = useState<Mode | null>(null);
   const [questions, setQuestions] = useState<
-    TrueFalseQuestion[] | MatchQuestion[] | MissingWordQuestion[] | null
+    TrueFalseQuestion[] | MatchQuestion[] | MissingWordQuestion[] | StressQuestion[] | null
   >(null);
   const [round, setRound] = useState(0);
   const [xp, setXp] = useState<number | null>(null);
@@ -110,6 +119,7 @@ export function GamesTab() {
           'missing-word': missingWordQuestions,
           // mêmes phrases que Mot manquant : on entend la phrase entière
           listen: missingWordQuestions,
+          stress: stressQuestions,
           'true-false': trueFalseQuestions,
           'time-attack': trueFalseQuestions,
         }[mode];
@@ -208,6 +218,15 @@ export function GamesTab() {
             <ListenGame
               key={round}
               questions={questions as MissingWordQuestion[]}
+              onReplay={replay}
+              onFinish={finish}
+              xp={xp}
+            />
+          )}
+          {questions && questions.length > 0 && mode === 'stress' && (
+            <StressGame
+              key={round}
+              questions={questions as StressQuestion[]}
               onReplay={replay}
               onFinish={finish}
               xp={xp}
