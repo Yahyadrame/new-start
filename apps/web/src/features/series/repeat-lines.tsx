@@ -3,13 +3,10 @@
 import type { Episode } from '@newstart/shared';
 import { Button } from '@newstart/ui';
 import { Mic, Square, Volume2 } from 'lucide-react';
-import { useRef, useState } from 'react';
-import { ensureSession } from '../../shared/auth/session';
+import { useState } from 'react';
 import fr from '../../shared/i18n/fr.json';
-import { LevelAnswerError, transcribeAnswer } from '../../shared/speech/transcribe';
-import { canRecord, useRecorder } from '../../shared/speech/use-recorder';
-import { useVoiceConsent } from '../../shared/voice-consent/use-voice-consent';
-import { compareWords } from './compare-words';
+import type { compareWords } from '../../shared/speech/compare-words';
+import { useSpokenAttempt } from '../../shared/speech/use-spoken-attempt';
 import { useLinePlayer } from './use-line-player';
 
 const t = fr.series.repeat;
@@ -46,55 +43,16 @@ export function RepeatLines({ lines, name }: Readonly<{ lines: Episode['lines'];
 function Attempt({ line, name }: Readonly<{ line: Line; name: string }>) {
   const fill = (text: string) => text.replaceAll('[prénom]', name);
   const player = useLinePlayer([fill(line.en)]);
-  const recorder = useRecorder();
-  const token = useRef('');
-  const consent = useVoiceConsent(() => token.current, t.consent);
-  // La référence bloque le second appui avant même le nouveau rendu.
-  const lock = useRef(false);
-  const [busy, setBusy] = useState(false);
-  const [sending, setSending] = useState(false);
-  const [words, setWords] = useState<ReturnType<typeof compareWords> | null>(null);
-  const [error, setError] = useState('');
-
-  const start = async () => {
-    setError('');
-    if (!canRecord()) return setError(t.denied);
-    const session = await ensureSession();
-    if (!session) return setError(t.unavailable);
-    token.current = session.accessToken;
-    if (!(await consent.ensure())) return;
-    player.pause();
-    setWords(null);
-    if (!(await recorder.start())) setError(t.denied);
-  };
-
-  const send = async () => {
-    setSending(true);
-    const audio = await recorder.stop();
-    const heard = audio ? (await transcribeAnswer(token.current, audio)).trim() : '';
-    // Un silence revient souvent en « ... » : sans lettre ni chiffre, rien n'a été entendu.
-    if (!/[\p{L}\p{N}]/u.test(heard)) return setError(t.empty);
-    setWords(compareWords(fill(line.en), heard, name));
-  };
-
-  const onMic = async () => {
-    if (lock.current) return;
-    lock.current = true;
-    setBusy(true);
-    try {
-      await (recorder.recording ? send() : start());
-    } catch (e) {
-      if (e instanceof LevelAnswerError && e.status === 403) consent.forget();
-      setError(t.unavailable);
-    } finally {
-      lock.current = false;
-      setBusy(false);
-      setSending(false);
-    }
-  };
+  const attempt = useSpokenAttempt({
+    expected: fill(line.en),
+    ignore: name,
+    texts: t,
+    onStart: player.pause,
+  });
+  const { recording, busy, words } = attempt;
 
   const idle = words ? t.retry : t.start;
-  const Icon = recorder.recording ? Square : Mic;
+  const Icon = recording ? Square : Mic;
   return (
     <div className="flex flex-col items-center gap-3 text-center wrap-break-word">
       <p className="text-[13px] font-semibold text-text-muted">
@@ -108,7 +66,7 @@ function Attempt({ line, name }: Readonly<{ line: Line; name: string }>) {
         <Button
           variant="outline"
           // Pendant l'enregistrement, le micro capterait le modèle.
-          disabled={!player.voiceAvailable || recorder.recording}
+          disabled={!player.voiceAvailable || recording}
           onClick={player.replay}
         >
           <Volume2 aria-hidden="true" className="size-4" />
@@ -118,22 +76,22 @@ function Attempt({ line, name }: Readonly<{ line: Line; name: string }>) {
         <Button
           aria-disabled={busy}
           className="aria-disabled:opacity-50"
-          onClick={() => void onMic()}
+          onClick={() => void attempt.onMic()}
         >
           <Icon aria-hidden="true" className="size-4" />
-          {recorder.recording ? t.stop : idle}
+          {recording ? t.stop : idle}
         </Button>
       </div>
       {player.voiceAvailable ? null : (
         <p className="text-[13px] text-text-muted">{fr.series.player.noVoice}</p>
       )}
       <div aria-live="polite" className="flex flex-col gap-2">
-        {sending && <p className="text-text-muted">{t.sending}</p>}
-        {error && <p>{error}</p>}
-        {recorder.timedOut && !busy && !recorder.recording && <p>{t.tooLong}</p>}
+        {attempt.sending && <p className="text-text-muted">{t.sending}</p>}
+        {attempt.error && <p>{attempt.error}</p>}
+        {attempt.timedOut && !busy && !recording && <p>{t.tooLong}</p>}
         {words && <Result words={words} />}
       </div>
-      {consent.dialog}
+      {attempt.consentDialog}
     </div>
   );
 }
