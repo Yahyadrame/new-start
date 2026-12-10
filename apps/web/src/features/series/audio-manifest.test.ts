@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import manifest from './audio-manifest.json';
@@ -9,5 +9,14 @@ describe('liste des voix préparées', () => {
       (file) => !existsSync(join(process.cwd(), 'public', file)),
     );
     expect(missing).toEqual([]);
+  });
+
+  // Une voix enregistrée mais absente de la liste n'est jamais jouée.
+  it('chaque fichier de public/audio est dans la liste', () => {
+    const listed = new Set(Object.values(manifest as Record<string, string>));
+    const orphans = readdirSync(join(process.cwd(), 'public', 'audio'), { recursive: true })
+      .map((file) => `/audio/${String(file)}`)
+      .filter((file) => file.endsWith('.mp3') && !listed.has(file));
+    expect(orphans).toEqual([]);
   });
 });
