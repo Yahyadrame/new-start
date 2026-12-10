@@ -1,10 +1,11 @@
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../generated/prisma/client.js';
 import { parseEnv } from '../config/env.js';
 import { seedCatalogue } from './catalogue.js';
 import { seedNoyau, toExpressions, toWords } from './noyau.js';
-import { saveStatusItems, seedStatusItems } from './statuses.js';
+import { readStatusFiles, saveStatusItems, seedStatusItems } from './statuses.js';
 
 const read = (name: string) =>
   readFileSync(new URL(`../../../../data/${name}`, import.meta.url), 'utf8');
@@ -25,7 +26,12 @@ try {
     toWords(read('mots.csv'), read('accents.csv')),
     toExpressions(read('expressions.csv'), read('exemples.csv')),
   );
-  console.log(`Statuts : ${await saveStatusItems(db, statuses, 'seed')} nouveaux contenus`);
+  const files = readStatusFiles(
+    fileURLToPath(new URL('../../../../data/statuts', import.meta.url)),
+  );
+  const added =
+    (await saveStatusItems(db, statuses, 'seed')) + (await saveStatusItems(db, files, 'csv'));
+  console.log(`Statuts : ${added} nouveaux contenus`);
 } finally {
   await db.$disconnect();
 }

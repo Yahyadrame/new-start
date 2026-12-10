@@ -1,4 +1,6 @@
 import { createHash } from 'node:crypto';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { statusItemSchema, type StatusItemInput } from '@newstart/shared';
 import { parseCsv, type ExpressionRow, type WordRow } from './noyau.js';
 
@@ -32,6 +34,14 @@ export function toStatusItems(csv: string): StatusItemRow[] {
     items.set(hash, { ...parsed.data, hash });
   });
   return [...items.values()];
+}
+
+/** Les fichiers CSV déposés dans `data/statuts/`, ajoutés à la banque par le seed. */
+export function readStatusFiles(dir: string): StatusItemRow[] {
+  return readdirSync(dir)
+    .filter((name) => name.endsWith('.csv'))
+    .sort()
+    .flatMap((name) => toStatusItems(readFileSync(join(dir, name), 'utf8')));
 }
 
 // Contacts qui reprennent les expressions d'une scène ; les autres scènes servent à tous.

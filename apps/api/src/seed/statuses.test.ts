@@ -1,7 +1,9 @@
-import { readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import { toExpressions, toWords } from './noyau.js';
-import { saveStatusItems, seedStatusItems, toStatusItems } from './statuses.js';
+import { readStatusFiles, saveStatusItems, seedStatusItems, toStatusItems } from './statuses.js';
 
 const head = 'kind,topic,agent,level,headline,bodyEn,bodyFr\n';
 const line = 'TIP,food,,B1,Tip,"Say please, always.","Dis toujours s’il te plaît."\n';
@@ -59,5 +61,20 @@ describe('saveStatusItems', () => {
       data: [{ ...items[0], source: 'csv', state: 'APPROVED' }],
       skipDuplicates: true,
     });
+  });
+});
+
+describe('readStatusFiles', () => {
+  it('lit les seuls fichiers CSV du dossier, dans l’ordre des noms', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'statuts-'));
+    writeFileSync(join(dir, 'b.csv'), head + line.replace('B1', 'A2'));
+    writeFileSync(join(dir, 'a.csv'), head + line);
+    writeFileSync(join(dir, 'notes.md'), 'pas un contenu');
+    expect(readStatusFiles(dir).map((i) => i.level)).toEqual(['B1', 'A2']);
+    rmSync(dir, { recursive: true });
+  });
+
+  it('accepte le dossier du dépôt', () => {
+    expect(() => readStatusFiles('../../data/statuts')).not.toThrow();
   });
 });
