@@ -56,7 +56,7 @@ _Maquette retenue : deux onglets, « Jeux » puis « Série ». Fait le 2026-11-
 
 ## NS-310 — Jeu « Écoute et choisis » · M
 
-- [ ] Jeu proposé, à valider avec le porteur. La source de la voix anglaise gratuite est testée avant de coder.
+- [x] Jeu codé (branche feat/NS-310) : voix du navigateur (speechSynthesis, gratuite, déjà utilisée par la série), mêmes phrases que Mot manquant, aucun changement d'API. Reste à faire écouter sur iPhone.
 
 ## NS-311 — Jeu « Dis-le » · L (à découper)
 

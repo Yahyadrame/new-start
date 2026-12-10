@@ -18,6 +18,7 @@ import {
 } from './games-api';
 import { DailyChallenge } from './daily-challenge';
 import { GameLogo, type GameLogoName } from './game-logo';
+import { ListenGame } from './listen-game';
 import { MatchGame } from './match-game';
 import { MissingWordGame } from './missing-word-game';
 import { ReviewSession } from './review-session';
@@ -29,6 +30,7 @@ const GAMES = [
   { mode: 'true-false', key: 'trueFalse' },
   { mode: 'match', key: 'match' },
   { mode: 'missing-word', key: 'missingWord' },
+  { mode: 'listen', key: 'listen' },
   { mode: 'time-attack', key: 'timeAttack' },
 ] as const;
 type Mode = (typeof GAMES)[number]['mode'];
@@ -36,6 +38,7 @@ const TITLES: Record<Mode, string> = {
   'true-false': t.modes.trueFalse,
   match: t.modes.match,
   'missing-word': t.modes.missingWord,
+  listen: t.modes.listen,
   'time-attack': t.modes.timeAttack,
 };
 // Annoncés avec leur logo, pas encore jouables.
@@ -105,6 +108,8 @@ export function GamesTab() {
         const fetchQuestions = {
           match: matchQuestions,
           'missing-word': missingWordQuestions,
+          // mêmes phrases que Mot manquant : on entend la phrase entière
+          listen: missingWordQuestions,
           'true-false': trueFalseQuestions,
           'time-attack': trueFalseQuestions,
         }[mode];
@@ -192,6 +197,15 @@ export function GamesTab() {
           )}
           {questions && questions.length > 0 && mode === 'missing-word' && (
             <MissingWordGame
+              key={round}
+              questions={questions as MissingWordQuestion[]}
+              onReplay={replay}
+              onFinish={finish}
+              xp={xp}
+            />
+          )}
+          {questions && questions.length > 0 && mode === 'listen' && (
+            <ListenGame
               key={round}
               questions={questions as MissingWordQuestion[]}
               onReplay={replay}
