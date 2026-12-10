@@ -4,6 +4,7 @@ import type { MatchQuestion } from '@newstart/shared';
 import { Button } from '@newstart/ui';
 import { useState } from 'react';
 import fr from '../../shared/i18n/fr.json';
+import { GameEnd } from './game-end';
 import type { GameOutcome } from './games-api';
 
 const t = fr.games;
@@ -30,15 +31,14 @@ export function MatchGame({
   const [correct, setCorrect] = useState(0);
   const [wrongMeaning, setWrongMeaning] = useState<number | null>(null);
 
+  const [startedAt] = useState(Date.now);
   const board = questions.at(index);
   if (!board) {
+    const total = questions.reduce((n, q) => n + q.pairs.length, 0);
     return (
-      <section className="flex flex-col gap-4" aria-live="polite">
-        <h2 className="font-display text-2xl font-bold">{t.end.title}</h2>
+      <GameEnd score={correct} total={total} xp={xp} onReplay={onReplay} startedAt={startedAt}>
         <p>{t.match.mistakes.replace('{n}', String(mistakes))}</p>
-        {xp !== null && <p>{t.end.xp.replace('{n}', String(xp))}</p>}
-        <Button onClick={onReplay}>{t.end.replay}</Button>
-      </section>
+      </GameEnd>
     );
   }
 

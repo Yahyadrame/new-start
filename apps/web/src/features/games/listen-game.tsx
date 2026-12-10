@@ -37,14 +37,22 @@ export function ListenGame({
   /** L'XP gagné, une fois connu. */
   xp: number | null;
 }>) {
-  const { index, question, picked, answered, score, choose, next } = useQuizRound<
+  const { index, question, picked, answered, score, startedAt, choose, next } = useQuizRound<
     string,
     MissingWordQuestion
   >(questions, onFinish);
   // Une phrase qui parle encore ne doit pas déborder sur l'écran de fin ou un autre jeu.
   useEffect(() => () => synth()?.cancel(), []);
   if (!question) {
-    return <GameEnd score={score} total={questions.length} xp={xp} onReplay={onReplay} />;
+    return (
+      <GameEnd
+        startedAt={startedAt}
+        score={score}
+        total={questions.length}
+        xp={xp}
+        onReplay={onReplay}
+      />
+    );
   }
   const full = question.sentence.replace('___', question.answer);
   const canSpeak = synth() !== undefined;

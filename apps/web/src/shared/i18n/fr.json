@@ -678,7 +678,11 @@
       "title": "Partie terminée",
       "score": "{score} bonnes réponses sur {total}.",
       "replay": "Rejouer",
-      "xp": "+{n} XP"
+      "xp": "+{n} XP",
+      "xpLabel": "XP gagnés",
+      "accuracy": "Réussite",
+      "percent": "{n} %",
+      "time": "Temps"
     },
     "empty": "Pas assez d'expressions pour lancer une partie.",
     "error": "Impossible de charger la partie. Réessaie dans un instant.",

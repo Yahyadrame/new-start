@@ -23,12 +23,20 @@ export function MissingWordGame({
   /** L'XP gagné, une fois connu. */
   xp: number | null;
 }>) {
-  const { index, question, picked, answered, score, choose, next } = useQuizRound<
+  const { index, question, picked, answered, score, startedAt, choose, next } = useQuizRound<
     string,
     MissingWordQuestion
   >(questions, onFinish);
   if (!question) {
-    return <GameEnd score={score} total={questions.length} xp={xp} onReplay={onReplay} />;
+    return (
+      <GameEnd
+        startedAt={startedAt}
+        score={score}
+        total={questions.length}
+        xp={xp}
+        onReplay={onReplay}
+      />
+    );
   }
 
   return (

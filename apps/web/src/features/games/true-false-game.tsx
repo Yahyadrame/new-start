@@ -26,13 +26,14 @@ export function TrueFalseGame({
   /** Texte du bouton de fin (« Rejouer » par défaut). */
   replayLabel?: string;
 }>) {
-  const { index, question, picked, answered, score, choose, next } = useQuizRound<
+  const { index, question, picked, answered, score, startedAt, choose, next } = useQuizRound<
     boolean,
     TrueFalseQuestion
   >(questions, onFinish);
   if (!question) {
     return (
       <GameEnd
+        startedAt={startedAt}
         score={score}
         total={questions.length}
         xp={xp}

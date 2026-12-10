@@ -82,6 +82,8 @@ describe('ReviewSession', () => {
     fireEvent.click(screen.getByRole('button', { name: t.show }));
     fireEvent.click(screen.getByRole('button', { name: t.again }));
     expect(await screen.findByText(t.doneTitle)).toBeTruthy();
+    // « À revoir » ne compte pas comme une réussite.
+    expect(screen.getByText('0 %')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: t.close }));
     expect(await screen.findByText(t.none)).toBeTruthy();
   });

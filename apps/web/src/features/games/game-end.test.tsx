@@ -10,6 +10,8 @@ describe('GameEnd', () => {
     render(<GameEnd score={3} total={5} xp={15} onReplay={onReplay} />);
     expect(screen.getByText('3 bonnes réponses sur 5.')).toBeTruthy();
     expect(screen.getByText('+15 XP')).toBeTruthy();
+    expect(screen.getByText('60 %')).toBeTruthy();
+    expect(screen.queryByText('Temps')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Rejouer' }));
     expect(onReplay).toHaveBeenCalled();
   });
@@ -18,5 +20,12 @@ describe('GameEnd', () => {
     render(<GameEnd score={0} total={2} xp={null} onReplay={vi.fn()} replayLabel="Retour" />);
     expect(screen.queryByText(/XP/)).toBeNull();
     expect(screen.getByRole('button', { name: 'Retour' })).toBeTruthy();
+  });
+
+  it('affiche la durée de la partie', () => {
+    vi.spyOn(Date, 'now').mockReturnValue(100_000);
+    render(<GameEnd score={1} total={1} xp={null} onReplay={vi.fn()} startedAt={35_000} />);
+    expect(screen.getByText('1:05')).toBeTruthy();
+    vi.restoreAllMocks();
   });
 });
