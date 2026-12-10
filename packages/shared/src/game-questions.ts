@@ -8,6 +8,7 @@ export const GameExpression = z.object({
   week: z.number().int(),
   /** Phrase d'exemple contenant `text`, générée une fois puis relue. */
   example: z.string().optional(),
+  exampleFr: z.string().optional(),
 });
 export type GameExpression = z.infer<typeof GameExpression>;
 
@@ -28,6 +29,8 @@ export const MissingWordQuestion = z.object({
   expressionId: z.number().int(),
   /** La phrase d'exemple, l'expression remplacée par « ___ ». */
   sentence: z.string(),
+  /** Le français de la phrase entière ; montré après la réponse (NS-315). */
+  sentenceFr: z.string().optional(),
   /** La bonne réponse et trois leurres, dans un ordre mélangé. */
   choices: z.array(z.string()).length(4),
   answer: z.string(),
@@ -114,6 +117,7 @@ export function buildMissingWord(
     kind: 'MISSING_WORD',
     expressionId: target.id,
     sentence: `${example.slice(0, at)}___${example.slice(at + target.text.length)}`,
+    sentenceFr: target.exampleFr,
     choices,
     answer: target.text,
     choicesFr: choices.map((c) => pool.find((e) => e.text === c)?.meaningFr ?? ''),

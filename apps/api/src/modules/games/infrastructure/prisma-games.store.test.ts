@@ -5,13 +5,27 @@ import { PrismaGamesStore } from './prisma-games.store.js';
 describe('PrismaGamesStore', () => {
   it('lit les expressions du noyau avec leur sens et leur semaine', async () => {
     const rows = [
-      { id: 1, text: 'You know', meaningFr: 'tu sais', week: 1, example: 'You know what I mean.' },
-      { id: 2, text: 'Legit', meaningFr: 'sérieux', week: 4, example: null },
+      {
+        id: 1,
+        text: 'You know',
+        meaningFr: 'tu sais',
+        week: 1,
+        example: 'You know what I mean.',
+        exampleFr: 'Tu vois.',
+      },
+      { id: 2, text: 'Legit', meaningFr: 'sérieux', week: 4, example: null, exampleFr: null },
     ];
     const db = { expression: { findMany: vi.fn().mockResolvedValue(rows) } };
     const store = new PrismaGamesStore(db as unknown as PrismaService);
     expect(await store.expressions()).toEqual([
-      { id: 1, text: 'You know', meaningFr: 'tu sais', week: 1, example: 'You know what I mean.' },
+      {
+        id: 1,
+        text: 'You know',
+        meaningFr: 'tu sais',
+        week: 1,
+        example: 'You know what I mean.',
+        exampleFr: 'Tu vois.',
+      },
       { id: 2, text: 'Legit', meaningFr: 'sérieux', week: 4 },
     ]);
     expect(db.expression.findMany.mock.calls[0]?.[0].select).toEqual({
@@ -20,6 +34,7 @@ describe('PrismaGamesStore', () => {
       meaningFr: true,
       week: true,
       example: true,
+      exampleFr: true,
     });
   });
 

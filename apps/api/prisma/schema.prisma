@@ -272,6 +272,7 @@ model Expression {
   week        Int
   frequency   Float
   example     String? // phrase relue, data/exemples.csv (NS-301)
+  exampleFr   String? // son français (NS-315)
 }
 
 model Word {

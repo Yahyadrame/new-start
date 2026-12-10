@@ -16,9 +16,11 @@ export function Translation({ items }: Readonly<{ items: [string, string][] }>) 
   );
 }
 
-/** Les quatre propositions d'une phrase à trou, avec leur français. */
+/** La phrase complétée puis les quatre propositions, avec leur français. */
 export function ChoicesTranslation({ question }: Readonly<{ question: MissingWordQuestion }>) {
-  const { choices, choicesFr } = question;
-  if (!choicesFr) return null;
-  return <Translation items={choices.map((c, i) => [c, choicesFr[i] ?? ''])} />;
+  const { sentence, sentenceFr, answer, choices, choicesFr } = question;
+  const items: [string, string][] = choices.map((c, i) => [c, choicesFr?.[i] ?? '']);
+  if (sentenceFr) items.unshift([sentence.replace('___', answer), sentenceFr]);
+  if (!choicesFr && !sentenceFr) return null;
+  return <Translation items={choicesFr ? items : items.slice(0, 1)} />;
 }

@@ -99,6 +99,12 @@ describe('buildMissingWord', () => {
     ],
   ])('rend null %s', (_label, t) => expect(buildMissingWord(t, pool, Math.random)).toBeNull());
 
+  it('garde le français de la phrase, s’il existe', () => {
+    const t = { ...target, exampleFr: 'Bonne chance ce soir !' };
+    expect(buildMissingWord(t, pool, Math.random)?.sentenceFr).toBe('Bonne chance ce soir !');
+    expect(buildMissingWord(target, pool, Math.random)?.sentenceFr).toBeUndefined();
+  });
+
   it('rend null sans trois leurres', () => {
     expect(buildMissingWord(target, pool.slice(0, 3), Math.random)).toBeNull();
   });
