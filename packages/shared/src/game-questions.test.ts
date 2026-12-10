@@ -159,3 +159,23 @@ describe('GameResult', () => {
     }
   });
 });
+
+describe('traductions montrées après la réponse (NS-314)', () => {
+  it('accompagne chaque type de question de son français', () => {
+    const target = {
+      id: 1,
+      text: 'give up',
+      meaningFr: 'abandonner',
+      week: 1,
+      example: 'I give up now.',
+    };
+    const all = [
+      target,
+      ...[2, 3, 4].map((id) => ({ id, text: `e${id}`, meaningFr: `s${id}`, week: 1 })),
+    ];
+    expect(buildTrueFalse(target, all, () => 0.9).solutionFr).toBe('abandonner');
+    const q = buildMissingWord(target, all, () => 0.3);
+    expect(q?.choicesFr?.[q.choices.indexOf('give up')]).toBe('abandonner');
+    expect(buildStress(1, 'HAP-py', 'heureux')?.translation).toBe('heureux');
+  });
+});

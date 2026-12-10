@@ -4,6 +4,7 @@ import type { StressQuestion } from '@newstart/shared';
 import { Button } from '@newstart/ui';
 import { useEffect } from 'react';
 import fr from '../../shared/i18n/fr.json';
+import { Translation } from './translation';
 import { GameEnd } from './game-end';
 import type { GameOutcome } from './games-api';
 import { QuizRoundView } from './quiz-round-view';
@@ -78,9 +79,14 @@ export function StressGame({
         </div>
       }
       reveal={
-        <p className="rounded-2xl border border-line p-4 font-display text-lg font-bold">
-          {question.choices.map((c) => (c === question.answer ? c.toUpperCase() : c)).join(' · ')}
-        </p>
+        <>
+          <p className="rounded-2xl border border-line p-4 font-display text-lg font-bold">
+            {question.choices.map((c) => (c === question.answer ? c.toUpperCase() : c)).join(' · ')}
+          </p>
+          {question.translation !== undefined && (
+            <Translation items={[[question.word, question.translation]]} />
+          )}
+        </>
       }
       question={question}
       picked={picked}
