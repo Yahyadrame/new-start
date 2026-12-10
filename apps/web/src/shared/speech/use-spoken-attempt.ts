@@ -33,6 +33,7 @@ export function useSpokenAttempt({ expected, ignore, texts, onStart }: Options) 
   const [sending, setSending] = useState(false);
   const [words, setWords] = useState<ReturnType<typeof compareWords> | null>(null);
   const [error, setError] = useState('');
+  const [tries, setTries] = useState(0);
 
   const start = async () => {
     setError('');
@@ -53,6 +54,7 @@ export function useSpokenAttempt({ expected, ignore, texts, onStart }: Options) 
     // Un silence revient souvent en « ... » : sans lettre ni chiffre, rien n'a été entendu.
     if (!/[\p{L}\p{N}]/u.test(heard)) return setError(texts.empty);
     setWords(compareWords(expected, heard, ignore));
+    setTries((n) => n + 1);
   };
 
   const onMic = async () => {
@@ -77,6 +79,7 @@ export function useSpokenAttempt({ expected, ignore, texts, onStart }: Options) 
     busy,
     sending,
     words,
+    tries,
     error,
     onMic,
     consentDialog: consent.dialog,

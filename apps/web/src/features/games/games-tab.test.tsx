@@ -88,6 +88,7 @@ describe('GamesTab', () => {
       'missingWord',
       'listen',
       'stress',
+      'sayIt',
       'timeAttack',
     ] as const) {
       const name = t.modes[key];
@@ -113,7 +114,7 @@ describe('GamesTab', () => {
       expect(within(row).getByText(t.upcoming.badge)).toBeTruthy();
       expect(within(row).queryByRole('button')).toBeNull();
     }
-    expect(within(list).getAllByRole('listitem')).toHaveLength(8);
+    expect(within(list).getAllByRole('listitem')).toHaveLength(9);
   });
 
   it('montre un logo différent sur chaque ligne', () => {
@@ -263,6 +264,12 @@ describe('GamesTab', () => {
     fireEvent.click(playButton(t.modes.listen));
     expect(await screen.findByText(t.listen.hint)).toBeTruthy();
     expect(screen.queryByText('I am ___.')).toBeNull();
+  });
+
+  it('lance Dis-le avec cinq phrases', async () => {
+    render(<GamesTab />);
+    fireEvent.click(playButton(t.modes.sayIt));
+    await waitFor(() => expect(missingWordQuestions).toHaveBeenCalledWith('tok', 5));
   });
 
   it('lance Le bon temps avec les mots accentués', async () => {

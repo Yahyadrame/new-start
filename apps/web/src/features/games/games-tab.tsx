@@ -28,6 +28,7 @@ import { ListenGame } from './listen-game';
 import { MatchGame } from './match-game';
 import { MissingWordGame } from './missing-word-game';
 import { ReviewSession } from './review-session';
+import { SayItGame } from './say-it-game';
 import { StressGame } from './stress-game';
 import { TimeAttackGame } from './time-attack-game';
 import { TrueFalseGame } from './true-false-game';
@@ -39,6 +40,7 @@ const GAMES = [
   { mode: 'missing-word', key: 'missingWord' },
   { mode: 'listen', key: 'listen' },
   { mode: 'stress', key: 'stress' },
+  { mode: 'say-it', key: 'sayIt' },
   { mode: 'time-attack', key: 'timeAttack' },
 ] as const;
 type Mode = (typeof GAMES)[number]['mode'];
@@ -48,6 +50,7 @@ const TITLES: Record<Mode, string> = {
   'missing-word': t.modes.missingWord,
   listen: t.modes.listen,
   stress: t.modes.stress,
+  'say-it': t.modes.sayIt,
   'time-attack': t.modes.timeAttack,
 };
 // Annoncés avec leur logo, pas encore jouables.
@@ -120,13 +123,14 @@ export function GamesTab() {
           // mêmes phrases que Mot manquant : on entend la phrase entière
           listen: missingWordQuestions,
           stress: stressQuestions,
+          // phrases de Mot manquant, dites en entier
+          'say-it': missingWordQuestions,
           'true-false': trueFalseQuestions,
           'time-attack': trueFalseQuestions,
         }[mode];
-        const loaded = await fetchQuestions(
-          session.accessToken,
-          mode === 'time-attack' ? 20 : undefined,
-        );
+        // Dis-le reste court : chaque essai compte dans la limite de transcriptions du jour.
+        const count = { 'time-attack': 20, 'say-it': 5 }[mode as string];
+        const loaded = await fetchQuestions(session.accessToken, count);
         if (!stale) setQuestions(loaded);
       } catch {
         if (!stale) setError(true);
@@ -227,6 +231,15 @@ export function GamesTab() {
             <StressGame
               key={round}
               questions={questions as StressQuestion[]}
+              onReplay={replay}
+              onFinish={finish}
+              xp={xp}
+            />
+          )}
+          {questions && questions.length > 0 && mode === 'say-it' && (
+            <SayItGame
+              key={round}
+              questions={questions as MissingWordQuestion[]}
               onReplay={replay}
               onFinish={finish}
               xp={xp}

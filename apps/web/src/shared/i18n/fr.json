@@ -630,6 +630,15 @@
     }
   },
   "games": {
+    "sayIt": {
+      "hint": "Dis la phrase en anglais.",
+      "skip": "Passer",
+      "next": "Phrase suivante",
+      "last": "Voir mon score",
+      "understood": "Compris.",
+      "notUnderstood": "L'expression « {answer} » n'a pas été comprise.",
+      "unavailable": "Je n'arrive pas à t'écouter. Ce jeu a besoin d'internet et les essais sont limités chaque jour. Tu peux passer."
+    },
     "review": {
       "title": "À réviser",
       "count": "{n} expressions à revoir aujourd'hui.",
@@ -692,6 +701,7 @@
       "missingWord": "Mot manquant",
       "listen": "Écoute et choisis",
       "stress": "Le bon temps",
+      "sayIt": "Dis-le",
       "timeAttack": "Contre-la-montre"
     },
     "grid": "Les jeux",
@@ -704,6 +714,7 @@
       "missingWord": "Complète la phrase avec la bonne expression.",
       "listen": "Écoute une phrase et choisis l'expression entendue.",
       "stress": "Trouve la syllabe sur laquelle on appuie.",
+      "sayIt": "Dis une phrase et vois les mots compris.",
       "timeAttack": "Réponds avant la fin du temps."
     },
     "upcoming": {

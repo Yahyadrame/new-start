@@ -5,7 +5,7 @@ import { Button } from '@newstart/ui';
 import { Mic, Square, Volume2 } from 'lucide-react';
 import { useState } from 'react';
 import fr from '../../shared/i18n/fr.json';
-import type { compareWords } from '../../shared/speech/compare-words';
+import { SpokenResult } from '../../shared/speech/spoken-result';
 import { useSpokenAttempt } from '../../shared/speech/use-spoken-attempt';
 import { useLinePlayer } from './use-line-player';
 
@@ -89,33 +89,9 @@ function Attempt({ line, name }: Readonly<{ line: Line; name: string }>) {
         {attempt.sending && <p className="text-text-muted">{t.sending}</p>}
         {attempt.error && <p>{attempt.error}</p>}
         {attempt.timedOut && !busy && !recording && <p>{t.tooLong}</p>}
-        {words && <Result words={words} />}
+        {words && <SpokenResult words={words} />}
       </div>
       {attempt.consentDialog}
     </div>
-  );
-}
-
-function Result({ words }: Readonly<{ words: ReturnType<typeof compareWords> }>) {
-  return (
-    <>
-      <p lang="en" className="flex flex-wrap justify-center gap-x-1.5 text-xl">
-        {words.map(({ word, recognized }, i) =>
-          recognized ? (
-            <span key={i}>{word}</span>
-          ) : (
-            <span key={i} className="font-semibold">
-              <span className="underline decoration-wavy underline-offset-4">{word}</span>{' '}
-              <span lang="fr" className="sr-only">
-                {t.missedWord}
-              </span>
-            </span>
-          ),
-        )}
-      </p>
-      <p className="text-[13px] text-text-muted">
-        {words.every((w) => w.recognized) ? t.allRecognized : t.someMissed}
-      </p>
-    </>
   );
 }
