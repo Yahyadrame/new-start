@@ -23,6 +23,16 @@ describe('PrismaGamesStore', () => {
     });
   });
 
+  it('lit les mots accentués avec leur sens', async () => {
+    const rows = [
+      { id: 7, stress: 'HAP-py', translation: 'heureux' },
+      { id: 8, stress: null, translation: 'chat' },
+    ];
+    const db = { word: { findMany: vi.fn().mockResolvedValue(rows) } };
+    const store = new PrismaGamesStore(db as unknown as PrismaService);
+    expect(await store.stressedWords()).toEqual([rows[0]]);
+  });
+
   it('ajoute l’XP à la personne et rend son total', async () => {
     const db = {
       user: {
