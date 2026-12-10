@@ -62,6 +62,10 @@ _Maquette retenue : deux onglets, « Jeux » puis « Série ». Fait le 2026-11-
 
 - [ ] Jeu proposé, à valider avec le porteur. Il indique si les mots ont été compris, sans noter finement la prononciation.
 
+## NS-313 — Écran de fin de partie · S
+
+- [x] Demandé à l'essai du 2026-12-10 : après chaque jeu, un écran de statistiques (XP, réussite, temps) avec un son et une animation.
+
 ## NS-312 — Jeu « Le bon temps » (accent tonique) · M
 
 - [ ] Jeu proposé, à valider avec le porteur.

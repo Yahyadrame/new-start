@@ -5,6 +5,7 @@ import { Button, Skeleton } from '@newstart/ui';
 import { useEffect, useState } from 'react';
 import { ensureSession } from '../../shared/auth/session';
 import fr from '../../shared/i18n/fr.json';
+import { GameEnd } from './game-end';
 import { fetchDueReviews, gradeReview } from './games-api';
 
 const t = fr.games.review;
@@ -18,6 +19,9 @@ export function ReviewSession() {
   const [index, setIndex] = useState(0);
   const [shown, setShown] = useState(false);
   const [gradeFailed, setGradeFailed] = useState(false);
+  // Cartes retrouvées (tout sauf « à revoir »), et début de la séance.
+  const [known, setKnown] = useState(0);
+  const [startedAt, setStartedAt] = useState(0);
 
   useEffect(() => {
     void (async () => {
@@ -42,6 +46,7 @@ export function ReviewSession() {
       setGradeFailed(false);
       setShown(false);
       setIndex((i) => i + 1);
+      if (value !== 'again') setKnown((k) => k + 1);
     } catch {
       setGradeFailed(true);
     }
@@ -50,20 +55,23 @@ export function ReviewSession() {
     setPlaying(false);
     setCards([]);
     setIndex(0);
+    setKnown(0);
   };
 
   const card = cards[index];
   if (playing && !card) {
     return (
-      <section aria-labelledby="review-title" className="flex flex-col gap-3" aria-live="polite">
-        <h2 id="review-title" className="font-display text-xl font-bold">
-          {t.doneTitle}
-        </h2>
+      <GameEnd
+        title={t.doneTitle}
+        score={known}
+        total={cards.length}
+        xp={null}
+        onReplay={close}
+        replayLabel={t.close}
+        startedAt={startedAt}
+      >
         <p>{t.doneText}</p>
-        <Button className="min-h-11" onClick={close}>
-          {t.close}
-        </Button>
-      </section>
+      </GameEnd>
     );
   }
 
@@ -126,7 +134,14 @@ export function ReviewSession() {
         </p>
       </div>
       {n > 0 && (
-        <Button variant="outline" className="shrink-0 text-sm" onClick={() => setPlaying(true)}>
+        <Button
+          variant="outline"
+          className="shrink-0 text-sm"
+          onClick={() => {
+            setStartedAt(Date.now());
+            setPlaying(true);
+          }}
+        >
           {t.start}
         </Button>
       )}
