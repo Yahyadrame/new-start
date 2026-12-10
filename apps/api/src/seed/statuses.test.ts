@@ -78,3 +78,12 @@ describe('readStatusFiles', () => {
     expect(() => readStatusFiles('../../data/statuts')).not.toThrow();
   });
 });
+
+describe('commande db:seed', () => {
+  it('construit `shared` avant le seed, que cd-staging lance sur un dépôt neuf', () => {
+    const { scripts } = JSON.parse(readFileSync('package.json', 'utf8')) as {
+      scripts: Record<string, string>;
+    };
+    expect(scripts['db:seed']).toMatch(/@newstart\/shared build.*prisma db seed/);
+  });
+});
