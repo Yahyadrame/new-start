@@ -45,6 +45,13 @@ const DRAWINGS = {
       <path d="M42 24a11 11 0 0 1 0 16M48 17a20 20 0 0 1 0 30" {...stroke(GREEN, 5)} />
     </>
   ),
+  stress: (
+    <>
+      <rect x="9" y="30" width="12" height="22" rx="6" fill={WHITE} />
+      <rect x="26" y="10" width="12" height="42" rx="6" fill={GREEN} />
+      <rect x="43" y="34" width="12" height="18" rx="6" fill={WHITE} />
+    </>
+  ),
   'time-attack': (
     <>
       <rect x="26" y="6" width="12" height="7" rx="3" fill={GREEN} />

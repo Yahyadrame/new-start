@@ -52,6 +52,11 @@ describe('GET /games/:type/questions', () => {
     expect(questions).toHaveBeenCalledWith('missing-word', 4);
   });
 
+  it('accepte le jeu Le bon temps', async () => {
+    await get('/games/stress/questions?count=5');
+    expect(questions).toHaveBeenCalledWith('stress', 5);
+  });
+
   it.each([
     '/games/chess/questions',
     '/games/match/questions?count=0',

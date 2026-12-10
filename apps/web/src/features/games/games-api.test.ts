@@ -4,6 +4,7 @@ import {
   matchQuestions,
   missingWordQuestions,
   sendMissed,
+  stressQuestions,
   sendResult,
   trueFalseQuestions,
   fetchDaily,
@@ -60,6 +61,15 @@ describe('missingWordQuestions', () => {
     vi.stubGlobal('fetch', fetchMock);
     await missingWordQuestions('tok');
     expect(fetchMock.mock.calls[0]?.[0]).toBe('/api/games/missing-word/questions?count=8');
+  });
+});
+
+describe('stressQuestions', () => {
+  it('demande huit mots par défaut', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => [] });
+    vi.stubGlobal('fetch', fetchMock);
+    await stressQuestions('tok');
+    expect(fetchMock.mock.calls[0]?.[0]).toBe('/api/games/stress/questions?count=8');
   });
 });
 

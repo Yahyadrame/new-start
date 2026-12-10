@@ -7,6 +7,7 @@ const ensureSession = vi.fn();
 const trueFalseQuestions = vi.fn();
 const matchQuestions = vi.fn();
 const missingWordQuestions = vi.fn();
+const stressQuestions = vi.fn();
 const sendMissed = vi.fn();
 const sendResult = vi.fn();
 const fetchStreak = vi.fn();
@@ -22,6 +23,7 @@ vi.mock('./games-api', () => ({
   trueFalseQuestions,
   matchQuestions,
   missingWordQuestions,
+  stressQuestions,
   sendMissed,
   sendResult,
   fetchStreak,
@@ -80,7 +82,14 @@ describe('GamesTab', () => {
   it('présente chaque jeu sur sa ligne : nom, phrase et bouton « Jouer », sans lancer de partie', async () => {
     render(<GamesTab />);
     const list = screen.getByRole('region', { name: t.grid });
-    for (const key of ['trueFalse', 'match', 'missingWord', 'listen', 'timeAttack'] as const) {
+    for (const key of [
+      'trueFalse',
+      'match',
+      'missingWord',
+      'listen',
+      'stress',
+      'timeAttack',
+    ] as const) {
       const name = t.modes[key];
       const row = within(list)
         .getByRole('heading', { level: 3, name })
@@ -104,7 +113,7 @@ describe('GamesTab', () => {
       expect(within(row).getByText(t.upcoming.badge)).toBeTruthy();
       expect(within(row).queryByRole('button')).toBeNull();
     }
-    expect(within(list).getAllByRole('listitem')).toHaveLength(7);
+    expect(within(list).getAllByRole('listitem')).toHaveLength(8);
   });
 
   it('montre un logo différent sur chaque ligne', () => {
@@ -254,6 +263,16 @@ describe('GamesTab', () => {
     fireEvent.click(playButton(t.modes.listen));
     expect(await screen.findByText(t.listen.hint)).toBeTruthy();
     expect(screen.queryByText('I am ___.')).toBeNull();
+  });
+
+  it('lance Le bon temps avec les mots accentués', async () => {
+    stressQuestions.mockResolvedValue([
+      { kind: 'STRESS', expressionId: 1, word: 'table', choices: ['ta', 'ble'], answer: 'ta' },
+    ]);
+    render(<GamesTab />);
+    fireEvent.click(playButton(t.modes.stress));
+    expect(await screen.findByText('table')).toBeTruthy();
+    expect(stressQuestions).toHaveBeenCalledWith('tok', undefined);
   });
 
   it('charge les questions avec le jeton et lance la partie', async () => {

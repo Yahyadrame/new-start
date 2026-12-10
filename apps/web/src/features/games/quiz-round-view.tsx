@@ -1,9 +1,14 @@
-import type { MissingWordQuestion } from '@newstart/shared';
 import { Button } from '@newstart/ui';
 import type { ReactNode } from 'react';
 import fr from '../../shared/i18n/fr.json';
 
 const t = fr.games;
+
+/** Ce que la vue lit d'une question à choix. */
+interface Choices {
+  choices: string[];
+  answer: string;
+}
 
 /** Corps commun des jeux à choix : progression, consigne, propositions et correction. */
 export function QuizRoundView({
@@ -25,7 +30,7 @@ export function QuizRoundView({
   prompt: ReactNode;
   /** Ajout facultatif dans la correction. */
   reveal?: ReactNode;
-  question: MissingWordQuestion;
+  question: Choices;
   picked: string | null;
   answered: boolean;
   onChoose: (choice: string) => void;

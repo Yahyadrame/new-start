@@ -3,6 +3,8 @@ import {
   buildMatch,
   GameResult,
   buildMissingWord,
+  buildStress,
+  StressQuestion,
   buildTrueFalse,
   MatchQuestion,
   MissingWordQuestion,
@@ -121,6 +123,28 @@ describe('buildMatch', () => {
 
   it('rend null avec moins de quatre sens différents', () => {
     expect(buildMatch(pool.slice(0, 3), Math.random)).toBeNull();
+  });
+});
+
+describe('buildStress', () => {
+  it('lit les syllabes et la syllabe accentuée', () => {
+    const q = buildStress(7, 'com-FORT-a-ble');
+    expect(q).toMatchObject({
+      kind: 'STRESS',
+      expressionId: 7,
+      word: 'comfortable',
+      choices: ['com', 'fort', 'a', 'ble'],
+      answer: 'fort',
+    });
+    expect(StressQuestion.safeParse(q).success).toBe(true);
+  });
+
+  it.each(['water', 'WA-ter-FALL', 'wa-ter', 'BA-na-NA-na'])('rend null pour « %s »', (s) => {
+    expect(buildStress(1, s)).toBeNull();
+  });
+
+  it('rend null si deux syllabes sont identiques', () => {
+    expect(buildStress(1, 'BA-na-na')).toBeNull();
   });
 });
 

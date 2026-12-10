@@ -1,11 +1,13 @@
 import {
   buildMatch,
   buildMissingWord,
+  buildStress,
   buildTrueFalse,
   type GameExpression,
   type MatchQuestion,
   type MissingWordQuestion,
   type Rng,
+  type StressQuestion,
   type TrueFalseQuestion,
 } from '@newstart/shared';
 
@@ -14,6 +16,8 @@ export const GAMES_STORE = Symbol('GAMES_STORE');
 export interface GamesStore {
   /** Toutes les expressions du noyau (quelques centaines de lignes). */
   expressions(): Promise<GameExpression[]>;
+  /** Les mots dont on connaît l'accent (« com-FORT-a-ble »). */
+  stressedWords(): Promise<{ id: number; stress: string }[]>;
   /** Ajoute de l'XP à la personne et rend son total. */
   addXp(userId: string, amount: number): Promise<number>;
   /** Le jour de la personne (AAAA-MM-JJ, dans son fuseau) et si elle a déjà terminé le défi ce jour-là. */
@@ -22,8 +26,8 @@ export interface GamesStore {
   claimChallenge(userId: string, day: string): Promise<boolean>;
 }
 
-export type GameType = 'true-false' | 'match' | 'missing-word';
-export const GAME_TYPES: readonly GameType[] = ['true-false', 'match', 'missing-word'];
+export type GameType = 'true-false' | 'match' | 'missing-word' | 'stress';
+export const GAME_TYPES: readonly GameType[] = ['true-false', 'match', 'missing-word', 'stress'];
 
 /** XP par bonne réponse (règle de NS-501). */
 export const XP_PER_CORRECT = 5;
@@ -55,7 +59,14 @@ export class GamesService {
   async questions(
     type: GameType,
     count: number,
-  ): Promise<(TrueFalseQuestion | MatchQuestion | MissingWordQuestion)[]> {
+  ): Promise<(TrueFalseQuestion | MatchQuestion | MissingWordQuestion | StressQuestion)[]> {
+    if (type === 'stress') {
+      return [...(await this.store.stressedWords())]
+        .sort(() => this.rng() - 0.5)
+        .map((w) => buildStress(w.id, w.stress))
+        .filter((q): q is StressQuestion => q !== null)
+        .slice(0, count);
+    }
     const pool = await this.store.expressions();
     if (type === 'match') {
       return Array.from({ length: count }, () => buildMatch(pool, this.rng)).filter(
