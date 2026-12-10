@@ -2,6 +2,7 @@
 
 import type { MissingWordQuestion } from '@newstart/shared';
 import fr from '../../shared/i18n/fr.json';
+import { ChoicesTranslation } from './translation';
 import { GameEnd } from './game-end';
 import type { GameOutcome } from './games-api';
 import { QuizRoundView } from './quiz-round-view';
@@ -49,6 +50,7 @@ export function MissingWordGame({
           {question.sentence}
         </p>
       }
+      reveal={<ChoicesTranslation question={question} />}
       question={question}
       picked={picked}
       answered={answered}

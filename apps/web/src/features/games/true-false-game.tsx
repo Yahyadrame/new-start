@@ -5,6 +5,7 @@ import { Button } from '@newstart/ui';
 import fr from '../../shared/i18n/fr.json';
 import { GameEnd } from './game-end';
 import type { GameOutcome } from './games-api';
+import { Translation } from './translation';
 import { useQuizRound } from './use-quiz-round';
 
 const t = fr.games;
@@ -76,6 +77,9 @@ export function TrueFalseGame({
       {answered && (
         <div className="flex flex-col gap-3" role="status">
           <p className="font-semibold">{correct ? t.right : t.wrong}</p>
+          {question.solutionFr !== undefined && (
+            <Translation items={[[question.text, question.solutionFr]]} />
+          )}
           <Button onClick={next}>{index + 1 === questions.length ? t.finish : t.next}</Button>
         </div>
       )}

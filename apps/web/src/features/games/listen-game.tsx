@@ -4,6 +4,7 @@ import type { MissingWordQuestion } from '@newstart/shared';
 import { Button } from '@newstart/ui';
 import { useEffect } from 'react';
 import fr from '../../shared/i18n/fr.json';
+import { ChoicesTranslation } from './translation';
 import { GameEnd } from './game-end';
 import type { GameOutcome } from './games-api';
 import { QuizRoundView } from './quiz-round-view';
@@ -76,7 +77,12 @@ export function ListenGame({
           <p role="alert">{t.listen.unsupported}</p>
         )
       }
-      reveal={<p className="rounded-2xl border border-line p-4">{full}</p>}
+      reveal={
+        <>
+          <p className="rounded-2xl border border-line p-4">{full}</p>
+          <ChoicesTranslation question={question} />
+        </>
+      }
       question={question}
       picked={picked}
       answered={answered}

@@ -66,6 +66,10 @@ _Maquette retenue : deux onglets, « Jeux » puis « Série ». Fait le 2026-11-
 
 - [x] Demandé à l'essai du 2026-12-10 : après chaque jeu, un écran de statistiques (XP, réussite, temps) avec un son et une animation.
 
+## NS-314 — Traduction dans les jeux · S
+
+- [x] Demandé le 2026-12-10 : voir le français d'une réponse. Il s'affiche après la réponse (choix du porteur, pour ne pas la souffler).
+
 ## NS-312 — Jeu « Le bon temps » (accent tonique) · M
 
 - [ ] Jeu proposé, à valider avec le porteur.

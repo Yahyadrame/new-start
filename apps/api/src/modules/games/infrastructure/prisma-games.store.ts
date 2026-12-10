@@ -19,9 +19,11 @@ export class PrismaGamesStore implements GamesStore {
   async stressedWords() {
     const rows = await this.db.word.findMany({
       where: { stress: { not: null } },
-      select: { id: true, stress: true },
+      select: { id: true, stress: true, translation: true },
     });
-    return rows.flatMap((r) => (r.stress ? [{ id: r.id, stress: r.stress }] : []));
+    return rows.flatMap((r) =>
+      r.stress ? [{ id: r.id, stress: r.stress, translation: r.translation }] : [],
+    );
   }
 
   async addXp(userId: string, amount: number) {

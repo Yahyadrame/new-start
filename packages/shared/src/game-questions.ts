@@ -18,6 +18,8 @@ export const TrueFalseQuestion = z.object({
   /** Traduction proposée : la bonne ou celle d'une autre expression. */
   meaningFr: z.string(),
   answer: z.boolean(),
+  /** Le vrai sens de `text`, montré après la réponse (NS-314). */
+  solutionFr: z.string().optional(),
 });
 export type TrueFalseQuestion = z.infer<typeof TrueFalseQuestion>;
 
@@ -29,6 +31,8 @@ export const MissingWordQuestion = z.object({
   /** La bonne réponse et trois leurres, dans un ordre mélangé. */
   choices: z.array(z.string()).length(4),
   answer: z.string(),
+  /** Le français de chaque proposition, dans le même ordre ; montré après la réponse (NS-314). */
+  choicesFr: z.array(z.string()).length(4).optional(),
 });
 export type MissingWordQuestion = z.infer<typeof MissingWordQuestion>;
 
@@ -50,6 +54,8 @@ export const StressQuestion = z.object({
   choices: z.array(z.string()).min(2).max(8),
   /** La syllabe accentuée. */
   answer: z.string(),
+  /** Le sens du mot, montré après la réponse (NS-314). */
+  translation: z.string().optional(),
 });
 export type StressQuestion = z.infer<typeof StressQuestion>;
 
@@ -80,6 +86,7 @@ export function buildTrueFalse(
     text: target.text,
     meaningFr: truthful ? target.meaningFr : pick(others, rng).meaningFr,
     answer: truthful,
+    solutionFr: target.meaningFr,
   };
 }
 
@@ -102,12 +109,14 @@ export function buildMissingWord(
     ...new Set([...shuffle(decoys(true), rng), ...shuffle(decoys(false), rng)].map((e) => e.text)),
   ];
   if (texts.length < 3) return null;
+  const choices = shuffle([target.text, ...texts.slice(0, 3)], rng);
   return {
     kind: 'MISSING_WORD',
     expressionId: target.id,
     sentence: `${example.slice(0, at)}___${example.slice(at + target.text.length)}`,
-    choices: shuffle([target.text, ...texts.slice(0, 3)], rng),
+    choices,
     answer: target.text,
+    choicesFr: choices.map((c) => pool.find((e) => e.text === c)?.meaningFr ?? ''),
   };
 }
 
@@ -129,7 +138,11 @@ export function buildMatch(pool: readonly GameExpression[], rng: Rng): MatchQues
 }
 
 /** Le bon temps : lit « com-FORT-a-ble » ; rend null sans syllabe accentuée unique ou avec deux syllabes identiques. */
-export function buildStress(id: number, stress: string): StressQuestion | null {
+export function buildStress(
+  id: number,
+  stress: string,
+  translation?: string,
+): StressQuestion | null {
   const parts = stress.split('-');
   const loud = parts.filter((p) => p !== p.toLowerCase());
   const choices = parts.map((p) => p.toLowerCase());
@@ -142,6 +155,7 @@ export function buildStress(id: number, stress: string): StressQuestion | null {
     word: choices.join(''),
     choices,
     answer: (loud[0] as string).toLowerCase(),
+    translation,
   };
 }
 

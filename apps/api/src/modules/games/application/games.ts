@@ -17,7 +17,7 @@ export interface GamesStore {
   /** Toutes les expressions du noyau (quelques centaines de lignes). */
   expressions(): Promise<GameExpression[]>;
   /** Les mots dont on connaît l'accent (« com-FORT-a-ble »). */
-  stressedWords(): Promise<{ id: number; stress: string }[]>;
+  stressedWords(): Promise<{ id: number; stress: string; translation: string }[]>;
   /** Ajoute de l'XP à la personne et rend son total. */
   addXp(userId: string, amount: number): Promise<number>;
   /** Le jour de la personne (AAAA-MM-JJ, dans son fuseau) et si elle a déjà terminé le défi ce jour-là. */
@@ -63,7 +63,7 @@ export class GamesService {
     if (type === 'stress') {
       return [...(await this.store.stressedWords())]
         .sort(() => this.rng() - 0.5)
-        .map((w) => buildStress(w.id, w.stress))
+        .map((w) => buildStress(w.id, w.stress, w.translation))
         .filter((q): q is StressQuestion => q !== null)
         .slice(0, count);
     }
