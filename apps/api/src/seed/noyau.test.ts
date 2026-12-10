@@ -39,6 +39,7 @@ describe('toWords / toExpressions', () => {
       week: 1,
       frequency: 2485.3,
       example: null,
+      exampleFr: null,
     });
     expect(
       toExpressions(EXPR, 'Rang,Phrase\n1,"It was late, you know, so we left."\n')[0]?.example,
@@ -88,6 +89,10 @@ describe("phrases d'exemple (NS-301)", () => {
       (e) => !e.example || !e.example.toLowerCase().includes(e.text.toLowerCase()),
     );
     expect(bad.map((e) => e.text)).toEqual([]);
+  });
+  it('traduit chaque phrase en français', () => {
+    const expressions = toExpressions(file('expressions.csv'), file('exemples.csv'));
+    expect(expressions.filter((e) => !e.exampleFr).map((e) => e.id)).toEqual([]);
   });
 });
 
@@ -139,7 +144,7 @@ describe('seedNoyau', () => {
       [null, null],
     ]);
     const exprArgs = (executeRaw.mock.calls[1] as unknown as [string[], ...unknown[]]).slice(1);
-    expect(exprArgs).toHaveLength(9);
+    expect(exprArgs).toHaveLength(10);
     expect(exprArgs[1]).toEqual(['You know']);
   });
   it('ne touche pas la base si un fichier est invalide', async () => {

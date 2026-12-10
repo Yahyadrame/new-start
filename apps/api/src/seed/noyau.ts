@@ -16,6 +16,7 @@ export type ExpressionRow = {
   week: number;
   frequency: number;
   example: string | null;
+  exampleFr: string | null;
 };
 
 // CSV simple : champs entre guillemets possibles, sans guillemet échappé ni saut de ligne dans un champ.
@@ -70,7 +71,7 @@ export function toWords(csv: string, accents = ''): WordRow[] {
 }
 
 export function toExpressions(csv: string, examples = ''): ExpressionRow[] {
-  const example = new Map(parseCsv(examples).map(([id, phrase]) => [Number(id), phrase ?? '']));
+  const example = new Map(parseCsv(examples).map(([id, en, fr]) => [Number(id), { en, fr }]));
   return parseCsv(csv).map((r) => {
     const [id, text, meaningFr, situation, register, sceneType, w, freq] = need(
       r,
@@ -86,7 +87,8 @@ export function toExpressions(csv: string, examples = ''): ExpressionRow[] {
       sceneType,
       week: week(w),
       frequency: Number(freq),
-      example: example.get(Number(id)) || null,
+      example: example.get(Number(id))?.en || null,
+      exampleFr: example.get(Number(id))?.fr || null,
     };
   });
 }
@@ -115,15 +117,16 @@ export async function seedNoyau(
       ON CONFLICT ("id") DO UPDATE SET "text" = EXCLUDED."text", "translation" = EXCLUDED."translation",
         "week" = EXCLUDED."week", "frequency" = EXCLUDED."frequency", "stress" = EXCLUDED."stress"`;
     await tx.$executeRaw`
-      INSERT INTO "Expression" ("id", "text", "meaningFr", "situation", "register", "sceneType", "week", "frequency", "example")
+      INSERT INTO "Expression" ("id", "text", "meaningFr", "situation", "register", "sceneType", "week", "frequency", "example", "exampleFr")
       SELECT * FROM unnest(${col(expressions, 'id')}::int[], ${col(expressions, 'text')}::text[],
         ${col(expressions, 'meaningFr')}::text[], ${col(expressions, 'situation')}::text[],
         ${col(expressions, 'register')}::text[], ${col(expressions, 'sceneType')}::text[],
         ${col(expressions, 'week')}::int[], ${col(expressions, 'frequency')}::float8[],
-        ${col(expressions, 'example')}::text[])
+        ${col(expressions, 'example')}::text[], ${col(expressions, 'exampleFr')}::text[])
       ON CONFLICT ("id") DO UPDATE SET "text" = EXCLUDED."text", "meaningFr" = EXCLUDED."meaningFr",
         "situation" = EXCLUDED."situation", "register" = EXCLUDED."register", "sceneType" = EXCLUDED."sceneType",
-        "week" = EXCLUDED."week", "frequency" = EXCLUDED."frequency", "example" = EXCLUDED."example"`;
+        "week" = EXCLUDED."week", "frequency" = EXCLUDED."frequency", "example" = EXCLUDED."example",
+        "exampleFr" = EXCLUDED."exampleFr"`;
   });
   return { words: words.length, expressions: expressions.length };
 }
