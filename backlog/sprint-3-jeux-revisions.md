@@ -60,7 +60,7 @@ _Maquette retenue : deux onglets, « Jeux » puis « Série ». Fait le 2026-11-
 
 ## NS-311 — Jeu « Dis-le » · L (à découper)
 
-- [ ] Jeu proposé, à valider avec le porteur. Il indique si les mots ont été compris, sans noter finement la prononciation.
+- [x] Validé le 2026-12-10. Il indique si les mots ont été compris, sans noter finement la prononciation.
 
 ## NS-313 — Écran de fin de partie · S
 

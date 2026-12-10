@@ -52,6 +52,12 @@ const DRAWINGS = {
       <rect x="43" y="34" width="12" height="18" rx="6" fill={WHITE} />
     </>
   ),
+  'say-it': (
+    <>
+      <rect x="23" y="8" width="18" height="31" rx="9" fill={WHITE} />
+      <path d="M15 30a17 17 0 0 0 34 0M32 47v9" {...stroke(GREEN, 5)} />
+    </>
+  ),
   'time-attack': (
     <>
       <rect x="26" y="6" width="12" height="7" rx="3" fill={GREEN} />

@@ -14,7 +14,7 @@ const t = fr.games;
 const synth = () => (typeof window === 'undefined' ? undefined : window.speechSynthesis);
 
 /** Dit la phrase en anglais avec la voix du navigateur (gratuite, déjà utilisée par la série). */
-function say(text: string, rate: number) {
+export function say(text: string, rate: number) {
   const voice = synth();
   if (!voice) return;
   voice.cancel();
