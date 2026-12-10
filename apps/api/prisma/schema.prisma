@@ -450,38 +450,45 @@ model StatusItem {
   state     StatusState  @default(DRAFT)
   hash      String       @unique // anti-doublon
   createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
   posts     StatusPost[]
 
   @@index([state, topicSlug])
 }
 
 model StatusPost {
-  id      String       @id @default(uuid(7)) @db.Uuid
-  agentId String       @db.Uuid
-  day     DateTime     @db.Date
-  level   Cefr
-  itemId  String       @db.Uuid
-  agent   Agent        @relation(fields: [agentId], references: [id], onDelete: Cascade)
-  item    StatusItem   @relation(fields: [itemId], references: [id])
-  views   StatusView[]
+  id        String       @id @default(uuid(7)) @db.Uuid
+  agentId   String       @db.Uuid
+  day       DateTime     @db.Date
+  level     Cefr
+  itemId    String       @db.Uuid
+  agent     Agent        @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  item      StatusItem   @relation(fields: [itemId], references: [id])
+  views     StatusView[]
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
 
   @@unique([agentId, day, level])
 }
 
 model StatusView {
-  userId   String     @db.Uuid
-  postId   String     @db.Uuid
-  viewedAt DateTime   @default(now())
-  user     User       @relation(fields: [userId], references: [id], onDelete: Cascade)
-  post     StatusPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  id        String     @id @default(uuid(7)) @db.Uuid
+  userId    String     @db.Uuid
+  postId    String     @db.Uuid
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  post      StatusPost @relation(fields: [postId], references: [id], onDelete: Cascade)
 
-  @@id([userId, postId])
+  @@unique([userId, postId])
 }
 
 model Announcement {
-  id       String    @id @default(uuid(7)) @db.Uuid
-  title    String
-  body     String
-  startsAt DateTime  @default(now())
-  endsAt   DateTime?
+  id        String    @id @default(uuid(7)) @db.Uuid
+  title     String
+  body      String
+  startsAt  DateTime  @default(now())
+  endsAt    DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
 }

@@ -18,6 +18,7 @@ CREATE TABLE "StatusItem" (
     "state" "StatusState" NOT NULL DEFAULT 'DRAFT',
     "hash" TEXT NOT NULL,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
 
     CONSTRAINT "StatusItem_pkey" PRIMARY KEY ("id")
 );
@@ -29,17 +30,21 @@ CREATE TABLE "StatusPost" (
     "day" DATE NOT NULL,
     "level" "Cefr" NOT NULL,
     "itemId" UUID NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
 
     CONSTRAINT "StatusPost_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
 CREATE TABLE "StatusView" (
+    "id" UUID NOT NULL,
     "userId" UUID NOT NULL,
     "postId" UUID NOT NULL,
-    "viewedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
 
-    CONSTRAINT "StatusView_pkey" PRIMARY KEY ("userId","postId")
+    CONSTRAINT "StatusView_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
@@ -49,6 +54,8 @@ CREATE TABLE "Announcement" (
     "body" TEXT NOT NULL,
     "startsAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "endsAt" TIMESTAMP(3),
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
 
     CONSTRAINT "Announcement_pkey" PRIMARY KEY ("id")
 );
@@ -61,6 +68,9 @@ CREATE INDEX "StatusItem_state_topicSlug_idx" ON "StatusItem"("state", "topicSlu
 
 -- CreateIndex
 CREATE UNIQUE INDEX "StatusPost_agentId_day_level_key" ON "StatusPost"("agentId", "day", "level");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "StatusView_userId_postId_key" ON "StatusView"("userId", "postId");
 
 -- AddForeignKey
 ALTER TABLE "StatusPost" ADD CONSTRAINT "StatusPost_agentId_fkey" FOREIGN KEY ("agentId") REFERENCES "Agent"("id") ON DELETE CASCADE ON UPDATE CASCADE;
