@@ -1,5 +1,6 @@
 /** Accent tonique des mots (NS-312) : consigne au modèle et contrôle de sa réponse. */
 import { z } from 'zod';
+import { stripFence } from './examples.js';
 
 export interface StressTarget {
   id: number;
@@ -14,14 +15,6 @@ Answer with a JSON array only: [{"id": number, "syllables": string}].`;
 
 export function stressPrompt(targets: StressTarget[]): string {
   return targets.map((t) => `${t.id} | ${t.text}`).join('\n');
-}
-
-/** Retire une clôture ```json … ``` éventuelle, sans expression régulière (évite le ReDoS). */
-function stripFence(raw: string): string {
-  const text = raw.trim();
-  if (!text.startsWith('```')) return text;
-  const body = text.slice(text.indexOf('\n') + 1);
-  return (body.endsWith('```') ? body.slice(0, -3) : body).trim();
 }
 
 const reply = z.array(z.object({ id: z.number(), syllables: z.string() }));

@@ -3,23 +3,12 @@
  * Lit GEMINI_API_KEY dans .env.ai.local. Reprend où il s'est arrêté : seuls les id absents sont faits.
  * Les monosyllabes sont notés avec une valeur vide (faits, rien à deviner). Le porteur relit un échantillon.
  */
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, writeFileSync } from 'node:fs';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { parseStress, stressPrompt, STRESS_SYSTEM, type StressTarget } from '../src/stress.js';
-import { GeminiLlm } from '../src/providers/gemini.js';
 import { withRetry } from '../src/retry.js';
+import { dir, llm, rows } from './shared.js';
 
-const apiKey = process.env.GEMINI_API_KEY;
-if (!apiKey) throw new Error('GEMINI_API_KEY est requise');
-const llm = new GeminiLlm({
-  apiKey,
-  timeoutMs: 120_000,
-  ...(process.env.EXAMPLES_MODEL ? { model: process.env.EXAMPLES_MODEL } : {}),
-});
-
-const dir = new URL('../../../data/', import.meta.url);
-const rows = (name: string) =>
-  readFileSync(new URL(name, dir), 'utf8').split(/\r?\n/).slice(1).filter(Boolean);
 const targets: StressTarget[] = rows('mots.csv').map((line) => {
   const [id, text] = line.split(',') as [string, string]; // le mot n'a jamais de virgule
   return { id: Number(id), text };

@@ -18,7 +18,7 @@ export function examplesPrompt(targets: ExampleTarget[]): string {
 }
 
 /** Retire une clôture ```json … ``` éventuelle, sans expression régulière (évite le ReDoS). */
-function stripFence(raw: string): string {
+export function stripFence(raw: string): string {
   const text = raw.trim();
   if (!text.startsWith('```')) return text;
   const body = text.slice(text.indexOf('\n') + 1);
