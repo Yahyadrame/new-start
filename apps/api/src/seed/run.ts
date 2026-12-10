@@ -3,7 +3,8 @@ import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../generated/prisma/client.js';
 import { parseEnv } from '../config/env.js';
 import { seedCatalogue } from './catalogue.js';
-import { seedNoyau } from './noyau.js';
+import { seedNoyau, toExpressions, toWords } from './noyau.js';
+import { saveStatusItems, seedStatusItems } from './statuses.js';
 
 const read = (name: string) =>
   readFileSync(new URL(`../../../../data/${name}`, import.meta.url), 'utf8');
@@ -20,6 +21,11 @@ try {
   console.log(`Noyau chargé : ${n.words} mots, ${n.expressions} expressions`);
   const c = await seedCatalogue(db, read('catalogue.json'));
   console.log(`Catalogue chargé : ${c.topics} thèmes, ${c.agents} contacts`);
+  const statuses = seedStatusItems(
+    toWords(read('mots.csv'), read('accents.csv')),
+    toExpressions(read('expressions.csv'), read('exemples.csv')),
+  );
+  console.log(`Statuts : ${await saveStatusItems(db, statuses, 'seed')} nouveaux contenus`);
 } finally {
   await db.$disconnect();
 }

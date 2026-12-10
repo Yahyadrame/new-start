@@ -56,6 +56,8 @@ Avant `pnpm docker:dev`, exportez votre UID et votre GID : `export UID GID=$(id 
 
 Pour charger le noyau d'anglais (1 000 mots, 339 expressions) dans la base locale : `pnpm --filter @newstart/api exec prisma migrate deploy`, puis `pnpm --filter @newstart/api db:seed`. On peut le relancer sans risque. `cd-staging` le fait sur Neon à chaque fusion.
 
+Le même seed remplit la banque des statuts (NS-406) avec les mots, les expressions et les accents. Pour ajouter vos contenus : `pnpm --filter @newstart/api statuses:import chemin/du/fichier.csv`, colonnes `kind,topic,agent,level,headline,bodyEn,bodyFr` (`kind` : WORD, EXPRESSION, GRAMMAR, PRONUNCIATION ou TIP ; une case vide vaut « pour tous » ; pas de guillemets à l'intérieur d'un texte). Ils sont publiés dès l'import.
+
 Les profils `dev` et `prod` démarrent `web` et `api` seulement une fois les squelettes (NS-002) et les Dockerfiles (NS-004) livrés. Pour l'instant, `pnpm docker:deps` est la seule commande utilisable.
 
 Mémoire mesurée au repos : PostgreSQL 22 Mo, Mailpit 6 Mo. Chaque conteneur a une limite (`mem_limit`) et le total visé avec le profil `dev` reste sous 2 Go. Cette mesure sera refaite quand `web` et `api` existeront.
