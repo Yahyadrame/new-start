@@ -302,3 +302,7 @@ Choix du porteur du projet.
 ## 2026-12-10 — Statuts des contacts (NS-406)
 
 Choix du porteur du projet : grande banque de contenus relus (CSV puis page admin avant le lancement), IA en brouillon seulement, un statut par contact, par jour et par niveau, les 23 contacts publient. Détail : `docs/superpowers/specs/2026-12-10-NS-406-statuts-design.md`.
+
+## 2026-12-11 — Statuts : mots courants écartés (NS-406)
+
+Les 100 mots les plus fréquents de `mots.csv` ne sont jamais publiés en statut (trop basiques). Le seed ne les ajoute pas et archive ceux déjà en base (source « seed » encore validée). Choix du porteur du projet.

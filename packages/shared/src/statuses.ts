@@ -19,3 +19,16 @@ export const statusItemSchema = z.object({
 });
 
 export type StatusItemInput = z.infer<typeof statusItemSchema>;
+
+/** Un statut publié aujourd'hui par un contact, tel que `GET /statuses` le renvoie. */
+export type StatusListItem = {
+  postId: string;
+  agent: { slug: string; name: string; initials: string; accent: string };
+  kind: StatusItemInput['kind'];
+  headline: string;
+  bodyEn: string;
+  bodyFr: string;
+  /** Le jour de publication, `AAAA-MM-JJ` (UTC). */
+  day: string;
+  viewed: boolean;
+};

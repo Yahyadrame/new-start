@@ -3,7 +3,15 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import { toExpressions, toWords } from './noyau.js';
-import { readStatusFiles, saveStatusItems, seedStatusItems, toStatusItems } from './statuses.js';
+import {
+  archiveSeedItems,
+  COMMON_WORDS,
+  commonWordHashes,
+  readStatusFiles,
+  saveStatusItems,
+  seedStatusItems,
+  toStatusItems,
+} from './statuses.js';
 
 const head = 'kind,topic,agent,level,headline,bodyEn,bodyFr\n';
 const line = 'TIP,food,,B1,Tip,"Say please, always.","Dis toujours s’il te plaît."\n';
@@ -39,9 +47,20 @@ describe('seedStatusItems', () => {
 
   it('transforme tout `data/` en contenus valides et sans doublon', () => {
     expect([of('WORD').length, of('PRONUNCIATION').length, of('EXPRESSION').length]).toEqual([
-      1000, 391, 399,
+      900, 386, 399,
     ]);
     expect(new Set(items.map((i) => i.hash)).size).toBe(items.length);
+  });
+
+  it('écarte les 100 mots les plus courants, avec leur prononciation', () => {
+    const words = toWords(data('mots.csv'), data('accents.csv'));
+    const top = [...words].sort((a, b) => b.frequency - a.frequency).slice(0, COMMON_WORDS);
+    const texts = new Set(of('WORD').map((i) => i.bodyEn));
+    expect(top.some((w) => texts.has(w.text))).toBe(false);
+    expect(of('WORD')).toHaveLength(words.length - COMMON_WORDS);
+    const hashes = new Set(items.map((i) => i.hash));
+    expect(commonWordHashes(words).some((h) => hashes.has(h))).toBe(false);
+    expect(commonWordHashes(words).length).toBeGreaterThanOrEqual(COMMON_WORDS);
   });
 
   it('confie les scènes à leurs contacts, le reste à tous', () => {
@@ -85,5 +104,16 @@ describe('commande db:seed', () => {
       scripts: Record<string, string>;
     };
     expect(scripts['db:seed']).toMatch(/@newstart\/shared build.*prisma db seed/);
+  });
+});
+
+describe('archiveSeedItems', () => {
+  it("n'archive que les contenus du seed encore validés", async () => {
+    const updateMany = vi.fn().mockResolvedValue({ count: 3 });
+    await expect(archiveSeedItems({ statusItem: { updateMany } }, ['h1', 'h2'])).resolves.toBe(3);
+    expect(updateMany).toHaveBeenCalledWith({
+      where: { hash: { in: ['h1', 'h2'] }, source: 'seed', state: 'APPROVED' },
+      data: { state: 'ARCHIVED' },
+    });
   });
 });

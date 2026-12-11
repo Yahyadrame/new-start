@@ -53,41 +53,57 @@ const SCENE_AGENTS: Readonly<Record<string, readonly string[]>> = {
   Romance: ['maya', 'kofi'],
 };
 
-/** Les contenus déjà dans `data/` : mots, expressions et accent tonique. */
-export function seedStatusItems(words: WordRow[], expressions: ExpressionRow[]): StatusItemRow[] {
-  const item = (
-    kind: StatusItemInput['kind'],
-    headline: string,
-    bodyEn: string,
-    bodyFr: string,
-    agentSlug: string | null = null,
-  ): StatusItemRow => {
-    const parsed = statusItemSchema.parse({
-      kind,
-      topicSlug: null,
-      agentSlug,
-      level: null,
-      headline,
-      bodyEn,
-      bodyFr,
-    });
-    return { ...parsed, hash: statusHash(parsed) };
-  };
-  return [
-    ...words.map((w) => item('WORD', 'Mot du jour', w.text, w.translation)),
-    ...words
-      .filter((w) => w.stress)
-      .map((w) =>
-        item(
-          'PRONUNCIATION',
-          'Prononciation',
-          w.stress ?? '',
-          `« ${w.text} » : appuyez sur la syllabe en majuscules.`,
-        ),
+/** Les mots les plus courants (« the », « have »…) ne méritent pas un statut : on les écarte. */
+export const COMMON_WORDS = 100;
+
+const commonWords = (words: WordRow[]): WordRow[] =>
+  [...words].sort((a, b) => b.frequency - a.frequency).slice(0, COMMON_WORDS);
+
+const makeItem = (
+  kind: StatusItemInput['kind'],
+  headline: string,
+  bodyEn: string,
+  bodyFr: string,
+  agentSlug: string | null = null,
+): StatusItemRow => {
+  const parsed = statusItemSchema.parse({
+    kind,
+    topicSlug: null,
+    agentSlug,
+    level: null,
+    headline,
+    bodyEn,
+    bodyFr,
+  });
+  return { ...parsed, hash: statusHash(parsed) };
+};
+
+const wordItems = (words: WordRow[]): StatusItemRow[] => [
+  ...words.map((w) => makeItem('WORD', 'Mot du jour', w.text, w.translation)),
+  ...words
+    .filter((w) => w.stress)
+    .map((w) =>
+      makeItem(
+        'PRONUNCIATION',
+        'Prononciation',
+        w.stress ?? '',
+        `« ${w.text} » : appuyez sur la syllabe en majuscules.`,
       ),
+    ),
+];
+
+/** Empreintes des contenus des mots courants : ceux déjà en base doivent être archivés. */
+export const commonWordHashes = (words: WordRow[]): string[] =>
+  wordItems(commonWords(words)).map((i) => i.hash);
+
+/** Les contenus déjà dans `data/` : mots (sans les plus courants), expressions et accent tonique. */
+export function seedStatusItems(words: WordRow[], expressions: ExpressionRow[]): StatusItemRow[] {
+  const common = new Set(commonWords(words).map((w) => w.id));
+  return [
+    ...wordItems(words.filter((w) => !common.has(w.id))),
     ...expressions.map((e) => {
       const agents = SCENE_AGENTS[e.sceneType] ?? [];
-      return item(
+      return makeItem(
         'EXPRESSION',
         `${e.text} : ${e.meaningFr}`,
         e.example ?? e.text,
@@ -115,4 +131,13 @@ export async function saveStatusItems(
 ): Promise<number> {
   const data = items.map((i) => ({ ...i, source, state: 'APPROVED' as const }));
   return (await db.statusItem.createMany({ data, skipDuplicates: true })).count;
+}
+
+/** Archive les contenus venus du seed qui ne doivent plus être publiés ; ceux relus à la main restent. */
+export async function archiveSeedItems(
+  db: { statusItem: { updateMany(args: object): Promise<{ count: number }> } },
+  hashes: string[],
+): Promise<number> {
+  const where = { hash: { in: hashes }, source: 'seed', state: 'APPROVED' };
+  return (await db.statusItem.updateMany({ where, data: { state: 'ARCHIVED' } })).count;
 }
