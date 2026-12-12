@@ -15,6 +15,7 @@ function makeStore(over: Partial<AdminStatusesStore> = {}): AdminStatusesStore {
     list: vi.fn().mockResolvedValue({ items: [], total: 0 }),
     add: vi.fn().mockResolvedValue(2),
     setState: vi.fn().mockResolvedValue(true),
+    setStates: vi.fn().mockResolvedValue(3),
     log: vi.fn().mockResolvedValue(undefined),
     recentLogs: vi.fn().mockResolvedValue([]),
     ...over,
@@ -117,6 +118,28 @@ describe('AdminStatusesService.setState', () => {
       status: 404,
     });
     expect(store.log).not.toHaveBeenCalled();
+  });
+});
+
+describe('AdminStatusesService.setStates', () => {
+  it('change l’état du lot et le note en une seule ligne', async () => {
+    const store = makeStore();
+    const out = await new AdminStatusesService(store).setStates(
+      'a1',
+      ['i1', 'i2', 'i3'],
+      'APPROVED',
+    );
+    expect(out).toEqual({ updated: 3 });
+    expect(store.setStates).toHaveBeenCalledWith(['i1', 'i2', 'i3'], 'APPROVED');
+    expect(store.log).toHaveBeenCalledTimes(1);
+    expect(store.log).toHaveBeenCalledWith('a1', 'state', '3 entrées : APPROVED');
+  });
+
+  it('note ce qui a vraiment changé quand certaines entrées n’existent plus', async () => {
+    const store = makeStore({ setStates: vi.fn().mockResolvedValue(1) });
+    const out = await new AdminStatusesService(store).setStates('a1', ['i1', 'gone'], 'ARCHIVED');
+    expect(out).toEqual({ updated: 1 });
+    expect(store.log).toHaveBeenCalledWith('a1', 'state', '1 entrées : ARCHIVED');
   });
 });
 

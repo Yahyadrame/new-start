@@ -80,6 +80,21 @@ describe('PrismaAdminStatusesStore.setState', () => {
   });
 });
 
+describe('PrismaAdminStatusesStore.setStates', () => {
+  it('change l’état de toutes les entrées du lot et rend combien existent', async () => {
+    const updateMany = vi.fn().mockResolvedValue({ count: 2 });
+    const out = await make({ statusItem: { updateMany } }).setStates(
+      ['i1', 'i2', 'gone'],
+      'APPROVED',
+    );
+    expect(out).toBe(2);
+    expect(updateMany).toHaveBeenCalledWith({
+      where: { id: { in: ['i1', 'i2', 'gone'] } },
+      data: { state: 'APPROVED' },
+    });
+  });
+});
+
 describe('PrismaAdminStatusesStore, journal', () => {
   it('écrit une ligne avec la personne, l’action et le détail', async () => {
     const create = vi.fn().mockResolvedValue({});

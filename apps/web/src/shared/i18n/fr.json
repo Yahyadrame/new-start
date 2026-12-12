@@ -793,6 +793,15 @@
     "toDraft": "Remettre en brouillon",
     "actionFor": "{action} : {headline}",
     "saveError": "Le changement n'a pas été enregistré. Réessaie.",
+    "batch": {
+      "selectAll": "Tout sélectionner sur cette page",
+      "select": "Sélectionner : {body}",
+      "countOne": "1 sélectionnée",
+      "count": "{n} sélectionnées",
+      "approve": "Valider la sélection",
+      "archive": "Archiver la sélection",
+      "done": "{updated} entrées mises à jour."
+    },
     "import": {
       "title": "Importer un fichier",
       "hint": "Un fichier CSV, avec les colonnes kind, topic, agent, level, headline, bodyEn, bodyFr. Rien n'est ajouté si une ligne est invalide.",

@@ -14,6 +14,7 @@ const service = {
   logs: vi.fn().mockResolvedValue([]),
   importCsv: vi.fn().mockResolvedValue({ read: 2, added: 1 }),
   setState: vi.fn().mockResolvedValue(undefined),
+  setStates: vi.fn().mockResolvedValue({ updated: 2 }),
 };
 // « tok-<id> » est un jeton valide ; seul « tok-boss » est administrateur.
 const verifier = { verify: async (t: string) => (t.startsWith('tok-') ? t.slice(4) : null) };
@@ -45,6 +46,7 @@ describe('accès', () => {
     ['get', '/admin/statuses'],
     ['get', '/admin/statuses/log'],
     ['post', '/admin/statuses/import'],
+    ['patch', '/admin/statuses'],
     ['patch', `/admin/statuses/${id}`],
   ] as const)('%s %s : 401 sans jeton, 403 pour un compte ordinaire', async (method, url) => {
     const call = () => request(app.getHttpServer())[method](url);
@@ -55,6 +57,7 @@ describe('accès', () => {
     expect(service.list).not.toHaveBeenCalled();
     expect(service.importCsv).not.toHaveBeenCalled();
     expect(service.setState).not.toHaveBeenCalled();
+    expect(service.setStates).not.toHaveBeenCalled();
   });
 });
 
@@ -94,6 +97,32 @@ describe('POST /admin/statuses/import', () => {
   });
   it('documente la limite de taille', () => {
     expect(CSV_LIMIT).toBe('2mb');
+  });
+});
+
+describe('PATCH /admin/statuses (lot)', () => {
+  it('change l’état du lot et rend le nombre d’entrées touchées', async () => {
+    const res = await request(app.getHttpServer())
+      .patch('/admin/statuses')
+      .set(admin)
+      .send({ ids: [id], state: 'APPROVED' });
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ updated: 2 });
+    expect(service.setStates).toHaveBeenCalledWith('boss', [id], 'APPROVED');
+  });
+
+  it('refuse un lot vide ou un faux identifiant (400)', async () => {
+    const empty = await request(app.getHttpServer())
+      .patch('/admin/statuses')
+      .set(admin)
+      .send({ ids: [], state: 'APPROVED' });
+    expect(empty.status).toBe(400);
+    const bad = await request(app.getHttpServer())
+      .patch('/admin/statuses')
+      .set(admin)
+      .send({ ids: ['abc'], state: 'APPROVED' });
+    expect(bad.status).toBe(400);
+    expect(service.setStates).not.toHaveBeenCalled();
   });
 });
 

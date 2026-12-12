@@ -11,7 +11,7 @@ import {
   Query,
   UseGuards,
 } from '@nestjs/common';
-import { adminStatusesQuery, adminStatusState } from '@newstart/shared';
+import { adminStatusBatch, adminStatusesQuery, adminStatusState } from '@newstart/shared';
 import { AccessGuard, CurrentUserId } from '../../../shared/auth/access.guard.js';
 import { AdminGuard } from '../../../shared/auth/admin.guard.js';
 import { parseBody } from '../../../shared/http/validate.js';
@@ -39,6 +39,13 @@ export class AdminStatusesController {
   @Post('import')
   import(@CurrentUserId() userId: string, @Body() body: unknown) {
     return this.admin.importCsv(userId, body);
+  }
+
+  /** Relecture par lots : le même état pour jusqu'à 50 entrées. Rend `{ updated }`. */
+  @Patch()
+  setStates(@CurrentUserId() userId: string, @Body() body: unknown) {
+    const { ids, state } = parseBody(adminStatusBatch, body);
+    return this.admin.setStates(userId, ids, state);
   }
 
   /** Valide, remet en brouillon ou archive une entrée. */

@@ -5,6 +5,7 @@ import {
   fetchAdminStatuses,
   importStatuses,
   setStatusItemState,
+  setStatusItemsState,
 } from './admin-statuses-api';
 
 afterEach(() => vi.unstubAllGlobals());
@@ -101,6 +102,26 @@ describe('setStatusItemState', () => {
     vi.stubGlobal('fetch', fail(404));
     await expect(setStatusItemState('tok', 'i1', 'ARCHIVED')).rejects.toMatchObject({
       status: 404,
+    });
+  });
+});
+
+describe('setStatusItemsState', () => {
+  it('envoie les identifiants et l’état en un seul PATCH', async () => {
+    const fetchMock = ok({ updated: 2 });
+    vi.stubGlobal('fetch', fetchMock);
+    expect(await setStatusItemsState('tok', ['i1', 'i2'], 'APPROVED')).toEqual({ updated: 2 });
+    expect(fetchMock).toHaveBeenCalledWith('/api/admin/statuses', {
+      method: 'PATCH',
+      headers: { ...auth, 'content-type': 'application/json' },
+      body: '{"ids":["i1","i2"],"state":"APPROVED"}',
+    });
+  });
+
+  it('lève quand l’API refuse', async () => {
+    vi.stubGlobal('fetch', fail(400));
+    await expect(setStatusItemsState('tok', ['i1'], 'APPROVED')).rejects.toMatchObject({
+      status: 400,
     });
   });
 });
