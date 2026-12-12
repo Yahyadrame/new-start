@@ -14,6 +14,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { QuotedMessage } from './quoted-message';
+import { StatusQuote } from './status-quote';
 import { formatHour } from './chats-format';
 
 const c = fr.conversation;
@@ -403,6 +404,9 @@ export function MessageBubble({
         >
           {message.replyTo && (
             <QuotedMessage quote={message.replyTo} agentName={agentName} onDark={mine} />
+          )}
+          {message.statusReply && (
+            <StatusQuote status={message.statusReply} agentName={agentName} onDark={mine} />
           )}
           {isPhoto && <Photo url={media.url} />}
           {media?.kind === 'AUDIO' ? (

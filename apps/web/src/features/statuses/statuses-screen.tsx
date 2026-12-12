@@ -76,7 +76,12 @@ export function StatusesScreen() {
       // Les annonces sont un plus : si elles ne chargent pas, les statuts restent lisibles.
       void fetchAnnouncements(session.accessToken).then(setAnnouncements, () => undefined);
       try {
-        setItems(await fetchStatuses(session.accessToken));
+        const list = await fetchStatuses(session.accessToken);
+        setItems(list);
+        // Venu de la citation d'une discussion : ouvre directement ce statut.
+        const wanted = new URLSearchParams(window.location.search).get('post');
+        const start = list.findIndex((s) => s.postId === wanted);
+        if (start >= 0) setViewing({ queue: list, start });
       } catch {
         setError(true);
       }

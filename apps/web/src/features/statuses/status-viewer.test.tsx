@@ -100,10 +100,11 @@ describe('StatusViewer', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  it('répond dans la discussion du contact', () => {
+  it('propose de répondre sans quitter le statut', () => {
     show();
-    const reply = screen.getByRole('link', { name: t.reply.replace('{name}', 'Jade') });
-    expect(reply.getAttribute('href')).toBe('/chats/jade');
+    const input = screen.getByRole('textbox', { name: t.reply.replace('{name}', 'Jade') });
+    fireEvent.keyDown(input, { key: 'ArrowRight' });
+    expect(screen.getByText('borrow')).toBeTruthy();
   });
 
   it('ne rend rien si le point de départ n’existe pas', () => {
