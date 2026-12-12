@@ -316,3 +316,12 @@ Pour promouvoir un compte : `pnpm --filter @newstart/api admin:role <e-mail ou n
 ### 2026-12-12 : génération IA des statuts (NS-406, PR11)
 
 Choix du porteur du projet : un bouton dans l'admin (thème, niveau, nombre, 20 au plus par clic), avec l'IA gratuite déjà branchée (Groq, secours Gemini). Chaque brouillon passe par un second contrôle IA (anglais, niveau) avant d'être enregistré. Tout reste en brouillon jusqu'à la validation par l'équipe ; les doublons de la banque sont écartés. Pas de tâche planifiée avant le lancement.
+
+### 2026-12-12 : identité des contacts et professeurs (NS-407, NS-408)
+
+Choix du porteur du projet :
+
+- Noms : titre anglais quand le métier en a un (Coach, Chef, Dr., Guide) suivi d'un prénom court ; les amis et collègues gardent un prénom seul. Les slugs déjà en base ne changent jamais. Jade, Sam, Leo et Mrs. Carter gardent leur nom (série).
+- Spécialité visible : icône Lucide par thème, rôle affiché dans l'en-tête de conversation, petit badge dans Explorer. Pas d'emojis.
+- Professeurs : nouveau thème « Cours d'anglais » (grammaire, vocabulaire, conjugaison, nombres et heure, prononciation).
+- Langue des explications : en A2 et B1, la règle en français et les exemples en anglais ; à partir de B2, tout en anglais simple.

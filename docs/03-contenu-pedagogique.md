@@ -82,14 +82,14 @@ Chaque contact est une fiche en base (`Agent`), modifiable sans redéploiement.
 | sam      | Sam           | Quotidien · Café          | Poli, britannique     | Morning! The usual, or something new today?                                                                |
 | leo      | Leo           | Quotidien · Débat         | Ironique, compétitif  | So, new guy. You really think you can beat me at Friday's presentation?                                    |
 | carter   | Mrs. Carter   | Pro · Bourse              | Formel                | Good morning, and thank you for applying to our scholarship program. Could you briefly introduce yourself? |
-| emma     | Emma Lin      | Pro · Recrutement         | Professionnel         | Hi, thanks for joining the call! Can you tell me a little about your experience?                           |
-| daniel   | Daniel Ross   | Business · Vente          | Persuasif             | Hi there! Looking for a new laptop? We have a great deal today.                                            |
+| emma     | Emma      | Pro · Recrutement         | Professionnel         | Hi, thanks for joining the call! Can you tell me a little about your experience?                           |
+| daniel   | Daniel   | Business · Vente          | Persuasif             | Hi there! Looking for a new laptop? We have a great deal today.                                            |
 | grant    | Officer Grant | Voyage · Aéroport         | Officiel, bref        | Good afternoon. Passport, please. What's the purpose of your visit?                                        |
-| maya     | Maya Reed     | Amour · Conseil de couple | Bienveillant          | Hi! What would you like to talk about today: dating, friendship, or feelings?                              |
-| kofi     | Kofi Owusu    | Amour · Ami confident     | Chaleureux            | Hey friend! How was your day, really?                                                                      |
-| marcus   | Marcus        | Sport · Football          | Enthousiaste          | Did you watch the game last night? What a nail-biter!                                                      |
-| nina     | Nina Shah     | Actualité                 | Journalistique, clair | Big news today. Want me to explain it in simple English?                                                   |
-| prof-ade | Prof. Adeyemi | Études                    | Pédagogue             | Welcome to class! What are you studying these days?                                                        |
+| maya     | Maya     | Amour · Conseil de couple | Bienveillant          | Hi! What would you like to talk about today: dating, friendship, or feelings?                              |
+| kofi     | Kofi    | Amour · Ami confident     | Chaleureux            | Hey friend! How was your day, really?                                                                      |
+| marcus   | Coach Marcus        | Sport · Football          | Enthousiaste          | Did you watch the game last night? What a nail-biter!                                                      |
+| nina     | Nina     | Actualité                 | Journalistique, clair | Big news today. Want me to explain it in simple English?                                                   |
+| prof-ade | Prof. Ade | Études                    | Pédagogue             | Welcome to class! What are you studying these days?                                                        |
 
 Objectif de catalogue au lancement : 5 à 9 contacts par thème (voir l'écran « Explorer les thèmes »). Les fiches suivantes sont créées par un ticket de contenu, sur le même modèle.
 
