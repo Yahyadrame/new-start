@@ -55,6 +55,20 @@ describe('PrismaAgentReplyStore.context', () => {
     expect(context?.agent.style).toMatch(/no slang/);
   });
 
+  it('passe en mode professeur pour les contacts du thème « english »', async () => {
+    const { db, store } = fake();
+    const agent = { ...found.conversation.agent, topic: { slug: 'english' } };
+    db.message.findFirst.mockResolvedValue({
+      ...found,
+      conversation: { ...found.conversation, agent },
+    });
+    db.message.findMany.mockResolvedValue([]);
+    db.contactVariant.findUnique.mockResolvedValue(null);
+    const context = await store.context('c1', 'm1');
+    expect(context?.teaching).toBe(true);
+    expect(context?.agent).not.toHaveProperty('topic');
+  });
+
   it('ignore un réglage inconnu en base', async () => {
     const { db, store } = fake();
     db.message.findFirst.mockResolvedValue(found);

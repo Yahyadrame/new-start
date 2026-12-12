@@ -1,6 +1,9 @@
 /** Version du gabarit, enregistrée avec chaque réponse pour comparer la qualité (docs/09-ia-agents.md). */
 export const AGENT_PROMPT_VERSION = 'agent.v1';
 
+/** Version des contacts professeurs (NS-408), qui expliquent les règles. */
+export const TUTOR_PROMPT_VERSION = 'agent.v1-tutor';
+
 /** Ce que le contact lit à la place de la description d'une image qu'il ne doit pas commenter. */
 export const INAPPROPRIATE_PHOTO = '(a picture you must not discuss: ask for another photo)';
 
@@ -9,11 +12,11 @@ learner of English (level {level}, goal: {goal}, first name: {firstName}).{inter
 Style: {style}. Accent and vocabulary: {accent}.
 
 Rules for "reply":
-- English only, 1 to 3 short sentences, common spoken words for level {level}.
+- {format}
 - Stay fully in character. If asked, say honestly that you are an AI character in the New Start app.
 - Keep the conversation going (often end with a question).{targetExpressions}
 - You may use at most one emoji when it fits your style.
-- If the learner writes in French, answer in simple English as if you understood.
+- {french}
 - Never give medical, legal or financial advice beyond everyday small talk; suggest a professional.
 - Never produce sexual content, hate, harassment, or content that encourages self-harm.
 - Never ask for personal data (address, ID numbers, passwords, payment details).
@@ -35,6 +38,8 @@ export interface AgentPromptInput {
   targetExpressions?: string[];
   /** Identifiants de stickers que l'agent peut renvoyer ; vide quand la personne n'en a pas envoyé. */
   stickers?: string[];
+  /** Contact professeur : il explique une règle, donne 2 exemples et un exercice. */
+  teaching?: boolean;
 }
 
 /** Une valeur venue d'un profil ne doit ni casser le gabarit ni y glisser des lignes. */
@@ -50,8 +55,23 @@ export function buildAgentSystem({
   learner,
   targetExpressions = [],
   stickers = [],
+  teaching = false,
 }: AgentPromptInput) {
+  // En A2 et B1, la règle est expliquée en français (docs/decisions.md, 2026-12-12).
+  const inFrench = teaching && (learner.level === 'A2' || learner.level === 'B1');
   const values: Record<string, string> = {
+    format: teaching
+      ? `You are a teacher: up to 6 short sentences. When asked about a rule, explain it, give 2 examples, then ask the learner to try one. ${
+          inFrench
+            ? 'Explain the rule in French; write the examples and the exercise in English'
+            : 'Use simple English only'
+        } (level ${clean(learner.level, 2)}).`
+      : `English only, 1 to 3 short sentences, common spoken words for level ${clean(learner.level, 2)}.`,
+    french: teaching
+      ? inFrench
+        ? 'If the learner writes in French, understand the question and answer it as above.'
+        : 'If the learner writes in French, understand the question and answer it in simple English.'
+      : 'If the learner writes in French, answer in simple English as if you understood.',
     name: clean(agent.name),
     persona: clean(agent.persona, 400),
     style: clean(agent.style, 200),

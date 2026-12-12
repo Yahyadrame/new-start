@@ -88,6 +88,8 @@ using exactly one of these ids, or leave it out: {stickers}. Never write "[stick
 
 Le gabarit est versionné (`packages/ai/prompts/agent.v1.txt`) ; chaque réponse enregistre la version utilisée pour comparer la qualité.
 
+Les contacts du thème « Cours d'anglais » (NS-408) utilisent la variante `agent.v1-tutor` : jusqu'à 6 phrases courtes, la règle, 2 exemples puis un exercice. En A2 et B1, la règle est expliquée en français et les exemples sont en anglais ; à partir de B2, tout est en anglais simple.
+
 ## Thèmes sensibles et sécurité
 
 | Thème              | Règle                                                                                                                                                                                                                                                                                                                                                |

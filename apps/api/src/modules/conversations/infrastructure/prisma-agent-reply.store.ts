@@ -34,6 +34,9 @@ const promptText = (row: {
   return row.sticker ? `[sticker] ${row.text}` : row.text;
 };
 
+/** Thème dont les contacts enseignent les règles (NS-408). */
+const TEACHER_TOPIC = 'english';
+
 @Injectable()
 export class PrismaAgentReplyStore implements AgentReplyStore {
   constructor(@Inject(PrismaService) private readonly db: PrismaService) {}
@@ -52,7 +55,15 @@ export class PrismaAgentReplyStore implements AgentReplyStore {
           select: {
             userId: true,
             agentId: true,
-            agent: { select: { name: true, persona: true, style: true, accent: true } },
+            agent: {
+              select: {
+                name: true,
+                persona: true,
+                style: true,
+                accent: true,
+                topic: { select: { slug: true } },
+              },
+            },
             user: { select: { firstName: true, level: true, goal: true, interests: true } },
           },
         },
@@ -93,7 +104,8 @@ export class PrismaAgentReplyStore implements AgentReplyStore {
     );
     const stickerReceived = Boolean(rows.at(-1)?.sticker);
     const photoReceived = rows.at(-1)?.kind === 'IMAGE';
-    const { agent, user, userId, agentId } = message.conversation;
+    const { user, userId, agentId } = message.conversation;
+    const { topic, ...agent } = message.conversation.agent;
     const variant = await this.db.contactVariant.findUnique({
       where: { userId_agentId: { userId, agentId } },
       select: { tone: true, difficulty: true },
@@ -105,6 +117,7 @@ export class PrismaAgentReplyStore implements AgentReplyStore {
         history,
         ...(stickerReceived && { stickerReceived }),
         ...(photoReceived && { photoReceived }),
+        ...(topic?.slug === TEACHER_TOPIC && { teaching: true }),
       },
       parseVariant(variant),
     );
