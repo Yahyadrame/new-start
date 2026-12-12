@@ -89,6 +89,22 @@ export async function signedIn(page: Page) {
     r.fulfill(json([{ slug: 'travel', nameFr: 'Voyage', agentCount: 1 }])),
   );
   await page.route('**/api/agents*', (r) => r.fulfill(json([{ ...jade, topic: null }])));
+  await page.route('**/api/statuses', (r) =>
+    r.fulfill(
+      json([
+        {
+          postId: 'p1',
+          agent: { slug: 'jade', name: 'Jade', initials: 'J', accent: 'en-US' },
+          kind: 'WORD',
+          headline: 'Mot du jour',
+          bodyEn: 'borrow',
+          bodyFr: 'emprunter',
+          day: '2026-12-12',
+          viewed: false,
+        },
+      ]),
+    ),
+  );
   await page.route('**/api/notifications/unread-count', (r) => r.fulfill(json({ count: 2 })));
   await page.route('**/api/notifications', (r) =>
     r.fulfill(
