@@ -67,6 +67,18 @@ describe('PrismaAdminStatusesStore.add', () => {
   });
 });
 
+describe('PrismaAdminStatusesStore.addDrafts', () => {
+  it('ajoute avec la source « ai », en brouillon, sans doublon', async () => {
+    const createMany = vi.fn().mockResolvedValue({ count: 2 });
+    const item = { kind: 'TIP', headline: 'T', bodyEn: 'a', bodyFr: 'b', hash: 'h' };
+    expect(await make({ statusItem: { createMany } }).addDrafts([item] as never)).toBe(2);
+    expect(createMany).toHaveBeenCalledWith({
+      data: [{ ...item, source: 'ai', state: 'DRAFT' }],
+      skipDuplicates: true,
+    });
+  });
+});
+
 describe('PrismaAdminStatusesStore.setState', () => {
   it('rend vrai si l’entrée existe, faux sinon', async () => {
     const updateMany = vi

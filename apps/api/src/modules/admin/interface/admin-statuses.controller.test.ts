@@ -7,6 +7,7 @@ import { ADMIN_LOOKUP, AdminGuard } from '../../../shared/auth/admin.guard.js';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { CSV_LIMIT, useCsvBody } from '../../../shared/http/csv-body.js';
 import { AdminStatusesService } from '../application/admin-statuses.js';
+import { StatusGenerator } from '../application/status-generator.js';
 import { AdminStatusesController } from './admin-statuses.controller.js';
 
 const service = {
@@ -16,6 +17,7 @@ const service = {
   setState: vi.fn().mockResolvedValue(undefined),
   setStates: vi.fn().mockResolvedValue({ updated: 2 }),
 };
+const generator = { generate: vi.fn().mockResolvedValue({ asked: 5, kept: 4, added: 4 }) };
 // « tok-<id> » est un jeton valide ; seul « tok-boss » est administrateur.
 const verifier = { verify: async (t: string) => (t.startsWith('tok-') ? t.slice(4) : null) };
 const lookup = { isAdmin: async (id: string) => id === 'boss' };
@@ -27,6 +29,7 @@ beforeAll(async () => {
     controllers: [AdminStatusesController],
     providers: [
       { provide: AdminStatusesService, useValue: service },
+      { provide: StatusGenerator, useValue: generator },
       { provide: ACCESS_VERIFIER, useValue: verifier },
       { provide: ADMIN_LOOKUP, useValue: lookup },
       AccessGuard,
@@ -46,6 +49,7 @@ describe('accès', () => {
     ['get', '/admin/statuses'],
     ['get', '/admin/statuses/log'],
     ['post', '/admin/statuses/import'],
+    ['post', '/admin/statuses/generate'],
     ['patch', '/admin/statuses'],
     ['patch', `/admin/statuses/${id}`],
   ] as const)('%s %s : 401 sans jeton, 403 pour un compte ordinaire', async (method, url) => {
@@ -147,5 +151,33 @@ describe('PATCH /admin/statuses/:id', () => {
       .set(admin)
       .send({ state: 'ARCHIVED' });
     expect(badId.status).toBe(400);
+  });
+});
+
+describe('POST /admin/statuses/generate', () => {
+  const body = { kind: 'WORD', topicSlug: 'tech', level: 'B1', count: 5 };
+
+  it('lance la génération pour un administrateur', async () => {
+    const res = await request(app.getHttpServer())
+      .post('/admin/statuses/generate')
+      .set(admin)
+      .send(body);
+    expect(res.status).toBe(201);
+    expect(res.body).toEqual({ asked: 5, kept: 4, added: 4 });
+    expect(generator.generate).toHaveBeenCalledWith('boss', body);
+  });
+
+  it.each([
+    { ...body, count: 21 },
+    { ...body, count: 0 },
+    { ...body, topicSlug: 'inconnu' },
+    { ...body, level: 'Z9' },
+  ])('refuse un corps invalide (400)', async (bad) => {
+    const res = await request(app.getHttpServer())
+      .post('/admin/statuses/generate')
+      .set(admin)
+      .send(bad);
+    expect(res.status).toBe(400);
+    expect(generator.generate).not.toHaveBeenCalled();
   });
 });

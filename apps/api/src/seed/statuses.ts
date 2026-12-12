@@ -117,7 +117,7 @@ export function seedStatusItems(words: WordRow[], expressions: ExpressionRow[]):
 export type StatusDb = {
   statusItem: {
     createMany(args: {
-      data: (StatusItemRow & { source: string; state: 'APPROVED' })[];
+      data: (StatusItemRow & { source: string; state: 'APPROVED' | 'DRAFT' })[];
       skipDuplicates: true;
     }): Promise<{ count: number }>;
   };
@@ -127,9 +127,10 @@ export type StatusDb = {
 export async function saveStatusItems(
   db: StatusDb,
   items: StatusItemRow[],
-  source: 'seed' | 'csv' | 'admin',
+  source: 'seed' | 'csv' | 'admin' | 'ai',
+  state: 'APPROVED' | 'DRAFT' = 'APPROVED',
 ): Promise<number> {
-  const data = items.map((i) => ({ ...i, source, state: 'APPROVED' as const }));
+  const data = items.map((i) => ({ ...i, source, state }));
   return (await db.statusItem.createMany({ data, skipDuplicates: true })).count;
 }
 

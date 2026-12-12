@@ -822,6 +822,7 @@
       "empty": "Aucune action pour le moment.",
       "import": "Import",
       "state": "Changement d'état",
+      "generate": "Génération IA",
       "unknown": "Compte supprimé"
     },
     "announcements": {

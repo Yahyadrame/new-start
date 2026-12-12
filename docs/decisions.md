@@ -312,3 +312,7 @@ Les 100 mots les plus fréquents de `mots.csv` ne sont jamais publiés en statut
 Choix du porteur du projet : un rôle en base (`USER` ou `ADMIN`) sur le compte, plutôt qu'une liste d'e-mails en variable. Une commande promeut un compte. La PR « admin » se coupe en deux : le rôle et la garde d'accès d'abord, la page admin ensuite.
 
 Pour promouvoir un compte : `pnpm --filter @newstart/api admin:role <e-mail ou numéro> [admin|user]`, avec `DATABASE_URL` pointant vers la base voulue. Les routes réservées s'écrivent `@UseGuards(AccessGuard, AdminGuard)` et répondent 403 `FORBIDDEN` aux autres comptes.
+
+### 2026-12-12 : génération IA des statuts (NS-406, PR11)
+
+Choix du porteur du projet : un bouton dans l'admin (thème, niveau, nombre, 20 au plus par clic), avec l'IA gratuite déjà branchée (Groq, secours Gemini). Chaque brouillon passe par un second contrôle IA (anglais, niveau) avant d'être enregistré. Tout reste en brouillon jusqu'à la validation par l'équipe ; les doublons de la banque sont écartés. Pas de tâche planifiée avant le lancement.

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { INTEREST_TOPIC } from './signup.js';
 
 export const STATUS_KINDS = ['WORD', 'EXPRESSION', 'GRAMMAR', 'PRONUNCIATION', 'TIP'] as const;
 
@@ -73,7 +74,7 @@ export type AdminLogItem = {
   id: string;
   /** Prénom de la personne, ou null si son compte n'existe plus. */
   admin: string | null;
-  action: 'import' | 'state';
+  action: 'import' | 'state' | 'generate';
   detail: string;
   createdAt: string;
 };
@@ -96,3 +97,18 @@ export const announcementInput = z.object({
   endsAt: z.iso.datetime().nullish(),
 });
 export type AnnouncementInput = z.infer<typeof announcementInput>;
+
+/** Les thèmes proposés pour générer des brouillons (ceux des centres d'intérêt). */
+export const GENERATE_TOPICS = [...new Set(Object.values(INTEREST_TOPIC))] as [string, ...string[]];
+
+/** Combien de brouillons au plus par génération (quota gratuit des fournisseurs IA). */
+export const GENERATE_MAX = 20;
+
+/** Corps de `POST /admin/statuses/generate`. Sans thème : contenu général. */
+export const adminStatusGenerate = z.object({
+  kind: z.enum(STATUS_KINDS),
+  topicSlug: z.enum(GENERATE_TOPICS).nullable(),
+  level: z.enum(['A1', 'A2', 'B1', 'B2', 'C1', 'C2']),
+  count: z.number().int().min(1).max(GENERATE_MAX),
+});
+export type AdminStatusGenerate = z.infer<typeof adminStatusGenerate>;

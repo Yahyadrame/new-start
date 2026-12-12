@@ -50,6 +50,10 @@ export class PrismaAdminStatusesStore implements AdminStatusesStore {
     return saveStatusItems(this.db, items, 'admin');
   }
 
+  addDrafts(items: StatusItemRow[]): Promise<number> {
+    return saveStatusItems(this.db, items, 'ai', 'DRAFT');
+  }
+
   async setState(id: string, state: StatusState): Promise<boolean> {
     const { count } = await this.db.statusItem.updateMany({ where: { id }, data: { state } });
     return count > 0;

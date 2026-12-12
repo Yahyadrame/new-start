@@ -81,6 +81,13 @@ describe('saveStatusItems', () => {
       skipDuplicates: true,
     });
   });
+
+  it('peut enregistrer des brouillons venus de l’IA', async () => {
+    const createMany = vi.fn().mockResolvedValue({ count: 1 });
+    const items = toStatusItems(head + line);
+    await saveStatusItems({ statusItem: { createMany } }, items, 'ai', 'DRAFT');
+    expect(createMany.mock.calls[0]?.[0].data[0]).toMatchObject({ source: 'ai', state: 'DRAFT' });
+  });
 });
 
 describe('readStatusFiles', () => {
