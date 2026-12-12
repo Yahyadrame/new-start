@@ -8,6 +8,7 @@ import { AuthModule } from './modules/auth/auth.module.js';
 import { CatalogModule } from './modules/catalog/catalog.module.js';
 import { GamesModule } from './modules/games/games.module.js';
 import { NotificationsModule } from './modules/notifications/notifications.module.js';
+import { StatusesModule } from './modules/statuses/statuses.module.js';
 import { PlansModule } from './modules/plans/plans.module.js';
 import { ProgressModule } from './modules/progress/progress.module.js';
 import { NotebookModule } from './modules/notebook/notebook.module.js';
@@ -54,6 +55,7 @@ import { PrismaModule } from './shared/prisma/prisma.module.js';
     ProgressModule,
     SeriesModule,
     NotificationsModule,
+    StatusesModule,
   ],
   // Sans Sentry.init, le filtre renvoie les erreurs comme Nest le fait déjà : rien n'est envoyé.
   providers: [{ provide: APP_FILTER, useClass: SentryGlobalFilter }],

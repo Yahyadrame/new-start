@@ -5,7 +5,13 @@ import { PrismaClient } from '../generated/prisma/client.js';
 import { parseEnv } from '../config/env.js';
 import { seedCatalogue } from './catalogue.js';
 import { seedNoyau, toExpressions, toWords } from './noyau.js';
-import { readStatusFiles, saveStatusItems, seedStatusItems } from './statuses.js';
+import {
+  archiveSeedItems,
+  commonWordHashes,
+  readStatusFiles,
+  saveStatusItems,
+  seedStatusItems,
+} from './statuses.js';
 
 const read = (name: string) =>
   readFileSync(new URL(`../../../../data/${name}`, import.meta.url), 'utf8');
@@ -22,8 +28,9 @@ try {
   console.log(`Noyau chargé : ${n.words} mots, ${n.expressions} expressions`);
   const c = await seedCatalogue(db, read('catalogue.json'));
   console.log(`Catalogue chargé : ${c.topics} thèmes, ${c.agents} contacts`);
+  const words = toWords(read('mots.csv'), read('accents.csv'));
   const statuses = seedStatusItems(
-    toWords(read('mots.csv'), read('accents.csv')),
+    words,
     toExpressions(read('expressions.csv'), read('exemples.csv')),
   );
   const files = readStatusFiles(
@@ -31,7 +38,8 @@ try {
   );
   const added =
     (await saveStatusItems(db, statuses, 'seed')) + (await saveStatusItems(db, files, 'csv'));
-  console.log(`Statuts : ${added} nouveaux contenus`);
+  const archived = await archiveSeedItems(db, commonWordHashes(words));
+  console.log(`Statuts : ${added} nouveaux contenus, ${archived} mots courants archivés`);
 } finally {
   await db.$disconnect();
 }
