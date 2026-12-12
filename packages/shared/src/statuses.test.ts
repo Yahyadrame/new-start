@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  adminStatusGenerate,
   announcementInput,
   ADMIN_PAGE_SIZE,
   adminStatusBatch,
@@ -103,5 +104,21 @@ describe('announcementInput', () => {
     expect(announcementInput.safeParse({ title: 'S', body: 'T', endsAt: 'demain' }).success).toBe(
       false,
     );
+  });
+});
+
+describe('adminStatusGenerate', () => {
+  const ok = { kind: 'WORD', topicSlug: 'tech', level: 'B1', count: 20 };
+
+  it('accepte un thème du catalogue ou aucun thème, jusqu’à 20 brouillons', () => {
+    expect(adminStatusGenerate.safeParse(ok).success).toBe(true);
+    expect(adminStatusGenerate.safeParse({ ...ok, topicSlug: null }).success).toBe(true);
+  });
+
+  it('refuse un thème inconnu, un niveau inconnu ou un nombre hors limites', () => {
+    expect(adminStatusGenerate.safeParse({ ...ok, topicSlug: 'zzz' }).success).toBe(false);
+    expect(adminStatusGenerate.safeParse({ ...ok, level: 'Z9' }).success).toBe(false);
+    expect(adminStatusGenerate.safeParse({ ...ok, count: 21 }).success).toBe(false);
+    expect(adminStatusGenerate.safeParse({ ...ok, count: 0 }).success).toBe(false);
   });
 });

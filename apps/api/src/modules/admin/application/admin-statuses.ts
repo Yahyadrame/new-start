@@ -23,6 +23,8 @@ export interface AdminStatusesStore {
   }): Promise<Pick<AdminStatusesPage, 'items' | 'total'>>;
   /** Ajoute les nouveautés, validées d'office ; rend combien sont nouvelles. */
   add(items: StatusItemRow[]): Promise<number>;
+  /** Ajoute des brouillons (source « ai ») ; rend combien sont nouveaux. */
+  addDrafts(items: StatusItemRow[]): Promise<number>;
   /** Faux si l'entrée n'existe pas. */
   setState(id: string, state: StatusState): Promise<boolean>;
   /** Change l'état de plusieurs entrées ; rend combien existent. */

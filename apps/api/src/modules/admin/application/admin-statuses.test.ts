@@ -14,6 +14,7 @@ function makeStore(over: Partial<AdminStatusesStore> = {}): AdminStatusesStore {
     counts: vi.fn().mockResolvedValue({ DRAFT: 1, APPROVED: 5, ARCHIVED: 2 }),
     list: vi.fn().mockResolvedValue({ items: [], total: 0 }),
     add: vi.fn().mockResolvedValue(2),
+    addDrafts: vi.fn().mockResolvedValue(2),
     setState: vi.fn().mockResolvedValue(true),
     setStates: vi.fn().mockResolvedValue(3),
     log: vi.fn().mockResolvedValue(undefined),
