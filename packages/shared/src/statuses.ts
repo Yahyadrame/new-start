@@ -32,3 +32,39 @@ export type StatusListItem = {
   day: string;
   viewed: boolean;
 };
+
+export const STATUS_STATES = ['DRAFT', 'APPROVED', 'ARCHIVED'] as const;
+export type StatusState = (typeof STATUS_STATES)[number];
+
+/** Combien d'entrées par état dans la banque (écran admin). */
+export type StatusCounts = Record<StatusState, number>;
+
+/** Une entrée de la banque, telle que l'admin la lit. */
+export type AdminStatusItem = StatusItemInput & {
+  id: string;
+  source: string;
+  state: StatusState;
+};
+
+/** Paramètres de `GET /admin/statuses` : un filtre d'état, une recherche, la page (50 par page). */
+export const adminStatusesQuery = z.object({
+  state: z.enum(STATUS_STATES).optional(),
+  q: z.string().trim().max(80).optional(),
+  page: z.coerce.number().int().min(1).max(10_000).default(1),
+});
+export type AdminStatusesQuery = z.infer<typeof adminStatusesQuery>;
+
+/** Corps de `PATCH /admin/statuses/:id`. */
+export const adminStatusState = z.object({ state: z.enum(STATUS_STATES) });
+
+export type AdminStatusesPage = { items: AdminStatusItem[]; total: number; counts: StatusCounts };
+
+/** Une ligne du journal des actions de l'équipe. */
+export type AdminLogItem = {
+  id: string;
+  /** Prénom de la personne, ou null si son compte n'existe plus. */
+  admin: string | null;
+  action: 'import' | 'state';
+  detail: string;
+  createdAt: string;
+};

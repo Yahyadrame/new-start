@@ -94,6 +94,7 @@ model User {
   pushSubscriptions PushSubscription[]
   episodes          EpisodeProgress[]
   statusViews       StatusView[]
+  adminLogs         AdminLog[]
 }
 
 model AuthIdentity {
@@ -497,4 +498,17 @@ model Announcement {
   endsAt    DateTime?
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
+}
+
+// Journal des actions de l'équipe sur la banque de statuts (NS-406).
+model AdminLog {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  userId    String?  @db.Uuid
+  action    String // "import" ou "state"
+  detail    String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
 }

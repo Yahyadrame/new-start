@@ -32,7 +32,7 @@ import { AuthController } from './interface/auth.controller.js';
 @Global()
 @Module({
   controllers: [AuthController],
-  exports: [ACCESS_VERIFIER, AccessGuard, AdminGuard],
+  exports: [ACCESS_VERIFIER, AccessGuard, ADMIN_LOOKUP, AdminGuard],
   providers: [
     { provide: OTP_STORE, useClass: PrismaOtpStore },
     // ponytail: sans OTP_SECRET, clé tirée au démarrage (les codes en attente tombent au redémarrage,

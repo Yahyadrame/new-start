@@ -127,7 +127,7 @@ export type StatusDb = {
 export async function saveStatusItems(
   db: StatusDb,
   items: StatusItemRow[],
-  source: 'seed' | 'csv',
+  source: 'seed' | 'csv' | 'admin',
 ): Promise<number> {
   const data = items.map((i) => ({ ...i, source, state: 'APPROVED' as const }));
   return (await db.statusItem.createMany({ data, skipDuplicates: true })).count;
