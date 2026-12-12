@@ -75,5 +75,5 @@ _Maquette retenue (2026-11-29) : liste puis plein écran, écran 18 de `docs/05`
 
 ## NS-714 — Compte officiel « New Start » · M
 
-- [ ] PR1 : `GET /announcements/feed` et `POST /announcements/read` (colonne `User.announcementsReadAt`, migration additive ; les annonces antérieures au compte ne comptent pas comme non lues).
-- [ ] PR2 : ligne épinglée dans les discussions, écran `/chats/new-start` en lecture seule, compteur de non-lus. Aucun contact ne prend le slug `new-start`.
+- [x] PR1 : `GET /announcements/feed` et `POST /announcements/read` (colonne `User.announcementsReadAt`, migration additive ; les annonces antérieures au compte ne comptent pas comme non lues).
+- [x] PR2 : ligne épinglée dans les discussions, écran `/chats/new-start` en lecture seule, compteur de non-lus. Aucun contact ne prend le slug `new-start`.

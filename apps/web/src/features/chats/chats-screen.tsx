@@ -1,6 +1,6 @@
 'use client';
 
-import type { ConversationItem } from '@newstart/shared';
+import type { AnnouncementFeed, ConversationItem } from '@newstart/shared';
 import {
   Badge,
   Button,
@@ -20,7 +20,7 @@ import { loadContactAvatars } from '../../shared/avatar/contact-avatars';
 import { ensureSession } from '../../shared/auth/session';
 import fr from '../../shared/i18n/fr.json';
 import { BottomNav, NotificationsBell } from '../../shared/navigation';
-import { listConversations } from './chats-api';
+import { fetchAnnouncementFeed, listConversations } from './chats-api';
 import { CHATS_CHANGED, LIST_POLL_MS } from './chats-merge';
 import { SearchResults } from './search-results';
 import {
@@ -41,6 +41,7 @@ export function ChatsScreen() {
   const router = useRouter();
   const [items, setItems] = useState<ConversationItem[] | null>(null);
   const [error, setError] = useState(false);
+  const [official, setOfficial] = useState<AnnouncementFeed | null>(null);
   const [filter, setFilter] = useState<Filter>('all');
   const [query, setQuery] = useState('');
   const [moreOpen, setMoreOpen] = useState(false);
@@ -67,6 +68,11 @@ export function ChatsScreen() {
       setToken(session.accessToken);
       if (!signedIn.current) void loadContactAvatars(session.accessToken);
       signedIn.current = true;
+      // Le fil officiel est un plus : s'il ne charge pas, les discussions restent là.
+      void fetchAnnouncementFeed(session.accessToken).then(
+        (feed) => !stopped && setOfficial(feed),
+        () => undefined,
+      );
       try {
         const next = await listConversations(session.accessToken);
         if (stopped || turn < shown) return;
@@ -95,6 +101,16 @@ export function ChatsScreen() {
   const isMore = (MORE_FILTERS as readonly string[]).includes(filter);
   const filtered = items ? applyFilter(items, filter) : [];
   const shown = matchesQuery(filtered, query);
+  // Ligne épinglée : hors catégories, et soumise à « Non lues » comme à la recherche.
+  const unread = official?.unread ?? 0;
+  const pinned =
+    items &&
+    official &&
+    (filter === 'all' || (filter === 'unread' && unread > 0)) &&
+    t.official.toLowerCase().includes(query.trim().toLowerCase())
+      ? official
+      : null;
+  const latest = pinned?.items.at(-1);
 
   return (
     <main className="flex min-h-dvh w-full flex-col gap-3 pt-12 pb-28 lg:pt-0 lg:pb-6">
@@ -195,11 +211,40 @@ export function ChatsScreen() {
       )}
 
       {items && items.length === 0 && <p className="px-4 text-text-muted">{t.empty}</p>}
-      {items && items.length > 0 && shown.length === 0 && (
+      {items && items.length > 0 && shown.length === 0 && !pinned && (
         <p className="px-4 text-text-muted">{query.trim() ? t.noMatch : t.emptyFilter}</p>
       )}
 
       <ul className="flex flex-col">
+        {pinned && (
+          <li className="after:mr-4 after:ml-[76px] after:block after:border-b after:border-line last:after:hidden">
+            <Link
+              href="/chats/new-start"
+              className="flex min-h-[72px] items-center gap-3 px-4 py-3 hover:bg-surface-1 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-text"
+            >
+              <img src="/logo-icon.svg" alt="" width={52} height={52} />
+              <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                <span className="truncate text-base font-semibold">{t.official}</span>
+                <span className="truncate text-sm text-text-muted">
+                  {latest ? latest.title : t.officialEmpty}
+                </span>
+              </span>
+              <span className="flex flex-col items-end gap-1.5 self-start pt-1">
+                {latest && (
+                  <time
+                    dateTime={latest.startsAt}
+                    className={cn('text-xs', unread > 0 ? 'font-semibold' : 'text-text-muted')}
+                  >
+                    {formatWhen(latest.startsAt)}
+                  </time>
+                )}
+                {unread > 0 && (
+                  <Badge aria-label={t.unread.replace('{n}', String(unread))}>{unread}</Badge>
+                )}
+              </span>
+            </Link>
+          </li>
+        )}
         {shown.map((c) => (
           <li
             key={c.id}

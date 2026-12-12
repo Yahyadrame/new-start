@@ -6,12 +6,17 @@ const replace = vi.fn();
 const ensureSession = vi.fn();
 const listConversations = vi.fn();
 const searchMessages = vi.fn();
+const fetchAnnouncementFeed = vi.fn();
 // Un objet stable, comme le routeur de Next : sinon l'effet de chargement repart à chaque rendu.
 const router = { replace };
 const usePathname = vi.fn(() => '/chats');
 vi.mock('next/navigation', () => ({ useRouter: () => router, usePathname }));
 vi.mock('../../shared/auth/session', () => ({ ensureSession }));
-vi.mock('./chats-api', () => ({ listConversations, searchMessages }));
+vi.mock('./chats-api', () => ({
+  listConversations,
+  searchMessages,
+  fetchAnnouncementFeed,
+}));
 vi.mock('../../shared/navigation', () => ({
   BottomNav: () => <nav>barre du bas</nav>,
   NotificationsBell: () => <span>cloche</span>,
@@ -56,6 +61,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   ensureSession.mockResolvedValue({ accessToken: 'tok' });
   listConversations.mockResolvedValue(items);
+  fetchAnnouncementFeed.mockResolvedValue({ items: [], unread: 0 });
 });
 afterEach(cleanup);
 
@@ -335,5 +341,52 @@ describe('ChatsScreen : recherche dans les messages', () => {
     await screen.findByRole('searchbox', { name: t.searchLabel });
     expect(screen.queryByRole('region', { name: t.searchMessages })).toBeNull();
     expect(searchMessages).not.toHaveBeenCalled();
+  });
+});
+
+describe('compte officiel (NS-714)', () => {
+  const news = {
+    id: 'a1',
+    title: 'Nouveaux jeux',
+    body: 'Trois jeux sont arrivés.',
+    startsAt: when,
+    endsAt: null,
+  };
+  const row = () => screen.queryByText(t.official)?.closest('a');
+
+  it('épingle New Start en tête, avec la dernière annonce, les non lus et sans badge IA', async () => {
+    fetchAnnouncementFeed.mockResolvedValue({ items: [news], unread: 1 });
+    render(<ChatsScreen />);
+    await screen.findByText('Heyyy!');
+    expect(row()?.getAttribute('href')).toBe('/chats/new-start');
+    expect(row()?.textContent).toContain('Nouveaux jeux');
+    expect(row()?.textContent).not.toContain(t.aiBadge);
+    expect(screen.getByLabelText(t.unread.replace('{n}', '1'))).toBeTruthy();
+    expect(screen.getAllByRole('listitem')[0]?.textContent).toContain(t.official);
+  });
+
+  it('reste là sans aucune discussion', async () => {
+    listConversations.mockResolvedValue([]);
+    render(<ChatsScreen />);
+    expect(await screen.findByText(t.official)).toBeTruthy();
+  });
+
+  it('suit le filtre « Non lues » et la recherche', async () => {
+    render(<ChatsScreen />);
+    await screen.findByText(t.official);
+    fireEvent.click(screen.getByRole('button', { name: t.filters.unread }));
+    expect(row()).toBeFalsy();
+    fireEvent.click(screen.getByRole('button', { name: t.filters.all }));
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'jade' } });
+    expect(row()).toBeFalsy();
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'new st' } });
+    expect(row()).toBeTruthy();
+  });
+
+  it('garde les discussions si le fil ne charge pas', async () => {
+    fetchAnnouncementFeed.mockRejectedValue(new Error('500'));
+    render(<ChatsScreen />);
+    expect(await screen.findByText('Heyyy!')).toBeTruthy();
+    expect(row()).toBeFalsy();
   });
 });
