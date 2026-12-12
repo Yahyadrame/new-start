@@ -48,6 +48,7 @@ import { useVoiceConsent } from '../../shared/voice-consent/use-voice-consent';
 import { MessageBubble } from './message-bubble';
 import { PendingBubble, type PendingMessage } from './pending-bubble';
 import { TypingBubble } from './typing-bubble';
+import { TopicIcon } from '../../shared/topic-icon';
 
 const t = fr.chats;
 const c = fr.conversation;
@@ -388,7 +389,10 @@ export function ConversationScreen({
                 <span className="truncate">{item.agent.name}</span>
                 <Badge variant="neutral">{t.aiBadge}</Badge>
               </h1>
-              <p className="text-xs text-text-muted">{c.online}</p>
+              <p className="flex items-center gap-1 text-xs text-text-muted">
+                <TopicIcon topic={item.agent.topic} className="size-3.5 shrink-0" />
+                <span className="truncate">{item.agent.roleFr}</span>
+              </p>
             </div>
           </Link>
         )}

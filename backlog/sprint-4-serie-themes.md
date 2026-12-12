@@ -59,8 +59,8 @@ _Maquette retenue (2026-11-29) : liste puis plein écran, écran 18 de `docs/05`
 
 ## NS-407 — Identité et rôle visibles des contacts · M
 
-- [ ] Noms faciles à prononcer (seuls `name` et `initials` changent pour les contacts déjà en base).
-- [ ] Icône Lucide par thème, rôle dans l'en-tête de conversation, badge de spécialité dans Explorer.
+- [x] Noms faciles à prononcer (seuls `name` et `initials` changent pour les contacts déjà en base).
+- [x] Icône Lucide par thème, rôle dans l'en-tête de conversation, badge de spécialité dans Explorer.
 
 ## NS-408 — Contacts professeurs d'anglais · M
 

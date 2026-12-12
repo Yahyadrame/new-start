@@ -156,7 +156,7 @@ describe('ConversationScreen', () => {
   it('montre l’en-tête du contact et un retour vers les discussions', async () => {
     render(<ConversationScreen agentSlug="jade" />);
     expect((await screen.findByRole('heading', { level: 1 })).textContent).toContain('Jade');
-    expect(screen.getByText(fr.conversation.online)).toBeTruthy();
+    expect(screen.getByText('Amie du quotidien')).toBeTruthy();
     expect(screen.getByRole('link', { name: fr.conversation.back }).getAttribute('href')).toBe(
       '/chats',
     );

@@ -57,7 +57,7 @@ describe('PrismaConversationsStore', () => {
     const { store } = fake([
       {
         id: 'c1',
-        agent,
+        agent: { ...agent, topic: { slug: 'studies' } },
         unreadCount: 1,
         lastMessageAt: new Date('2026-11-18T10:00:00.000Z'),
         messages: [{ author: 'AGENT', text: 'Heyyy!' }],
@@ -66,7 +66,7 @@ describe('PrismaConversationsStore', () => {
     expect(await store.list('u1')).toEqual([
       {
         id: 'c1',
-        agent,
+        agent: { ...agent, topic: 'studies' },
         unreadCount: 1,
         lastMessageAt: '2026-11-18T10:00:00.000Z',
         lastMessage: { author: 'AGENT', text: 'Heyyy!' },

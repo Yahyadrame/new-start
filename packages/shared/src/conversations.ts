@@ -9,6 +9,8 @@ export const ConversationItem = z.object({
     initials: z.string(),
     roleFr: z.string(),
     category: z.string(),
+    /** Slug du thème, ou null pour les contacts du quotidien. Facultatif : API plus ancienne. */
+    topic: z.string().nullable().optional(),
     /** Accent de la voix du contact (`en-US`, `en-GB`, `en-NG`). */
     accent: z.string(),
     /** Présentation du contact, en français. */
