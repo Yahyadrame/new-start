@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { adminStatusesQuery, adminStatusState, statusItemSchema } from './statuses.js';
+import {
+  ADMIN_PAGE_SIZE,
+  adminStatusBatch,
+  adminStatusesQuery,
+  adminStatusState,
+  statusItemSchema,
+} from './statuses.js';
 
 const row = {
   kind: 'WORD',
@@ -55,5 +61,27 @@ describe('adminStatusState', () => {
       expect(adminStatusState.safeParse({ state }).success).toBe(true);
     }
     expect(adminStatusState.safeParse({ state: 'DELETED' }).success).toBe(false);
+  });
+});
+
+describe('adminStatusBatch', () => {
+  const id = '0197c5a0-0000-7000-8000-000000000001';
+
+  it('accepte de 1 à une page d’identifiants', () => {
+    expect(adminStatusBatch.safeParse({ ids: [id], state: 'APPROVED' }).success).toBe(true);
+    expect(
+      adminStatusBatch.safeParse({ ids: Array(ADMIN_PAGE_SIZE).fill(id), state: 'ARCHIVED' })
+        .success,
+    ).toBe(true);
+  });
+
+  it('refuse une liste vide, trop longue, un faux identifiant ou un état inconnu', () => {
+    expect(adminStatusBatch.safeParse({ ids: [], state: 'APPROVED' }).success).toBe(false);
+    expect(
+      adminStatusBatch.safeParse({ ids: Array(ADMIN_PAGE_SIZE + 1).fill(id), state: 'APPROVED' })
+        .success,
+    ).toBe(false);
+    expect(adminStatusBatch.safeParse({ ids: ['abc'], state: 'APPROVED' }).success).toBe(false);
+    expect(adminStatusBatch.safeParse({ ids: [id], state: 'X' }).success).toBe(false);
   });
 });

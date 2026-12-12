@@ -60,6 +60,12 @@ export type AdminStatusesQuery = z.infer<typeof adminStatusesQuery>;
 /** Corps de `PATCH /admin/statuses/:id`. */
 export const adminStatusState = z.object({ state: z.enum(STATUS_STATES) });
 
+/** Corps de `PATCH /admin/statuses` : le même état pour plusieurs entrées d'un coup (relecture par lots). */
+export const adminStatusBatch = z.object({
+  ids: z.array(z.string().uuid()).min(1).max(ADMIN_PAGE_SIZE),
+  state: z.enum(STATUS_STATES),
+});
+
 export type AdminStatusesPage = { items: AdminStatusItem[]; total: number; counts: StatusCounts };
 
 /** Une ligne du journal des actions de l'équipe. */

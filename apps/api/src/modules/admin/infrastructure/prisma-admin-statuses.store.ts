@@ -55,6 +55,14 @@ export class PrismaAdminStatusesStore implements AdminStatusesStore {
     return count > 0;
   }
 
+  async setStates(ids: string[], state: StatusState): Promise<number> {
+    const { count } = await this.db.statusItem.updateMany({
+      where: { id: { in: ids } },
+      data: { state },
+    });
+    return count;
+  }
+
   async log(userId: string, action: AdminLogItem['action'], detail: string): Promise<void> {
     await this.db.adminLog.create({ data: { userId, action, detail } });
   }

@@ -67,3 +67,19 @@ export async function setStatusItemState(
     }),
   );
 }
+
+/** Relecture par lots : le même état pour plusieurs entrées (50 au plus). Rend combien ont changé. */
+export async function setStatusItemsState(
+  token: string,
+  ids: string[],
+  state: StatusState,
+): Promise<{ updated: number }> {
+  const res = await check(
+    await fetch('/api/admin/statuses', {
+      method: 'PATCH',
+      headers: { ...auth(token), 'content-type': 'application/json' },
+      body: JSON.stringify({ ids, state }),
+    }),
+  );
+  return (await res.json()) as { updated: number };
+}

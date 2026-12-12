@@ -25,6 +25,8 @@ export interface AdminStatusesStore {
   add(items: StatusItemRow[]): Promise<number>;
   /** Faux si l'entrée n'existe pas. */
   setState(id: string, state: StatusState): Promise<boolean>;
+  /** Change l'état de plusieurs entrées ; rend combien existent. */
+  setStates(ids: string[], state: StatusState): Promise<number>;
   log(userId: string, action: AdminLogItem['action'], detail: string): Promise<void>;
   recentLogs(limit: number): Promise<AdminLogItem[]>;
 }
@@ -69,6 +71,17 @@ export class AdminStatusesService {
       throw new HttpException({ code: 'NOT_FOUND', message: 'Cette entrée est introuvable.' }, 404);
     }
     await this.store.log(adminId, 'state', `${id} : ${state}`);
+  }
+
+  /** Relecture par lots : le même état pour plusieurs entrées, noté en une seule ligne de journal. */
+  async setStates(
+    adminId: string,
+    ids: string[],
+    state: StatusState,
+  ): Promise<{ updated: number }> {
+    const updated = await this.store.setStates(ids, state);
+    await this.store.log(adminId, 'state', `${updated} entrées : ${state}`);
+    return { updated };
   }
 
   logs(): Promise<AdminLogItem[]> {

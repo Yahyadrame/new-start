@@ -9,6 +9,7 @@ const api = {
   fetchAdminLog: vi.fn(),
   importStatuses: vi.fn(),
   setStatusItemState: vi.fn(),
+  setStatusItemsState: vi.fn(),
 };
 // Un objet stable, comme le routeur de Next : sinon l'effet de chargement repart à chaque rendu.
 const router = { replace };
@@ -69,6 +70,7 @@ beforeEach(() => {
   ]);
   api.setStatusItemState.mockResolvedValue(undefined);
   api.importStatuses.mockResolvedValue({ read: 15, added: 12 });
+  api.setStatusItemsState.mockResolvedValue({ updated: 2 });
 });
 afterEach(cleanup);
 
@@ -236,5 +238,74 @@ describe('AdminStatusesScreen, import', () => {
     await open();
     fireEvent.change(screen.getByLabelText(t.import.label), { target: { files: [] } });
     expect(api.importStatuses).not.toHaveBeenCalled();
+  });
+});
+
+describe('AdminStatusesScreen, relecture par lots', () => {
+  const box = (body: string) =>
+    screen.getByRole('checkbox', { name: t.batch.select.replace('{body}', body) });
+
+  it('n’affiche les boutons de lot qu’une fois des entrées cochées', async () => {
+    await open();
+    expect(screen.queryByRole('button', { name: t.batch.approve })).toBeNull();
+    fireEvent.click(box('borrow'));
+    expect(screen.getByText(t.batch.countOne)).toBeTruthy();
+    fireEvent.click(box('lend'));
+    expect(screen.getByText(t.batch.count.replace('{n}', '2'))).toBeTruthy();
+    fireEvent.click(box('lend'));
+    expect(screen.getByText(t.batch.countOne)).toBeTruthy();
+  });
+
+  it('coche et décoche toute la page', async () => {
+    await open();
+    const all = screen.getByRole('checkbox', { name: t.batch.selectAll }) as HTMLInputElement;
+    fireEvent.click(all);
+    expect(screen.getByText(t.batch.count.replace('{n}', '3'))).toBeTruthy();
+    expect(all.checked).toBe(true);
+    fireEvent.click(all);
+    expect(screen.queryByText(t.batch.count.replace('{n}', '3'))).toBeNull();
+    expect((box('borrow') as HTMLInputElement).checked).toBe(false);
+  });
+
+  it('valide la sélection d’un seul appel, puis recharge et vide la sélection', async () => {
+    await open();
+    const before = api.fetchAdminStatuses.mock.calls.length;
+    fireEvent.click(box('lend'));
+    fireEvent.click(box('owe'));
+    fireEvent.click(screen.getByRole('button', { name: t.batch.approve }));
+    await waitFor(() =>
+      expect(api.setStatusItemsState).toHaveBeenCalledWith('tok', ['i2', 'i3'], 'APPROVED'),
+    );
+    expect((await screen.findByRole('status')).textContent).toBe(
+      t.batch.done.replace('{updated}', '2'),
+    );
+    await waitFor(() => expect(api.fetchAdminStatuses.mock.calls.length).toBeGreaterThan(before));
+    expect(screen.queryByRole('button', { name: t.batch.approve })).toBeNull();
+  });
+
+  it('archive la sélection', async () => {
+    await open();
+    fireEvent.click(box('borrow'));
+    fireEvent.click(screen.getByRole('button', { name: t.batch.archive }));
+    await waitFor(() =>
+      expect(api.setStatusItemsState).toHaveBeenCalledWith('tok', ['i1'], 'ARCHIVED'),
+    );
+  });
+
+  it('garde la sélection et prévient quand le lot n’est pas enregistré', async () => {
+    api.setStatusItemsState.mockRejectedValue(new AdminStatusesError(500));
+    await open();
+    fireEvent.click(box('borrow'));
+    fireEvent.click(screen.getByRole('button', { name: t.batch.approve }));
+    expect((await screen.findByRole('alert')).textContent).toBe(t.saveError);
+    expect(screen.getByText(t.batch.countOne)).toBeTruthy();
+  });
+
+  it('vide la sélection quand on change de filtre', async () => {
+    await open();
+    fireEvent.click(box('borrow'));
+    fireEvent.click(screen.getByRole('button', { name: `${t.states.DRAFT} (2)` }));
+    await waitFor(() => expect(lastCall().state).toBe('DRAFT'));
+    expect(screen.queryByText(t.batch.countOne)).toBeNull();
   });
 });

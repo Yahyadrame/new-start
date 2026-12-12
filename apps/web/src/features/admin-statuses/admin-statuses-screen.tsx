@@ -20,6 +20,7 @@ import {
   fetchAdminStatuses,
   importStatuses,
   setStatusItemState,
+  setStatusItemsState,
 } from './admin-statuses-api';
 
 const t = fr.adminStatuses;
@@ -54,6 +55,7 @@ export function AdminStatusesScreen() {
   const [log, setLog] = useState<AdminLogItem[] | null>(null);
   const [error, setError] = useState<'forbidden' | 'load' | null>(null);
   const [notice, setNotice] = useState<Notice | null>(null);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
 
   useEffect(() => {
     void (async () => {
@@ -80,6 +82,7 @@ export function AdminStatusesScreen() {
     if (!session) return router.replace('/');
     try {
       await run(session.accessToken);
+      setSelected(new Set());
       setReload((n) => n + 1);
     } catch (e) {
       setNotice({
@@ -91,12 +94,30 @@ export function AdminStatusesScreen() {
 
   const changeFilter = (next: StatusState | undefined) => {
     setFilter(next);
-    setPage(1);
+    goTo(1);
   };
+  /** Changer de page ou de filtre vide la sélection : on ne valide jamais des entrées qu'on ne voit plus. */
+  const goTo = (next: number) => {
+    setPage(next);
+    setSelected(new Set());
+  };
+  const toggle = (id: string) =>
+    setSelected((now) => {
+      const next = new Set(now);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
+  const allIds = data?.items.map((i) => i.id) ?? [];
+  const allSelected = allIds.length > 0 && allIds.every((id) => selected.has(id));
+  const batch = (state: StatusState) =>
+    act(async (token) => {
+      const { updated } = await setStatusItemsState(token, [...selected], state);
+      setNotice({ ok: true, text: t.batch.done.replace('{updated}', String(updated)) });
+    });
   const search = (e: FormEvent) => {
     e.preventDefault();
     setQ(input.trim());
-    setPage(1);
+    goTo(1);
   };
   async function pickFile(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -142,6 +163,15 @@ export function AdminStatusesScreen() {
         </h1>
       </header>
 
+      {notice && (
+        <p
+          role={notice.ok ? 'status' : 'alert'}
+          className={cn('text-sm', !notice.ok && 'font-medium')}
+        >
+          {notice.text}
+        </p>
+      )}
+
       {error === 'forbidden' && <p role="alert">{t.forbidden}</p>}
       {error === 'load' && <p role="alert">{t.error}</p>}
       {!error && !data && <Skeleton className="h-40 w-full rounded-3xl" />}
@@ -160,14 +190,6 @@ export function AdminStatusesScreen() {
               {t.import.label}
               <input type="file" accept=".csv,text/csv" onChange={pickFile} className="text-sm" />
             </label>
-            {notice && (
-              <p
-                role={notice.ok ? 'status' : 'alert'}
-                className={cn('text-sm', !notice.ok && 'font-medium')}
-              >
-                {notice.text}
-              </p>
-            )}
           </section>
 
           <div role="group" aria-label={t.filtersLabel} className="flex flex-wrap gap-2">
@@ -203,10 +225,47 @@ export function AdminStatusesScreen() {
             {data.total === 1 ? t.totalOne : t.total.replace('{total}', String(data.total))}
           </p>
           {data.items.length === 0 && <p className="text-text-muted">{t.empty}</p>}
+          {data.items.length > 0 && (
+            <div className="flex flex-wrap items-center gap-3">
+              <label className="flex min-h-11 items-center gap-2 text-sm font-medium">
+                <input
+                  type="checkbox"
+                  className="size-5"
+                  checked={allSelected}
+                  onChange={() => setSelected(allSelected ? new Set() : new Set(allIds))}
+                />
+                {t.batch.selectAll}
+              </label>
+              {selected.size > 0 && (
+                <>
+                  <span className="text-sm text-text-muted">
+                    {selected.size === 1
+                      ? t.batch.countOne
+                      : t.batch.count.replace('{n}', String(selected.size))}
+                  </span>
+                  <Button variant="primary" onClick={() => batch('APPROVED')}>
+                    {t.batch.approve}
+                  </Button>
+                  <Button variant="outline" onClick={() => batch('ARCHIVED')}>
+                    {t.batch.archive}
+                  </Button>
+                </>
+              )}
+            </div>
+          )}
           <ul className="flex flex-col gap-3">
             {data.items.map((item) => (
               <li key={item.id} className="flex flex-col gap-2 rounded-3xl border border-line p-4">
                 <div className="flex flex-wrap items-center gap-2 text-xs text-text-muted">
+                  <label className="-m-3 grid size-11 place-items-center">
+                    <input
+                      type="checkbox"
+                      className="size-5"
+                      aria-label={t.batch.select.replace('{body}', item.bodyEn)}
+                      checked={selected.has(item.id)}
+                      onChange={() => toggle(item.id)}
+                    />
+                  </label>
                   <Badge variant="neutral">{item.kind}</Badge>
                   <span>{t.states[item.state]}</span>
                   <span>· {item.source}</span>
@@ -236,13 +295,13 @@ export function AdminStatusesScreen() {
           </ul>
 
           <nav aria-label={t.title} className="flex items-center justify-between gap-3">
-            <Button variant="outline" disabled={page <= 1} onClick={() => setPage(page - 1)}>
+            <Button variant="outline" disabled={page <= 1} onClick={() => goTo(page - 1)}>
               {t.previous}
             </Button>
             <span className="text-sm text-text-muted">
               {t.page.replace('{page}', String(page)).replace('{pages}', String(pages))}
             </span>
-            <Button variant="outline" disabled={page >= pages} onClick={() => setPage(page + 1)}>
+            <Button variant="outline" disabled={page >= pages} onClick={() => goTo(page + 1)}>
               {t.next}
             </Button>
           </nav>
