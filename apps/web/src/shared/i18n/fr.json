@@ -763,7 +763,12 @@
     "today": "Aujourd'hui",
     "aiBadge": "IA",
     "empty": "Pas encore de statut aujourd'hui. Reviens dans un moment.",
-    "error": "Les statuts ne se chargent pas pour le moment. Réessaie dans un instant."
+    "error": "Les statuts ne se chargent pas pour le moment. Réessaie dans un instant.",
+    "position": "Statut {n} sur {total}",
+    "previous": "Statut précédent",
+    "next": "Statut suivant",
+    "reply": "Répondre à {name}",
+    "translation": "En français"
   },
   "nav": {
     "label": "Navigation principale",

@@ -12,3 +12,12 @@ export async function fetchStatuses(token: string): Promise<StatusListItem[]> {
   if (!res.ok) throw new StatusesError(res.status);
   return (await res.json()) as StatusListItem[];
 }
+
+/** Note que la personne a vu ce statut ; un échec ne gêne pas la lecture, l'appelant l'ignore. */
+export async function markStatusViewed(token: string, postId: string): Promise<void> {
+  const res = await fetch(`/api/statuses/${postId}/view`, {
+    method: 'POST',
+    headers: { authorization: `Bearer ${token}` },
+  });
+  if (!res.ok) throw new StatusesError(res.status);
+}

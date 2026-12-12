@@ -105,6 +105,7 @@ export async function signedIn(page: Page) {
       ]),
     ),
   );
+  await page.route('**/api/statuses/*/view', (r) => r.fulfill({ status: 204 }));
   await page.route('**/api/notifications/unread-count', (r) => r.fulfill(json({ count: 2 })));
   await page.route('**/api/notifications', (r) =>
     r.fulfill(

@@ -40,6 +40,14 @@ for (const [path, heading] of [
   });
 }
 
+test('un statut en plein écran est accessible', async ({ page }) => {
+  await signedIn(page);
+  await page.goto('/statuses');
+  await page.getByRole('button', { name: /Jade/ }).click();
+  await expect(page.getByRole('dialog', { name: 'Jade' })).toBeVisible();
+  await expectAccessible(page);
+});
+
 test("l'écran Code de l'inscription est accessible", async ({ page }) => {
   await page.addInitScript(() =>
     sessionStorage.setItem(
