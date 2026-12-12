@@ -756,9 +756,19 @@
       "mistakes": "{n} erreurs au total."
     }
   },
+  "statuses": {
+    "title": "Statuts",
+    "fresh": "Nouveaux",
+    "seen": "Déjà vus",
+    "today": "Aujourd'hui",
+    "aiBadge": "IA",
+    "empty": "Pas encore de statut aujourd'hui. Reviens dans un moment.",
+    "error": "Les statuts ne se chargent pas pour le moment. Réessaie dans un instant."
+  },
   "nav": {
     "label": "Navigation principale",
     "chats": "Discussions",
+    "statuses": "Statuts",
     "play": "Jouer",
     "progress": "Progrès",
     "profile": "Profil",
