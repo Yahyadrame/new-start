@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { statusItemSchema } from './statuses.js';
+import { adminStatusesQuery, adminStatusState, statusItemSchema } from './statuses.js';
 
 const row = {
   kind: 'WORD',
@@ -29,5 +29,31 @@ describe('statusItemSchema', () => {
       { bodyFr: 'a'.repeat(281) },
     ])
       expect(statusItemSchema.safeParse({ ...row, ...bad }).success).toBe(false);
+  });
+});
+
+describe('adminStatusesQuery', () => {
+  it('met la page à 1 par défaut et lit la page en nombre', () => {
+    expect(adminStatusesQuery.parse({})).toEqual({ page: 1 });
+    expect(adminStatusesQuery.parse({ page: '3', state: 'DRAFT', q: ' tip ' })).toEqual({
+      page: 3,
+      state: 'DRAFT',
+      q: 'tip',
+    });
+  });
+
+  it('refuse un état inconnu, une page nulle ou une recherche trop longue', () => {
+    expect(adminStatusesQuery.safeParse({ state: 'NOPE' }).success).toBe(false);
+    expect(adminStatusesQuery.safeParse({ page: '0' }).success).toBe(false);
+    expect(adminStatusesQuery.safeParse({ q: 'x'.repeat(81) }).success).toBe(false);
+  });
+});
+
+describe('adminStatusState', () => {
+  it('accepte les trois états et rien d’autre', () => {
+    for (const state of ['DRAFT', 'APPROVED', 'ARCHIVED']) {
+      expect(adminStatusState.safeParse({ state }).success).toBe(true);
+    }
+    expect(adminStatusState.safeParse({ state: 'DELETED' }).success).toBe(false);
   });
 });
