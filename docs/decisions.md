@@ -323,5 +323,5 @@ Choix du porteur du projet :
 
 - Noms : titre anglais quand le métier en a un (Coach, Chef, Dr., Guide) suivi d'un prénom court ; les amis et collègues gardent un prénom seul. Les slugs déjà en base ne changent jamais. Jade, Sam, Leo et Mrs. Carter gardent leur nom (série).
 - Spécialité visible : icône Lucide par thème, rôle affiché dans l'en-tête de conversation, petit badge dans Explorer. Pas d'emojis.
-- Professeurs : nouveau thème « Cours d'anglais » (grammaire, vocabulaire, conjugaison, nombres et heure, prononciation).
+- Professeurs : nouveau thème « Cours d'anglais » (grammaire, vocabulaire, conjugaison, nombres et heure, prononciation), puis, à sa demande, lecture, rédaction, orthographe, examens et exposés. D'autres matières académiques pourront s'ajouter.
 - Langue des explications : en A2 et B1, la règle en français et les exemples en anglais ; à partir de B2, tout en anglais simple.

@@ -101,3 +101,19 @@ Objectif de catalogue au lancement : 5 à 9 contacts par thème (voir l'écran �
 | 2       | Poser des questions, tenir 2 minutes     | Série épisodes 8 à 14, contacts Quotidien et Voyage               |
 | 3       | Donner son avis, parler de ses émotions  | Série épisodes 15 à 21, thèmes Amour, Sport, Actualité            |
 | 4       | Nuancer, convaincre, passer un entretien | Série épisodes 22 à 28, contacts Pro et Business, entretien final |
+
+
+## Professeurs (thème « Cours d'anglais », NS-408)
+
+| Contact | Spécialité |
+| --- | --- |
+| Prof. Lily | Grammaire |
+| Prof. Max | Vocabulaire |
+| Prof. Tina | Conjugaison |
+| Prof. Paul | Nombres et heure |
+| Prof. Anna | Prononciation |
+| Prof. Ruby | Lecture |
+| Prof. James | Rédaction |
+| Prof. Nora | Orthographe |
+| Prof. Omar | Examens |
+| Prof. Grace | Exposés |

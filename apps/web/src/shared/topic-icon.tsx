@@ -11,6 +11,7 @@ import {
   HandHeart,
   Heart,
   HeartPulse,
+  Languages,
   Leaf,
   MessageCircle,
   Newspaper,
@@ -38,6 +39,7 @@ export const TOPIC_ICONS: Record<string, LucideIcon> = {
   faith: HandHeart,
   nature: Leaf,
   books: BookOpen,
+  english: Languages,
 };
 
 /** Icône du thème d'un contact. Décorative : le rôle ou le thème est toujours écrit à côté. */
