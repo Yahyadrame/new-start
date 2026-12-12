@@ -68,6 +68,13 @@ beforeEach(() => {
       detail: 'i9 : ARCHIVED',
       createdAt: '2026-12-12T09:00:00Z',
     },
+    {
+      id: 'l3',
+      admin: 'Awa',
+      action: 'generate',
+      detail: '4 brouillons ajoutés',
+      createdAt: '2026-12-12T08:00:00Z',
+    },
   ]);
   api.setStatusItemState.mockResolvedValue(undefined);
   api.importStatuses.mockResolvedValue({ read: 15, added: 12 });
@@ -109,6 +116,7 @@ describe('AdminStatusesScreen, chargement', () => {
     const log = screen.getByRole('region', { name: t.log.title });
     expect(within(log).getByText(`${t.log.import} · Awa`)).toBeTruthy();
     expect(within(log).getByText(`${t.log.state} · ${t.log.unknown}`)).toBeTruthy();
+    expect(within(log).getByText(`${t.log.generate} · Awa`)).toBeTruthy();
     expect(lastCall()).toEqual({ state: undefined, q: '', page: 1 });
   });
 
