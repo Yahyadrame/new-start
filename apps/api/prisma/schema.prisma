@@ -76,6 +76,7 @@ model User {
   dataSaver         Boolean            @default(false)
   chatBackground    String             @default("NONE")
   pausedUntil       DateTime?
+  announcementsReadAt DateTime? // dernière ouverture du fil officiel (NS-714)
   xp                Int                @default(0)
   streakDays        Int                @default(0)
   lastActiveDay     DateTime?          @db.Date

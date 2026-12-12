@@ -1,5 +1,5 @@
 import { HttpException } from '@nestjs/common';
-import type { AnnouncementInput, AnnouncementItem } from '@newstart/shared';
+import type { AnnouncementFeed, AnnouncementInput, AnnouncementItem } from '@newstart/shared';
 
 export const ANNOUNCEMENTS_STORE = Symbol('ANNOUNCEMENTS_STORE');
 
@@ -11,6 +11,9 @@ export interface AnnouncementsStore {
   create(input: AnnouncementInput): Promise<AnnouncementItem>;
   /** Faux si l'annonce n'existe pas. */
   remove(id: string): Promise<boolean>;
+  /** Dernière lecture du fil, ou la création du compte s'il n'a jamais été ouvert. */
+  readSince(userId: string): Promise<Date>;
+  markRead(userId: string, at: Date): Promise<void>;
 }
 
 export class AnnouncementsService {
@@ -22,6 +25,22 @@ export class AnnouncementsService {
 
   all() {
     return this.store.all();
+  }
+
+  /** Le fil du compte officiel : les annonces en cours, la plus ancienne d'abord. */
+  async feed(userId: string, now = new Date()): Promise<AnnouncementFeed> {
+    const [newestFirst, since] = await Promise.all([
+      this.store.active(now),
+      this.store.readSince(userId),
+    ]);
+    return {
+      items: [...newestFirst].reverse(),
+      unread: newestFirst.filter((a) => new Date(a.startsAt) > since).length,
+    };
+  }
+
+  markRead(userId: string, now = new Date()) {
+    return this.store.markRead(userId, now);
   }
 
   async create(input: AnnouncementInput) {

@@ -16,6 +16,10 @@ const service = {
   create: vi.fn().mockResolvedValue({ id: 'n' }),
   remove: vi.fn().mockResolvedValue(undefined),
 };
+Object.assign(service, {
+  feed: vi.fn().mockResolvedValue({ items: [], unread: 0 }),
+  markRead: vi.fn().mockResolvedValue(undefined),
+});
 const verifier = { verify: async (t: string) => (t.startsWith('tok-') ? t.slice(4) : null) };
 const lookup = { isAdmin: async (id: string) => id === 'boss' };
 const boss = { Authorization: 'Bearer tok-boss' };
@@ -45,6 +49,25 @@ describe('GET /announcements', () => {
     const res = await request(app.getHttpServer()).get('/announcements').set(awa);
     expect(res.status).toBe(200);
     expect(res.body).toEqual([{ id: 'a' }]);
+  });
+});
+
+describe('fil du compte officiel', () => {
+  const extra = service as typeof service & Record<'feed' | 'markRead', ReturnType<typeof vi.fn>>;
+
+  it('401 sans jeton', async () => {
+    expect((await request(app.getHttpServer()).get('/announcements/feed')).status).toBe(401);
+    expect((await request(app.getHttpServer()).post('/announcements/read')).status).toBe(401);
+  });
+
+  it('rend le fil et le marque comme lu pour la personne connectée', async () => {
+    const res = await request(app.getHttpServer()).get('/announcements/feed').set(awa);
+    expect(res.body).toEqual({ items: [], unread: 0 });
+    expect(extra.feed).toHaveBeenCalledWith('awa');
+    expect((await request(app.getHttpServer()).post('/announcements/read').set(awa)).status).toBe(
+      204,
+    );
+    expect(extra.markRead).toHaveBeenCalledWith('awa');
   });
 });
 

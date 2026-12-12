@@ -11,7 +11,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { announcementInput } from '@newstart/shared';
-import { AccessGuard } from '../../../shared/auth/access.guard.js';
+import { AccessGuard, CurrentUserId } from '../../../shared/auth/access.guard.js';
 import { AdminGuard } from '../../../shared/auth/admin.guard.js';
 import { parseBody } from '../../../shared/http/validate.js';
 import { AnnouncementsService } from '../application/announcements.js';
@@ -25,6 +25,17 @@ export class AnnouncementsController {
   @Get()
   active() {
     return this.announcements.active();
+  }
+
+  @Get('feed')
+  feed(@CurrentUserId() userId: string) {
+    return this.announcements.feed(userId);
+  }
+
+  @Post('read')
+  @HttpCode(204)
+  async read(@CurrentUserId() userId: string): Promise<void> {
+    await this.announcements.markRead(userId);
   }
 }
 

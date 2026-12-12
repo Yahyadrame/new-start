@@ -267,4 +267,4 @@ model UsageCounter {
 - `StatusItem` : la banque de contenus (type, thème, contact, niveau, titre, texte anglais et français, état brouillon, validé ou archivé, empreinte anti-doublon).
 - `StatusPost` : le contenu choisi pour un contact, un jour et un niveau (un seul par triplet).
 - `StatusView` : les statuts déjà vus par une personne, effacés avec son compte.
-- `Announcement` : nos annonces, avec leur période.
+- `Announcement` : nos annonces, avec leur période. Elles forment aussi le fil du compte officiel (NS-714) ; `User.announcementsReadAt` garde la dernière ouverture du fil.
