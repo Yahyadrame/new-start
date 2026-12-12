@@ -246,12 +246,12 @@ export class PrismaConversationsStore implements ConversationsStore {
   async send(
     userId: string,
     conversationId: string,
-    { clientId, text, replyToId, forwarded, sticker }: SendMessage,
+    { clientId, text, replyToId, statusPostId, forwarded, sticker }: SendMessage,
     dailyLimit = Number.POSITIVE_INFINITY,
   ) {
     const owned = await this.db.conversation.findFirst({
       where: { id: conversationId, userId },
-      select: { id: true },
+      select: { id: true, agentId: true },
     });
     if (!owned) return null;
     const known = await findByClientId(this.db, conversationId, clientId);
@@ -260,6 +260,12 @@ export class PrismaConversationsStore implements ConversationsStore {
     const quoted = replyToId
       ? await this.db.message.findFirst({
           where: { id: replyToId, conversationId },
+          select: { id: true },
+        })
+      : null;
+    const status = statusPostId
+      ? await this.db.statusPost.findFirst({
+          where: { id: statusPostId, agentId: owned.agentId },
           select: { id: true },
         })
       : null;
@@ -281,6 +287,7 @@ export class PrismaConversationsStore implements ConversationsStore {
         author: 'USER',
         text,
         replyToId: quoted?.id ?? null,
+        ...(status && { statusPostId: status.id }),
         forwarded: forwarded === true,
         sticker: sticker ?? null,
       },

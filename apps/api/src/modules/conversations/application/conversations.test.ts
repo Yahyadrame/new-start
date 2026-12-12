@@ -150,6 +150,23 @@ describe('ConversationsService.send', () => {
     deletedAt: null,
   };
 
+  it('cite le statut auquel on répond, et dit s’il est encore visible', async () => {
+    const { store, service } = setup(null);
+    const item = { headline: 'Word', bodyEn: 'Cosy' };
+    const reply = async (day: Date) => {
+      const statusPost = { id: 'p1', day, item };
+      vi.mocked(store.send).mockResolvedValue({ row: { ...row, statusPost }, created: true });
+      return (await service.send('u1', ID, body)).message.statusReply;
+    };
+    expect(await reply(new Date())).toEqual({
+      postId: 'p1',
+      headline: 'Word',
+      text: 'Cosy',
+      expired: false,
+    });
+    expect(await reply(new Date('2026-01-01'))).toMatchObject({ expired: true });
+  });
+
   it('rend le message cité, vide quand il a été supprimé', async () => {
     const { store, service } = setup(null);
     const quoted = { id: 'm0', author: 'AGENT' as const, text: 'Hi', deletedAt: null };

@@ -34,6 +34,10 @@ const promptText = (row: {
   return row.sticker ? `[sticker] ${row.text}` : row.text;
 };
 
+/** Sans cette ligne, le contact ne saurait pas à quel statut la personne répond. */
+const statusContext = (row: { statusPost?: { item: { bodyEn: string } } | null }) =>
+  row.statusPost ? `[reply to your status: "${row.statusPost.item.bodyEn}"] ` : '';
+
 /** Thème dont les contacts enseignent les règles (NS-408). */
 const TEACHER_TOPIC = 'english';
 
@@ -90,6 +94,7 @@ export class PrismaAgentReplyStore implements AgentReplyStore {
         sticker: true,
         kind: true,
         mediaDescription: true,
+        statusPost: { select: { item: { select: { bodyEn: true } } } },
       },
     });
     rows.reverse();
@@ -100,7 +105,7 @@ export class PrismaAgentReplyStore implements AgentReplyStore {
     const history = rows.flatMap((row) =>
       row.author === 'SYSTEM' || (row.author === 'AGENT' && row.sticker)
         ? []
-        : [{ author: row.author, text: promptText(row) }],
+        : [{ author: row.author, text: `${statusContext(row)}${promptText(row)}` }],
     );
     const stickerReceived = Boolean(rows.at(-1)?.sticker);
     const photoReceived = rows.at(-1)?.kind === 'IMAGE';
