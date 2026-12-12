@@ -90,6 +90,12 @@ export type AnnouncementItem = {
   endsAt: string | null;
 };
 
+/** `GET /announcements/feed` : le fil du compte officiel, du plus ancien au plus récent. */
+export type AnnouncementFeed = {
+  items: AnnouncementItem[];
+  unread: number;
+};
+
 /** Corps de `POST /admin/announcements`. `endsAt` vide = sans fin. */
 export const announcementInput = z.object({
   title: text(80),

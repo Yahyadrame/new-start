@@ -325,3 +325,9 @@ Choix du porteur du projet :
 - Spécialité visible : icône Lucide par thème, rôle affiché dans l'en-tête de conversation, petit badge dans Explorer. Pas d'emojis.
 - Professeurs : nouveau thème « Cours d'anglais » (grammaire, vocabulaire, conjugaison, nombres et heure, prononciation), puis, à sa demande, lecture, rédaction, orthographe, examens et exposés. D'autres matières académiques pourront s'ajouter.
 - Langue des explications : en A2 et B1, la règle en français et les exemples en anglais ; à partir de B2, tout en anglais simple.
+
+## 2026-12-12 : compte officiel et contacts populaires
+
+- Compte officiel « New Start » : fil virtuel construit à partir des annonces, épinglé en tête des discussions, avec compteur de non-lus, en lecture seule. Chaque annonce va dans le fil et dans les statuts. Pas de badge « IA ».
+- Statuts : seulement ceux des contacts ajoutés (NS-406).
+- Contacts : 8 en Sport, Tech, Cinéma et musique, Jeux vidéo et Cuisine, plus quatre nouveaux thèmes (Animaux, Argent, Voitures, Famille). Les autres thèmes restent à 5.

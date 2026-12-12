@@ -45,4 +45,16 @@ export class PrismaAnnouncementsStore implements AnnouncementsStore {
     const { count } = await this.db.announcement.deleteMany({ where: { id } });
     return count > 0;
   }
+
+  async readSince(userId: string) {
+    const user = await this.db.user.findUniqueOrThrow({
+      where: { id: userId },
+      select: { announcementsReadAt: true, createdAt: true },
+    });
+    return user.announcementsReadAt ?? user.createdAt;
+  }
+
+  async markRead(userId: string, at: Date) {
+    await this.db.user.update({ where: { id: userId }, data: { announcementsReadAt: at } });
+  }
 }

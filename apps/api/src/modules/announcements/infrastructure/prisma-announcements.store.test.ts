@@ -53,4 +53,28 @@ describe('PrismaAnnouncementsStore', () => {
     expect(await store.remove('a')).toBe(true);
     expect(await store.remove('b')).toBe(false);
   });
+
+  it('readSince : la dernière lecture, sinon la création du compte', async () => {
+    const createdAt = new Date('2026-12-01T00:00:00Z');
+    const read = new Date('2026-12-05T00:00:00Z');
+    const findUniqueOrThrow = vi
+      .fn()
+      .mockResolvedValueOnce({ announcementsReadAt: null, createdAt })
+      .mockResolvedValueOnce({ announcementsReadAt: read, createdAt });
+    const s = new PrismaAnnouncementsStore({
+      user: { findUniqueOrThrow },
+    } as unknown as PrismaService);
+    expect(await s.readSince('u1')).toEqual(createdAt);
+    expect(await s.readSince('u1')).toEqual(read);
+  });
+
+  it('markRead : écrit la date sur le compte', async () => {
+    const update = vi.fn().mockResolvedValue({});
+    const at = new Date('2026-12-12T10:00:00Z');
+    await new PrismaAnnouncementsStore({ user: { update } } as unknown as PrismaService).markRead(
+      'u1',
+      at,
+    );
+    expect(update).toHaveBeenCalledWith({ where: { id: 'u1' }, data: { announcementsReadAt: at } });
+  });
 });
