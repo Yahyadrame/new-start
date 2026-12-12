@@ -1,0 +1,52 @@
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  Inject,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  UseGuards,
+} from '@nestjs/common';
+import { announcementInput } from '@newstart/shared';
+import { AccessGuard } from '../../../shared/auth/access.guard.js';
+import { AdminGuard } from '../../../shared/auth/admin.guard.js';
+import { parseBody } from '../../../shared/http/validate.js';
+import { AnnouncementsService } from '../application/announcements.js';
+
+/** Les annonces en cours, pour tout le monde. */
+@Controller('announcements')
+@UseGuards(AccessGuard)
+export class AnnouncementsController {
+  constructor(@Inject(AnnouncementsService) private readonly announcements: AnnouncementsService) {}
+
+  @Get()
+  active() {
+    return this.announcements.active();
+  }
+}
+
+/** Gestion des annonces, réservée à l'équipe. */
+@Controller('admin/announcements')
+@UseGuards(AccessGuard, AdminGuard)
+export class AdminAnnouncementsController {
+  constructor(@Inject(AnnouncementsService) private readonly announcements: AnnouncementsService) {}
+
+  @Get()
+  all() {
+    return this.announcements.all();
+  }
+
+  @Post()
+  create(@Body() body: unknown) {
+    return this.announcements.create(parseBody(announcementInput, body));
+  }
+
+  @Delete(':id')
+  @HttpCode(204)
+  async remove(@Param('id', ParseUUIDPipe) id: string): Promise<void> {
+    await this.announcements.remove(id);
+  }
+}
