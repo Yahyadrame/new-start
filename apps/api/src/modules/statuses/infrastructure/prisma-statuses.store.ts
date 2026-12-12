@@ -10,6 +10,12 @@ const agentWhere = (adult: boolean) => ({
   ...(adult ? {} : { NOT: { topic: { adultOnly: true } } }),
 });
 
+/** Les seuls contacts que la personne a ajoutés, c'est-à-dire avec qui elle a une conversation. */
+const myAgentWhere = (userId: string, adult: boolean) => ({
+  ...agentWhere(adult),
+  conversations: { some: { userId } },
+});
+
 /** Les entrées validées de ce tiroir, au niveau demandé, que ce contact n'a pas encore publiées. */
 const freshWhere = (agent: StatusAgent, level: string, tier: StatusTier) => ({
   state: 'APPROVED' as const,
@@ -33,9 +39,9 @@ export class PrismaStatusesStore implements StatusesStore {
     });
   }
 
-  async agents(adult: boolean): Promise<StatusAgent[]> {
+  async agents(userId: string, adult: boolean): Promise<StatusAgent[]> {
     const rows = await this.db.agent.findMany({
-      where: agentWhere(adult),
+      where: myAgentWhere(userId, adult),
       select: { id: true, slug: true, topic: { select: { slug: true } } },
       orderBy: { name: 'asc' },
     });
@@ -83,7 +89,7 @@ export class PrismaStatusesStore implements StatusesStore {
 
   async list(userId: string, day: Date, level: string, adult: boolean): Promise<StatusListItem[]> {
     const rows = await this.db.statusPost.findMany({
-      where: { day, level: level as Cefr, agent: agentWhere(adult) },
+      where: { day, level: level as Cefr, agent: myAgentWhere(userId, adult) },
       orderBy: { agent: { name: 'asc' } },
       select: {
         id: true,

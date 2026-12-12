@@ -11,8 +11,8 @@ const TIERS: readonly StatusTier[] = ['agent', 'topic', 'general'];
 
 export interface StatusesStore {
   profile(userId: string): Promise<{ level: string; birthYear: number | null } | null>;
-  /** Les contacts actifs ; ceux des thèmes réservés aux majeurs seulement si `adult`. */
-  agents(adult: boolean): Promise<StatusAgent[]>;
+  /** Les contacts actifs de la personne ; ceux des thèmes réservés aux majeurs seulement si `adult`. */
+  agents(userId: string, adult: boolean): Promise<StatusAgent[]>;
   /** Les contacts qui ont déjà publié ce jour-là à ce niveau. */
   postedAgentIds(day: Date, level: string): Promise<Set<string>>;
   /** Combien d'entrées validées ce contact n'a pas encore publiées à ce niveau, dans ce tiroir. */
@@ -49,7 +49,7 @@ export class StatusesService {
     const day = utcDay(now);
     const adult = isAdult(profile.birthYear, now.getUTCFullYear());
     const [agents, posted] = await Promise.all([
-      this.store.agents(adult),
+      this.store.agents(userId, adult),
       this.store.postedAgentIds(day, profile.level),
     ]);
     for (const agent of agents.filter((a) => !posted.has(a.id))) {
