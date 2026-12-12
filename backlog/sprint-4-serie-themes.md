@@ -67,3 +67,13 @@ _Maquette retenue (2026-11-29) : liste puis plein écran, écran 18 de `docs/05`
 - [x] Mode professeur dans le prompt : règle, 2 exemples, un exercice ; langue selon le niveau (decisions.md).
 - [x] Thème « Cours d'anglais » avec 10 contacts.
 
+
+## NS-409 — Contacts populaires · M
+
+- [ ] 8 contacts en Sport, Tech, Cinéma et musique, Jeux vidéo et Cuisine (fitness, tennis, boxe, séries, rap, K-pop…). Sans marque déposée dans les personas.
+- [ ] Quatre nouveaux thèmes avec 5 contacts : Animaux, Argent, Voitures, Famille. Le thème Argent ne donne aucun conseil de placement.
+
+## NS-714 — Compte officiel « New Start » · M
+
+- [ ] PR1 : `GET /announcements/feed` et `POST /announcements/read` (colonne `User.announcementsReadAt`, migration additive ; les annonces antérieures au compte ne comptent pas comme non lues).
+- [ ] PR2 : ligne épinglée dans les discussions, écran `/chats/new-start` en lecture seule, compteur de non-lus. Aucun contact ne prend le slug `new-start`.
