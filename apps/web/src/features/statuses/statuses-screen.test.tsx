@@ -6,12 +6,13 @@ const replace = vi.fn();
 const ensureSession = vi.fn();
 const fetchStatuses = vi.fn();
 const markStatusViewed = vi.fn();
+const fetchAnnouncements = vi.fn();
 const loadContactAvatars = vi.fn();
 // Un objet stable, comme le routeur de Next : sinon l'effet de chargement repart à chaque rendu.
 const router = { replace };
 vi.mock('next/navigation', () => ({ useRouter: () => router }));
 vi.mock('../../shared/auth/session', () => ({ ensureSession }));
-vi.mock('./statuses-api', () => ({ fetchStatuses, markStatusViewed }));
+vi.mock('./statuses-api', () => ({ fetchStatuses, markStatusViewed, fetchAnnouncements }));
 vi.mock('../../shared/avatar/contact-avatars', () => ({ loadContactAvatars }));
 vi.mock('../../shared/avatar/contact-avatar', () => ({
   ContactAvatar: ({ name }: { name: string }) => <span>avatar {name}</span>,
@@ -38,6 +39,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   ensureSession.mockResolvedValue({ accessToken: 'tok' });
   markStatusViewed.mockResolvedValue(undefined);
+  fetchAnnouncements.mockResolvedValue([]);
   fetchStatuses.mockResolvedValue([
     status('p1', 'Jade', false),
     status('p2', 'Sam', false),
@@ -117,5 +119,27 @@ describe('StatusesScreen', () => {
     fireEvent.click(await screen.findByRole('button', { name: /Jade/ }));
     await waitFor(() => expect(markStatusViewed).toHaveBeenCalled());
     expect(screen.getByRole('dialog', { name: 'Jade' })).toBeTruthy();
+  });
+
+  it('affiche les annonces en tête, et rien quand il n’y en a pas', async () => {
+    fetchAnnouncements.mockResolvedValue([
+      { id: 'a1', title: 'Nouvelle série', body: 'Elle arrive.' },
+    ]);
+    render(<StatusesScreen />);
+    const section = await screen.findByRole('region', { name: t.announcements });
+    expect(within(section).getByText('Nouvelle série')).toBeTruthy();
+    expect(within(section).getByText('Elle arrive.')).toBeTruthy();
+    cleanup();
+    fetchAnnouncements.mockResolvedValue([]);
+    render(<StatusesScreen />);
+    await screen.findByRole('region', { name: t.fresh });
+    expect(screen.queryByRole('region', { name: t.announcements })).toBeNull();
+  });
+
+  it('garde les statuts lisibles quand les annonces échouent', async () => {
+    fetchAnnouncements.mockRejectedValue(new Error('500'));
+    render(<StatusesScreen />);
+    expect(await screen.findByRole('region', { name: t.fresh })).toBeTruthy();
+    expect(screen.queryByRole('region', { name: t.announcements })).toBeNull();
   });
 });

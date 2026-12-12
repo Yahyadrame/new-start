@@ -768,16 +768,24 @@
     "previous": "Statut précédent",
     "next": "Statut suivant",
     "reply": "Répondre à {name}",
-    "translation": "En français"
+    "translation": "En français",
+    "announcements": "Annonces"
   },
   "adminStatuses": {
     "title": "Banque de statuts",
     "back": "Retour au profil",
-    "profileRow": { "title": "Administration", "hint": "Banque de statuts, import et journal" },
+    "profileRow": {
+      "title": "Administration",
+      "hint": "Banque de statuts, import et journal"
+    },
     "forbidden": "Cette page est réservée à l'équipe.",
     "error": "La banque ne se charge pas pour le moment. Réessaie dans un instant.",
     "all": "Toutes",
-    "states": { "APPROVED": "Validées", "DRAFT": "Brouillons", "ARCHIVED": "Archivées" },
+    "states": {
+      "APPROVED": "Validées",
+      "DRAFT": "Brouillons",
+      "ARCHIVED": "Archivées"
+    },
     "filtersLabel": "Filtrer par état",
     "searchLabel": "Chercher dans les textes",
     "searchPlaceholder": "Chercher…",
@@ -815,6 +823,22 @@
       "import": "Import",
       "state": "Changement d'état",
       "unknown": "Compte supprimé"
+    },
+    "announcements": {
+      "title": "Annonces",
+      "hint": "Un message de l'équipe, affiché en haut de l'onglet Statuts.",
+      "titleLabel": "Titre",
+      "bodyLabel": "Message",
+      "endsLabel": "Fin d'affichage (facultatif)",
+      "publish": "Publier l'annonce",
+      "remove": "Supprimer",
+      "removeFor": "Supprimer l'annonce : {title}",
+      "empty": "Aucune annonce pour le moment.",
+      "until": "Jusqu'au {date}",
+      "noEnd": "Sans date de fin",
+      "ended": "Terminée",
+      "saveError": "L'annonce n'a pas été enregistrée. Vérifie que la fin est dans le futur.",
+      "loadError": "Les annonces ne se chargent pas."
     }
   },
   "nav": {

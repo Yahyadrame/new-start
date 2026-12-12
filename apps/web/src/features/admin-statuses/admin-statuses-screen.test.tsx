@@ -19,6 +19,7 @@ vi.mock('./admin-statuses-api', async (original) => ({
   ...(await original<typeof import('./admin-statuses-api')>()),
   ...api,
 }));
+vi.mock('./admin-announcements', () => ({ AdminAnnouncements: () => null }));
 const { AdminStatusesScreen } = await import('./admin-statuses-screen');
 const { AdminStatusesError } = await import('./admin-statuses-api');
 

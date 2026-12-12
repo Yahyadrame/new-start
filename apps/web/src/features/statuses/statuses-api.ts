@@ -1,4 +1,4 @@
-import type { StatusListItem } from '@newstart/shared';
+import type { AnnouncementItem, StatusListItem } from '@newstart/shared';
 
 export class StatusesError extends Error {
   constructor(readonly status: number) {
@@ -20,4 +20,11 @@ export async function markStatusViewed(token: string, postId: string): Promise<v
     headers: { authorization: `Bearer ${token}` },
   });
   if (!res.ok) throw new StatusesError(res.status);
+}
+
+/** Les annonces de l'équipe en cours. */
+export async function fetchAnnouncements(token: string): Promise<AnnouncementItem[]> {
+  const res = await fetch('/api/announcements', { headers: { authorization: `Bearer ${token}` } });
+  if (!res.ok) throw new StatusesError(res.status);
+  return (await res.json()) as AnnouncementItem[];
 }
