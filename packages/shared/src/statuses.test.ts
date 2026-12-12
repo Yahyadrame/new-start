@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  announcementInput,
   ADMIN_PAGE_SIZE,
   adminStatusBatch,
   adminStatusesQuery,
@@ -83,5 +84,24 @@ describe('adminStatusBatch', () => {
     ).toBe(false);
     expect(adminStatusBatch.safeParse({ ids: ['abc'], state: 'APPROVED' }).success).toBe(false);
     expect(adminStatusBatch.safeParse({ ids: [id], state: 'X' }).success).toBe(false);
+  });
+});
+
+describe('announcementInput', () => {
+  it('accepte un titre, un texte et une fin facultative', () => {
+    expect(announcementInput.safeParse({ title: 'Salut', body: 'Texte' }).success).toBe(true);
+    expect(
+      announcementInput.safeParse({ title: 'S', body: 'T', endsAt: '2027-01-01T00:00:00Z' })
+        .success,
+    ).toBe(true);
+    expect(announcementInput.safeParse({ title: 'S', body: 'T', endsAt: null }).success).toBe(true);
+  });
+
+  it('refuse un titre vide, un texte trop long ou une date invalide', () => {
+    expect(announcementInput.safeParse({ title: ' ', body: 'T' }).success).toBe(false);
+    expect(announcementInput.safeParse({ title: 'S', body: 'x'.repeat(281) }).success).toBe(false);
+    expect(announcementInput.safeParse({ title: 'S', body: 'T', endsAt: 'demain' }).success).toBe(
+      false,
+    );
   });
 });

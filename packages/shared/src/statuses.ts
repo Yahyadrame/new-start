@@ -77,3 +77,22 @@ export type AdminLogItem = {
   detail: string;
   createdAt: string;
 };
+
+/** Une annonce de l'équipe, affichée en tête de l'onglet Statuts. */
+export type AnnouncementItem = {
+  id: string;
+  title: string;
+  body: string;
+  /** Début de l'affichage, ISO 8601. */
+  startsAt: string;
+  /** Fin de l'affichage, ISO 8601 ; `null` = jusqu'à suppression. */
+  endsAt: string | null;
+};
+
+/** Corps de `POST /admin/announcements`. `endsAt` vide = sans fin. */
+export const announcementInput = z.object({
+  title: text(80),
+  body: text(280),
+  endsAt: z.iso.datetime().nullish(),
+});
+export type AnnouncementInput = z.infer<typeof announcementInput>;
