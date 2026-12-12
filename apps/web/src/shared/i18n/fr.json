@@ -327,6 +327,10 @@
       "moreLabel": "Plus de catégories"
     },
     "aiBadge": "IA",
+    "official": "New Start",
+    "officialReadOnly": "Compte officiel : tu ne peux pas y répondre.",
+    "officialEmpty": "Aucune annonce pour l'instant.",
+    "officialError": "Impossible de charger les annonces. Réessaie dans un instant.",
     "you": "Toi : ",
     "noMessage": "Pas encore de message",
     "unread": "{n} non lus",

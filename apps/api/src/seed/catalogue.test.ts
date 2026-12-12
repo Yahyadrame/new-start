@@ -28,6 +28,10 @@ function fakeDb() {
 }
 
 describe('data/catalogue.json', () => {
+  it('réserve le slug new-start au compte officiel', () => {
+    expect(AGENTS.map((a) => a.slug)).not.toContain('new-start');
+  });
+
   it('compte 18 thèmes et 58 contacts, les 12 de docs/03 en tête', () => {
     expect(TOPICS).toHaveLength(18);
     expect(AGENTS).toHaveLength(58);

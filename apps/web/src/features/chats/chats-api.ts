@@ -1,4 +1,5 @@
 import type {
+  AnnouncementFeed,
   ConversationItem,
   MessageItem,
   MessagesPage,
@@ -169,4 +170,22 @@ export async function searchMessages(token: string, q: string): Promise<SearchHi
   });
   if (!res.ok) throw new ChatsError(res.status);
   return ((await res.json()) as { items: SearchHit[] }).items;
+}
+
+/** Le fil du compte officiel « New Start » (NS-714) : les annonces en cours et le nombre de non lues. */
+export async function fetchAnnouncementFeed(token: string): Promise<AnnouncementFeed> {
+  const res = await fetch('/api/announcements/feed', {
+    headers: { authorization: `Bearer ${token}` },
+  });
+  if (!res.ok) throw new ChatsError(res.status);
+  return (await res.json()) as AnnouncementFeed;
+}
+
+/** Marque le fil officiel lu. */
+export async function markAnnouncementsRead(token: string): Promise<void> {
+  const res = await fetch('/api/announcements/read', {
+    method: 'POST',
+    headers: { authorization: `Bearer ${token}` },
+  });
+  if (!res.ok) throw new ChatsError(res.status);
 }

@@ -6,6 +6,8 @@ import {
   editMessage,
   getVoiceAvailability,
   ChatsError,
+  fetchAnnouncementFeed,
+  markAnnouncementsRead,
   listConversations,
   listMessages,
   markConversationRead,
@@ -297,5 +299,33 @@ describe('getVoiceAvailability', () => {
   it('lève ChatsError avec le statut quand l’API refuse', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 500 }));
     await expect(getVoiceAvailability('tok')).rejects.toThrow(ChatsError);
+  });
+});
+
+describe('compte officiel', () => {
+  it('lit le fil avec le jeton', async () => {
+    const feed = { items: [], unread: 0 };
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => feed });
+    vi.stubGlobal('fetch', fetchMock);
+    expect(await fetchAnnouncementFeed('tok')).toEqual(feed);
+    expect(fetchMock).toHaveBeenCalledWith('/api/announcements/feed', {
+      headers: { authorization: 'Bearer tok' },
+    });
+  });
+
+  it('marque le fil lu', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true });
+    vi.stubGlobal('fetch', fetchMock);
+    await markAnnouncementsRead('tok');
+    expect(fetchMock).toHaveBeenCalledWith('/api/announcements/read', {
+      method: 'POST',
+      headers: { authorization: 'Bearer tok' },
+    });
+  });
+
+  it('remonte le statut d’un refus', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 401 }));
+    await expect(fetchAnnouncementFeed('tok')).rejects.toMatchObject({ status: 401 });
+    await expect(markAnnouncementsRead('tok')).rejects.toMatchObject({ status: 401 });
   });
 });
