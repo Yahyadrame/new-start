@@ -39,6 +39,8 @@ export const Me = z.object({
   dataSaver: z.boolean(),
   chatBackground: z.enum(CHAT_BACKGROUNDS),
   pausedUntil: z.string().nullable(),
+  /** `ADMIN` ouvre la gestion des contenus ; l'API vérifie le rôle à chaque appel, ce champ ne sert qu'à montrer le lien. */
+  role: z.enum(['USER', 'ADMIN']),
 });
 export type Me = z.infer<typeof Me>;
 

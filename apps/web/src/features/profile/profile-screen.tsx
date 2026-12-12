@@ -3,6 +3,7 @@
 import { ACCENTS, type Me, type MePatch } from '@newstart/shared';
 import { Button, Input, Select, Switch } from '@newstart/ui';
 import {
+  type LucideIcon,
   ArrowLeft,
   BellRing,
   BookOpen,
@@ -10,6 +11,7 @@ import {
   LogOut,
   GraduationCap,
   Palette,
+  Settings2,
   ShieldCheck,
   UserRound,
 } from 'lucide-react';
@@ -371,8 +373,20 @@ export function ProfileScreen({ section }: { section?: Section }) {
               <nav aria-label={t.title}>
                 <ul className="flex flex-col">
                   {SECTIONS.map((key) => (
-                    <SectionRow key={key} section={key} />
+                    <SectionRow
+                      key={key}
+                      href={`/profile/${key}`}
+                      Icon={SECTION_ICONS[key]}
+                      {...t.sections[key]}
+                    />
                   ))}
+                  {me.role === 'ADMIN' && (
+                    <SectionRow
+                      href="/admin/statuses"
+                      Icon={Settings2}
+                      {...fr.adminStatuses.profileRow}
+                    />
+                  )}
                 </ul>
               </nav>
               <Button variant="outline" className="w-full" onClick={signOut}>
@@ -391,13 +405,21 @@ export function ProfileScreen({ section }: { section?: Section }) {
 }
 
 /** Une rubrique de l'accueil du profil : icône, titre, résumé et flèche, sur toute la largeur. */
-function SectionRow({ section }: { section: Section }) {
-  const Icon = SECTION_ICONS[section];
-  const { title, hint } = t.sections[section];
+function SectionRow({
+  href,
+  Icon,
+  title,
+  hint,
+}: {
+  href: string;
+  Icon: LucideIcon;
+  title: string;
+  hint: string;
+}) {
   return (
     <li>
       <Link
-        href={`/profile/${section}`}
+        href={href}
         className="flex min-h-[72px] items-center gap-4 border-b border-line px-1 py-2 focus-visible:outline-2 focus-visible:outline-accent-text"
       >
         <span

@@ -51,6 +51,7 @@ const me = {
   chatBackground: 'NONE',
   avatar: null,
   pausedUntil: null,
+  role: 'USER',
 };
 
 beforeEach(() => {
@@ -77,6 +78,16 @@ describe('ProfileScreen', () => {
     render(<ProfileScreen />);
     await waitFor(() => expect(replace).toHaveBeenCalledWith('/'));
     expect(getMe).not.toHaveBeenCalled();
+  });
+
+  it('ne montre la ligne Administration qu’aux administrateurs', async () => {
+    await open();
+    expect(screen.queryByText(fr.adminStatuses.profileRow.title)).toBeNull();
+    cleanup();
+    getMe.mockResolvedValue({ ...me, role: 'ADMIN' });
+    await open();
+    const link = screen.getByRole('link', { name: new RegExp(fr.adminStatuses.profileRow.title) });
+    expect(link.getAttribute('href')).toBe('/admin/statuses');
   });
 
   it('met la cloche des notifications dans l’en-tête, à côté du titre', async () => {
