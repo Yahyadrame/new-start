@@ -9,6 +9,7 @@ import {
   DISTRESS_REPLY_FR,
   detectDistress,
   isTransient,
+  TUTOR_PROMPT_VERSION,
   withRetry,
   type AgentReply,
   type LlmProvider,
@@ -39,6 +40,8 @@ export interface ReplyContext {
   stickerReceived?: boolean;
   /** Le message à traiter est une photo : il n'a rien à corriger. */
   photoReceived?: boolean;
+  /** Le contact est un professeur (thème « Cours d’anglais »). */
+  teaching?: boolean;
 }
 
 export interface AgentReplyStore {
@@ -146,6 +149,7 @@ export class AgentReplyService implements ReplyScheduler {
       role: author === 'USER' ? ('user' as const) : ('assistant' as const),
       content: text,
     }));
+    const version = context.teaching ? TUTOR_PROMPT_VERSION : AGENT_PROMPT_VERSION;
     let answer: AgentReply;
     try {
       answer = await withRetry(
@@ -169,7 +173,7 @@ export class AgentReplyService implements ReplyScheduler {
         },
       );
     } catch (error) {
-      log.warn(`Pas de réponse de l'IA (${AGENT_PROMPT_VERSION}) : ${String(error)}`);
+      log.warn(`Pas de réponse de l'IA (${version}) : ${String(error)}`);
       // Une correction manquée après une modification n'a rien à signaler : le message n'a simplement pas de correction.
       if (!quiet()) await this.store.saveFailure(conversationId);
       return;
@@ -182,7 +186,7 @@ export class AgentReplyService implements ReplyScheduler {
       answer,
       quiet() ? { correctionOnly: true } : options,
     );
-    log.log(`Réponse enregistrée (${AGENT_PROMPT_VERSION}, ${answer.fix ? 'corrigé' : 'parfait'})`);
+    log.log(`Réponse enregistrée (${version}, ${answer.fix ? 'corrigé' : 'parfait'})`);
   }
 
   /** Cas de détresse : l'agent sort du jeu, sans appel à l'IA ni correction (docs/09-ia-agents.md). */

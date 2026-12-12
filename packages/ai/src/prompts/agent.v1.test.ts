@@ -121,4 +121,26 @@ describe('buildAgentSystem, vocaux et photos', () => {
   it('interdit de recopier ces marques', () => {
     expect(system).toContain('Never write "[voice message]" or "[photo]"');
   });
+
+  it('fait expliquer la règle en français au professeur d’un débutant', () => {
+    const system = buildAgentSystem({
+      agent: { name: 'Ms. Ada', persona: 'a teacher', style: 'patient', accent: 'en-GB' },
+      learner: { firstName: 'Awa', level: 'A2', goal: 'SCHOOL' },
+      teaching: true,
+    });
+    expect(system).toContain('give 2 examples');
+    expect(system).toContain('Explain the rule in French');
+    expect(system).not.toContain('English only, 1 to 3 short sentences');
+    expect(system).not.toContain('as if you understood');
+  });
+
+  it('garde l’anglais seul au professeur à partir de B2', () => {
+    const system = buildAgentSystem({
+      agent: { name: 'Ms. Ada', persona: 'a teacher', style: 'patient', accent: 'en-GB' },
+      learner: { firstName: 'Awa', level: 'B2', goal: 'SCHOOL' },
+      teaching: true,
+    });
+    expect(system).toContain('Use simple English only');
+    expect(system).not.toContain('Explain the rule in French');
+  });
 });
