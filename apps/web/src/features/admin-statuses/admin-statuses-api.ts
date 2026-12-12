@@ -1,5 +1,6 @@
 import type {
   AdminLogItem,
+  AdminStatusGenerate,
   AdminStatusesPage,
   AdminStatusesQuery,
   StatusState,
@@ -82,4 +83,19 @@ export async function setStatusItemsState(
     }),
   );
   return (await res.json()) as { updated: number };
+}
+
+/** Fait écrire des brouillons par l'IA ; l'API refuse (503, 502) quand l'IA n'est pas disponible. */
+export async function generateStatuses(
+  token: string,
+  input: AdminStatusGenerate,
+): Promise<{ asked: number; kept: number; added: number }> {
+  const res = await check(
+    await fetch('/api/admin/statuses/generate', {
+      method: 'POST',
+      headers: { ...auth(token), 'content-type': 'application/json' },
+      body: JSON.stringify(input),
+    }),
+  );
+  return (await res.json()) as { asked: number; kept: number; added: number };
 }

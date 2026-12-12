@@ -840,6 +840,43 @@
       "ended": "Terminée",
       "saveError": "L'annonce n'a pas été enregistrée. Vérifie que la fin est dans le futur.",
       "loadError": "Les annonces ne se chargent pas."
+    },
+    "generate": {
+      "title": "Écrire des brouillons avec l'IA",
+      "hint": "L'IA écrit, puis relit ses textes. Tout arrive en brouillon : rien n'est publié sans votre validation.",
+      "kindLabel": "Type de contenu",
+      "topicLabel": "Thème",
+      "topicGeneral": "Général (sans thème)",
+      "levelLabel": "Niveau",
+      "countLabel": "Nombre (20 au plus)",
+      "submit": "Écrire les brouillons",
+      "running": "L'IA écrit…",
+      "done": "{added} brouillons ajoutés ({kept} retenus sur {asked} demandés).",
+      "none": "Aucun brouillon retenu cette fois. Essayez de nouveau.",
+      "error": "La génération a échoué. Réessayez dans un instant.",
+      "kinds": {
+        "WORD": "Mot",
+        "EXPRESSION": "Expression",
+        "GRAMMAR": "Grammaire",
+        "PRONUNCIATION": "Prononciation",
+        "TIP": "Conseil"
+      },
+      "topics": {
+        "culture": "Culture",
+        "sport": "Sport",
+        "gaming": "Jeux vidéo",
+        "tech": "Technologie",
+        "work": "Travail",
+        "health": "Santé",
+        "cooking": "Cuisine",
+        "travel": "Voyage",
+        "fashion": "Mode",
+        "art": "Art",
+        "science": "Sciences",
+        "faith": "Foi",
+        "nature": "Nature",
+        "books": "Livres"
+      }
     }
   },
   "nav": {
