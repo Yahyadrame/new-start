@@ -306,3 +306,9 @@ Choix du porteur du projet : grande banque de contenus relus (CSV puis page admi
 ## 2026-12-11 — Statuts : mots courants écartés (NS-406)
 
 Les 100 mots les plus fréquents de `mots.csv` ne sont jamais publiés en statut (trop basiques). Le seed ne les ajoute pas et archive ceux déjà en base (source « seed » encore validée). Choix du porteur du projet.
+
+## 2026-12-12 — Accès administrateur (NS-406)
+
+Choix du porteur du projet : un rôle en base (`USER` ou `ADMIN`) sur le compte, plutôt qu'une liste d'e-mails en variable. Une commande promeut un compte. La PR « admin » se coupe en deux : le rôle et la garde d'accès d'abord, la page admin ensuite.
+
+Pour promouvoir un compte : `pnpm --filter @newstart/api admin:role <e-mail ou numéro> [admin|user]`, avec `DATABASE_URL` pointant vers la base voulue. Les routes réservées s'écrivent `@UseGuards(AccessGuard, AdminGuard)` et répondent 403 `FORBIDDEN` aux autres comptes.

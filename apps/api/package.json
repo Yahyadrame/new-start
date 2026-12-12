@@ -7,6 +7,7 @@
     "dev": "prisma generate && tsx watch src/main.ts",
     "build": "prisma generate && tsc -p tsconfig.build.json",
     "start": "node dist/main.js",
+    "admin:role": "prisma generate && tsx src/admin/run.ts",
     "db:seed": "pnpm --filter @newstart/shared build && prisma generate && prisma db seed",
     "test": "prisma generate && vitest run --coverage",
     "typecheck": "prisma generate && tsc --noEmit -p tsconfig.json"

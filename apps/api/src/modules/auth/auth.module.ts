@@ -4,6 +4,7 @@ import { ENV, type Env } from '../../config/env.js';
 import { MAILER, SMS_SENDER } from '../../shared/brevo/messaging.module.js';
 import type { Mailer } from '../../shared/mailer/mailer.js';
 import { AccessGuard, ACCESS_VERIFIER } from '../../shared/auth/access.guard.js';
+import { AdminGuard, ADMIN_LOOKUP } from '../../shared/auth/admin.guard.js';
 import type { SmsSender } from '../../shared/sms/sms.js';
 import {
   OTP_KEY,
@@ -12,6 +13,7 @@ import {
   SMS_ENABLED,
   type OtpStore,
 } from './application/request-otp.js';
+import { PrismaAdminLookup } from './infrastructure/prisma-admin.lookup.js';
 import { PrismaAccountStore } from './infrastructure/prisma-account.store.js';
 import { createAccessSigner, type AccessSigner } from './domain/tokens.js';
 import {
@@ -30,7 +32,7 @@ import { AuthController } from './interface/auth.controller.js';
 @Global()
 @Module({
   controllers: [AuthController],
-  exports: [ACCESS_VERIFIER, AccessGuard],
+  exports: [ACCESS_VERIFIER, AccessGuard, AdminGuard],
   providers: [
     { provide: OTP_STORE, useClass: PrismaOtpStore },
     // ponytail: sans OTP_SECRET, clé tirée au démarrage (les codes en attente tombent au redémarrage,
@@ -64,6 +66,8 @@ import { AuthController } from './interface/auth.controller.js';
     },
     { provide: ACCESS_VERIFIER, useExisting: ACCESS_SIGNER },
     AccessGuard,
+    { provide: ADMIN_LOOKUP, useClass: PrismaAdminLookup },
+    AdminGuard,
     { provide: SESSION_STORE, useClass: PrismaSessionStore },
     {
       provide: SessionService,
