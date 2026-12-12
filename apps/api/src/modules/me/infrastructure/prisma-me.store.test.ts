@@ -75,7 +75,7 @@ describe('PrismaMeStore', () => {
       interests: ['MUSIC'],
     });
     const select = db.user.findUnique.mock.calls[0]?.[0].select;
-    expect(select).toMatchObject({ birthYear: true, interests: true });
+    expect(select).toMatchObject({ birthYear: true, interests: true, role: true });
   });
 
   it("enregistre le choix d'avatar, ou le retire avec DbNull", async () => {

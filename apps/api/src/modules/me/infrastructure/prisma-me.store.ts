@@ -20,6 +20,7 @@ const select = {
   dataSaver: true,
   chatBackground: true,
   pausedUntil: true,
+  role: true,
 } as const;
 
 type Row = NonNullable<Awaited<ReturnType<PrismaMeStore['read']>>>;

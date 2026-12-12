@@ -46,6 +46,9 @@ export type AdminStatusItem = StatusItemInput & {
   state: StatusState;
 };
 
+/** Combien d'entrées par page dans l'écran admin. */
+export const ADMIN_PAGE_SIZE = 50;
+
 /** Paramètres de `GET /admin/statuses` : un filtre d'état, une recherche, la page (50 par page). */
 export const adminStatusesQuery = z.object({
   state: z.enum(STATUS_STATES).optional(),

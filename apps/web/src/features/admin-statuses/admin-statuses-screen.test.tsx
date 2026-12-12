@@ -1,0 +1,240 @@
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import fr from '../../shared/i18n/fr.json';
+
+const replace = vi.fn();
+const ensureSession = vi.fn();
+const api = {
+  fetchAdminStatuses: vi.fn(),
+  fetchAdminLog: vi.fn(),
+  importStatuses: vi.fn(),
+  setStatusItemState: vi.fn(),
+};
+// Un objet stable, comme le routeur de Next : sinon l'effet de chargement repart à chaque rendu.
+const router = { replace };
+vi.mock('next/navigation', () => ({ useRouter: () => router }));
+vi.mock('../../shared/auth/session', () => ({ ensureSession }));
+vi.mock('./admin-statuses-api', async (original) => ({
+  ...(await original<typeof import('./admin-statuses-api')>()),
+  ...api,
+}));
+const { AdminStatusesScreen } = await import('./admin-statuses-screen');
+const { AdminStatusesError } = await import('./admin-statuses-api');
+
+const t = fr.adminStatuses;
+const item = (id: string, state: string, bodyEn: string) => ({
+  id,
+  kind: 'WORD',
+  topicSlug: null,
+  agentSlug: 'jade',
+  level: 'B1',
+  headline: 'Mot du jour',
+  bodyEn,
+  bodyFr: `${bodyEn} en français`,
+  source: 'seed',
+  state,
+});
+const page = (items: ReturnType<typeof item>[], total = items.length) => ({
+  items,
+  total,
+  counts: { DRAFT: 2, APPROVED: 1790, ARCHIVED: 100 },
+});
+const lastCall = () => api.fetchAdminStatuses.mock.calls.at(-1)?.[1];
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  ensureSession.mockResolvedValue({ accessToken: 'tok' });
+  api.fetchAdminStatuses.mockResolvedValue(
+    page([
+      item('i1', 'APPROVED', 'borrow'),
+      item('i2', 'DRAFT', 'lend'),
+      item('i3', 'ARCHIVED', 'owe'),
+    ]),
+  );
+  api.fetchAdminLog.mockResolvedValue([
+    {
+      id: 'l1',
+      admin: 'Awa',
+      action: 'import',
+      detail: '2 ajoutées sur 2 lues',
+      createdAt: '2026-12-12T10:00:00Z',
+    },
+    {
+      id: 'l2',
+      admin: null,
+      action: 'state',
+      detail: 'i9 : ARCHIVED',
+      createdAt: '2026-12-12T09:00:00Z',
+    },
+  ]);
+  api.setStatusItemState.mockResolvedValue(undefined);
+  api.importStatuses.mockResolvedValue({ read: 15, added: 12 });
+});
+afterEach(cleanup);
+
+const open = async () => {
+  render(<AdminStatusesScreen />);
+  await screen.findByText('borrow');
+};
+
+describe('AdminStatusesScreen, chargement', () => {
+  it('renvoie à l’accueil sans session', async () => {
+    ensureSession.mockResolvedValue(null);
+    render(<AdminStatusesScreen />);
+    await waitFor(() => expect(replace).toHaveBeenCalledWith('/'));
+    expect(api.fetchAdminStatuses).not.toHaveBeenCalled();
+  });
+
+  it('dit que la page est réservée à l’équipe quand l’API répond 403', async () => {
+    api.fetchAdminStatuses.mockRejectedValue(new AdminStatusesError(403));
+    render(<AdminStatusesScreen />);
+    expect((await screen.findByRole('alert')).textContent).toBe(t.forbidden);
+  });
+
+  it('affiche une erreur claire quand le chargement échoue', async () => {
+    api.fetchAdminStatuses.mockRejectedValue(new Error('boom'));
+    render(<AdminStatusesScreen />);
+    expect((await screen.findByRole('alert')).textContent).toBe(t.error);
+  });
+
+  it('montre les compteurs, les entrées et le journal', async () => {
+    await open();
+    expect(screen.getByRole('button', { name: `${t.states.APPROVED} (1790)` })).toBeTruthy();
+    expect(screen.getByRole('button', { name: `${t.states.DRAFT} (2)` })).toBeTruthy();
+    expect(screen.getByText(t.total.replace('{total}', '3'))).toBeTruthy();
+    expect(screen.getByText('borrow en français')).toBeTruthy();
+    const log = screen.getByRole('region', { name: t.log.title });
+    expect(within(log).getByText(`${t.log.import} · Awa`)).toBeTruthy();
+    expect(within(log).getByText(`${t.log.state} · ${t.log.unknown}`)).toBeTruthy();
+    expect(lastCall()).toEqual({ state: undefined, q: '', page: 1 });
+  });
+
+  it('accorde « entrée » au singulier', async () => {
+    api.fetchAdminStatuses.mockResolvedValue(page([item('i1', 'APPROVED', 'borrow')]));
+    await open();
+    expect(screen.getByText(t.totalOne)).toBeTruthy();
+  });
+
+  it('dit quand rien ne correspond', async () => {
+    api.fetchAdminStatuses.mockResolvedValue(page([]));
+    api.fetchAdminLog.mockResolvedValue([]);
+    render(<AdminStatusesScreen />);
+    expect(await screen.findByText(t.empty)).toBeTruthy();
+    expect(screen.getByText(t.log.empty)).toBeTruthy();
+  });
+});
+
+describe('AdminStatusesScreen, filtres, recherche et pages', () => {
+  it('filtre par état et revient à la première page', async () => {
+    api.fetchAdminStatuses.mockResolvedValue(page([item('i1', 'APPROVED', 'borrow')], 120));
+    await open();
+    fireEvent.click(screen.getByRole('button', { name: t.next }));
+    await waitFor(() => expect(lastCall().page).toBe(2));
+    fireEvent.click(screen.getByRole('button', { name: `${t.states.DRAFT} (2)` }));
+    await waitFor(() => expect(lastCall()).toEqual({ state: 'DRAFT', q: '', page: 1 }));
+    expect(
+      screen.getByRole('button', { name: `${t.states.DRAFT} (2)` }).getAttribute('aria-pressed'),
+    ).toBe('true');
+  });
+
+  it('cherche dans les textes', async () => {
+    await open();
+    fireEvent.change(screen.getByLabelText(t.searchLabel), { target: { value: '  borrow ' } });
+    fireEvent.click(screen.getByRole('button', { name: t.searchButton }));
+    await waitFor(() => expect(lastCall()).toEqual({ state: undefined, q: 'borrow', page: 1 }));
+  });
+
+  it('parcourt les pages sans sortir des bornes', async () => {
+    api.fetchAdminStatuses.mockResolvedValue(page([item('i1', 'APPROVED', 'borrow')], 120));
+    await open();
+    expect(screen.getByText(t.page.replace('{page}', '1').replace('{pages}', '3'))).toBeTruthy();
+    expect(screen.getByRole('button', { name: t.previous }).hasAttribute('disabled')).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: t.next }));
+    await waitFor(() => expect(lastCall().page).toBe(2));
+    fireEvent.click(screen.getByRole('button', { name: t.previous }));
+    await waitFor(() => expect(lastCall().page).toBe(1));
+  });
+
+  it('désactive « suivant » sur la dernière page', async () => {
+    await open();
+    expect(screen.getByRole('button', { name: t.next }).hasAttribute('disabled')).toBe(true);
+  });
+});
+
+describe('AdminStatusesScreen, changement d’état', () => {
+  it('propose les changements selon l’état de l’entrée', async () => {
+    await open();
+    const label = (a: string, body: string) =>
+      t.actionFor.replace('{action}', a).replace('{headline}', body);
+    expect(screen.getByRole('button', { name: label(t.archive, 'borrow') })).toBeTruthy();
+    expect(screen.getByRole('button', { name: label(t.toDraft, 'borrow') })).toBeTruthy();
+    expect(screen.getByRole('button', { name: label(t.approve, 'lend') })).toBeTruthy();
+    expect(screen.getByRole('button', { name: label(t.approve, 'owe') })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: label(t.archive, 'owe') })).toBeNull();
+  });
+
+  it('archive une entrée puis recharge la liste', async () => {
+    await open();
+    const before = api.fetchAdminStatuses.mock.calls.length;
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: t.actionFor.replace('{action}', t.archive).replace('{headline}', 'borrow'),
+      }),
+    );
+    await waitFor(() =>
+      expect(api.setStatusItemState).toHaveBeenCalledWith('tok', 'i1', 'ARCHIVED'),
+    );
+    await waitFor(() => expect(api.fetchAdminStatuses.mock.calls.length).toBeGreaterThan(before));
+  });
+
+  it('prévient quand le changement n’est pas enregistré', async () => {
+    api.setStatusItemState.mockRejectedValue(new AdminStatusesError(500));
+    await open();
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: t.actionFor.replace('{action}', t.archive).replace('{headline}', 'borrow'),
+      }),
+    );
+    expect((await screen.findByRole('alert')).textContent).toBe(t.saveError);
+  });
+});
+
+describe('AdminStatusesScreen, import', () => {
+  const pick = (content: string) => {
+    const input = screen.getByLabelText(t.import.label) as HTMLInputElement;
+    const file = new File([content], 'statuts.csv', { type: 'text/csv' });
+    fireEvent.change(input, { target: { files: [file] } });
+  };
+
+  it('envoie le fichier et dit combien sont ajoutées', async () => {
+    await open();
+    pick('kind,topic\nTIP,food');
+    const msg = await screen.findByRole('status');
+    expect(msg.textContent).toBe(t.import.done.replace('{added}', '12').replace('{read}', '15'));
+    expect(api.importStatuses).toHaveBeenCalledWith('tok', 'kind,topic\nTIP,food');
+  });
+
+  it('montre la ligne en cause quand le fichier est refusé', async () => {
+    api.importStatuses.mockRejectedValue(
+      new AdminStatusesError(400, 'Statuts : entrée 2 invalide (level)'),
+    );
+    await open();
+    pick('x');
+    expect((await screen.findByRole('alert')).textContent).toBe(
+      'Statuts : entrée 2 invalide (level)',
+    );
+  });
+
+  it('donne un message général quand l’API ne dit rien', async () => {
+    api.importStatuses.mockRejectedValue(new Error('réseau'));
+    await open();
+    pick('x');
+    expect((await screen.findByRole('alert')).textContent).toBe(t.import.error);
+  });
+
+  it('ne fait rien quand aucun fichier n’est choisi', async () => {
+    await open();
+    fireEvent.change(screen.getByLabelText(t.import.label), { target: { files: [] } });
+    expect(api.importStatuses).not.toHaveBeenCalled();
+  });
+});

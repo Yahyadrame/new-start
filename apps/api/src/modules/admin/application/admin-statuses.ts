@@ -1,15 +1,16 @@
 import { HttpException } from '@nestjs/common';
-import type {
-  AdminLogItem,
-  AdminStatusesPage,
-  AdminStatusesQuery,
-  StatusCounts,
-  StatusState,
+import {
+  ADMIN_PAGE_SIZE,
+  type AdminLogItem,
+  type AdminStatusesPage,
+  type AdminStatusesQuery,
+  type StatusCounts,
+  type StatusState,
 } from '@newstart/shared';
 import { toStatusItems, type StatusItemRow } from '../../../seed/statuses.js';
 
 export const ADMIN_STATUSES_STORE = Symbol('ADMIN_STATUSES_STORE');
-export const PAGE_SIZE = 50;
+export const PAGE_SIZE = ADMIN_PAGE_SIZE;
 export const LOG_LIMIT = 50;
 
 export interface AdminStatusesStore {

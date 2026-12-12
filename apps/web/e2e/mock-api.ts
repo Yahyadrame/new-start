@@ -105,6 +105,41 @@ export async function signedIn(page: Page) {
       ]),
     ),
   );
+  await page.route('**/api/admin/statuses/log', (r) =>
+    r.fulfill(
+      json([
+        {
+          id: 'l1',
+          admin: 'Awa',
+          action: 'import',
+          detail: '12 ajoutées sur 15 lues',
+          createdAt: new Date().toISOString(),
+        },
+      ]),
+    ),
+  );
+  await page.route('**/api/admin/statuses?*', (r) =>
+    r.fulfill(
+      json({
+        total: 1,
+        counts: { DRAFT: 0, APPROVED: 1, ARCHIVED: 0 },
+        items: [
+          {
+            id: 'i1',
+            kind: 'WORD',
+            topicSlug: null,
+            agentSlug: null,
+            level: null,
+            headline: 'Mot du jour',
+            bodyEn: 'borrow',
+            bodyFr: 'emprunter',
+            source: 'seed',
+            state: 'APPROVED',
+          },
+        ],
+      }),
+    ),
+  );
   await page.route('**/api/statuses/*/view', (r) => r.fulfill({ status: 204 }));
   await page.route('**/api/notifications/unread-count', (r) => r.fulfill(json({ count: 2 })));
   await page.route('**/api/notifications', (r) =>

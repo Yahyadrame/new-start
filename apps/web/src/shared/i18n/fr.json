@@ -770,6 +770,44 @@
     "reply": "Répondre à {name}",
     "translation": "En français"
   },
+  "adminStatuses": {
+    "title": "Banque de statuts",
+    "back": "Retour au profil",
+    "profileRow": { "title": "Administration", "hint": "Banque de statuts, import et journal" },
+    "forbidden": "Cette page est réservée à l'équipe.",
+    "error": "La banque ne se charge pas pour le moment. Réessaie dans un instant.",
+    "all": "Toutes",
+    "states": { "APPROVED": "Validées", "DRAFT": "Brouillons", "ARCHIVED": "Archivées" },
+    "filtersLabel": "Filtrer par état",
+    "searchLabel": "Chercher dans les textes",
+    "searchPlaceholder": "Chercher…",
+    "searchButton": "Chercher",
+    "empty": "Aucune entrée ne correspond.",
+    "totalOne": "1 entrée",
+    "total": "{total} entrées",
+    "page": "Page {page} sur {pages}",
+    "previous": "Page précédente",
+    "next": "Page suivante",
+    "approve": "Valider",
+    "archive": "Archiver",
+    "toDraft": "Remettre en brouillon",
+    "actionFor": "{action} : {headline}",
+    "saveError": "Le changement n'a pas été enregistré. Réessaie.",
+    "import": {
+      "title": "Importer un fichier",
+      "hint": "Un fichier CSV, avec les colonnes kind, topic, agent, level, headline, bodyEn, bodyFr. Rien n'est ajouté si une ligne est invalide.",
+      "label": "Choisir un fichier CSV",
+      "done": "{added} ajoutées sur {read} lues.",
+      "error": "L'import a échoué."
+    },
+    "log": {
+      "title": "Journal",
+      "empty": "Aucune action pour le moment.",
+      "import": "Import",
+      "state": "Changement d'état",
+      "unknown": "Compte supprimé"
+    }
+  },
   "nav": {
     "label": "Navigation principale",
     "chats": "Discussions",

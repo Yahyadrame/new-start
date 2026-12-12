@@ -17,6 +17,7 @@ async function expectAccessible(page: Page) {
 for (const [path, heading] of [
   ['/chats', 'Discussions'],
   ['/statuses', 'Statuts'],
+  ['/admin/statuses', 'Banque de statuts'],
   ['/explore', 'Explorer'],
   ['/progress', 'Progrès'],
   ['/play', 'Jouer'],
