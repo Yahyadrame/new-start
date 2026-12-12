@@ -83,6 +83,23 @@ describe('StatusViewer', () => {
     expect(onClose).toHaveBeenCalled();
   });
 
+  it('occupe tout l’écran, sans marge sur les côtés', () => {
+    show();
+    const { className } = screen.getByRole('dialog');
+    expect(className).toContain('w-screen');
+    expect(className).toContain('h-dvh');
+    expect(className).not.toContain('w-[calc');
+  });
+
+  it('se ferme en glissant vers le bas', () => {
+    show();
+    const dialog = screen.getByRole('dialog');
+    fireEvent.pointerDown(dialog, { clientY: 100, pointerId: 1 });
+    fireEvent.pointerMove(dialog, { clientY: 300, pointerId: 1 });
+    fireEvent.pointerUp(dialog, { pointerId: 1 });
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
   it('répond dans la discussion du contact', () => {
     show();
     const reply = screen.getByRole('link', { name: t.reply.replace('{name}', 'Jade') });

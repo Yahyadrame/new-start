@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useEffect, useState, type KeyboardEvent } from 'react';
 import { ContactAvatar } from '../../shared/avatar/contact-avatar';
 import fr from '../../shared/i18n/fr.json';
+import { CLOSE_DISTANCE, useSwipeDown } from './use-swipe-down';
 
 const t = fr.statuses;
 
@@ -31,6 +32,7 @@ type Props = Readonly<{
 /** Écran 18 : un statut en plein écran, comme sur WhatsApp, avec « Répondre » vers la discussion. */
 export function StatusViewer({ queue, start, onClose, onSeen }: Props) {
   const [index, setIndex] = useState(start);
+  const swipe = useSwipeDown(onClose);
   const current = queue[index];
   const postId = current?.postId;
 
@@ -50,8 +52,15 @@ export function StatusViewer({ queue, start, onClose, onSeen }: Props) {
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent
         onKeyDown={onKeyDown}
-        style={{ backgroundColor: backgroundOf(agent.slug) }}
-        className="inset-0 flex h-dvh max-w-none translate-x-0 translate-y-0 flex-col gap-0 rounded-none border-0 p-0 text-white"
+        {...swipe.handlers}
+        style={{
+          backgroundColor: backgroundOf(agent.slug),
+          transform: swipe.dy ? `translateY(${swipe.dy}px)` : undefined,
+          opacity: swipe.dy ? 1 - Math.min(swipe.dy / (CLOSE_DISTANCE * 3), 0.5) : undefined,
+          transition: swipe.dragging ? 'none' : 'transform 200ms ease-out, opacity 200ms ease-out',
+        }}
+        // Plein écran : on écrase la largeur et le centrage du dialogue (`w-[calc(100%-2rem)]`, `top-1/2`).
+        className="inset-0 flex h-dvh w-screen max-w-none translate-x-0 translate-y-0 touch-none flex-col gap-0 rounded-none border-0 p-0 text-white"
       >
         <DialogTitle className="sr-only">{agent.name}</DialogTitle>
         <DialogDescription className="sr-only">
@@ -97,10 +106,10 @@ export function StatusViewer({ queue, start, onClose, onSeen }: Props) {
             type="button"
             aria-label={t.next}
             onClick={() => go(index + 1)}
-            className="absolute inset-y-0 right-0 w-1/3 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white"
+            className="absolute inset-y-0 right-0 w-2/3 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white"
           />
         </div>
-        <div className="px-4 pb-7">
+        <div className="px-4 pb-[max(1.75rem,env(safe-area-inset-bottom))]">
           <Link
             href={`/chats/${agent.slug}`}
             className="flex h-[52px] w-full items-center justify-center gap-2 rounded-full bg-white text-[15px] font-semibold text-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
