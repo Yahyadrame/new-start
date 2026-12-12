@@ -86,10 +86,10 @@ describe('StatusesService.list', () => {
       profile: vi.fn().mockResolvedValue({ level: 'A1', birthYear: 2012 }),
     });
     await new StatusesService(store).list('u1', now);
-    expect(store.agents).toHaveBeenCalledWith(false);
+    expect(store.agents).toHaveBeenCalledWith('u1', false);
     const adult = makeStore();
     await new StatusesService(adult).list('u1', now);
-    expect(adult.agents).toHaveBeenCalledWith(true);
+    expect(adult.agents).toHaveBeenCalledWith('u1', true);
   });
 
   it('met les statuts non vus avant les vus, sans changer leur ordre', async () => {

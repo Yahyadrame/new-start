@@ -761,7 +761,7 @@
     "seen": "Déjà vus",
     "today": "Aujourd'hui",
     "aiBadge": "IA",
-    "empty": "Pas encore de statut aujourd'hui. Reviens dans un moment.",
+    "empty": "Aucun statut pour l'instant. Ajoute des contacts dans Explorer pour voir les leurs.",
     "error": "Les statuts ne se chargent pas pour le moment. Réessaie dans un instant.",
     "position": "Statut {n} sur {total}",
     "previous": "Statut précédent",

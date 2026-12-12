@@ -12,18 +12,22 @@ describe('PrismaStatusesStore.agents', () => {
       { id: 'a1', slug: 'jade', topic: { slug: 'daily' } },
       { id: 'a2', slug: 'x', topic: null },
     ]);
-    const agents = await make({ agent: { findMany } }).agents(false);
+    const agents = await make({ agent: { findMany } }).agents('u1', false);
     expect(agents).toEqual([jade, { id: 'a2', slug: 'x', topicSlug: null }]);
     expect(findMany.mock.calls[0]?.[0].where).toEqual({
       isActive: true,
       NOT: { topic: { adultOnly: true } },
+      conversations: { some: { userId: 'u1' } },
     });
   });
 
   it('garde tous les contacts actifs pour un majeur', async () => {
     const findMany = vi.fn().mockResolvedValue([]);
-    await make({ agent: { findMany } }).agents(true);
-    expect(findMany.mock.calls[0]?.[0].where).toEqual({ isActive: true });
+    await make({ agent: { findMany } }).agents('u1', true);
+    expect(findMany.mock.calls[0]?.[0].where).toEqual({
+      isActive: true,
+      conversations: { some: { userId: 'u1' } },
+    });
   });
 });
 
@@ -127,6 +131,7 @@ describe('PrismaStatusesStore.list', () => {
     expect(findMany.mock.calls[0]?.[0].where.agent).toEqual({
       isActive: true,
       NOT: { topic: { adultOnly: true } },
+      conversations: { some: { userId: 'u1' } },
     });
   });
 });
