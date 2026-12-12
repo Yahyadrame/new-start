@@ -46,6 +46,11 @@ enum MessageKind {
   IMAGE
 }
 
+enum Role {
+  USER
+  ADMIN
+}
+
 model User {
   id                String             @id @default(uuid(7)) @db.Uuid
   firstName         String
@@ -53,6 +58,7 @@ model User {
   goals             Goal[]             @default([])
   interests         String[]           @default([])
   level             Cefr               @default(A1)
+  role              Role               @default(USER) // ADMIN : accès à la gestion du contenu
   birthYear         Int? // pour restreindre les thèmes réservés aux majeurs
   avatar            Json? // silhouette choisie (id, palette, variante) ; null = silhouette grise par défaut
   phoneE164         String?            @unique // format international (+221…), demandé à l'inscription

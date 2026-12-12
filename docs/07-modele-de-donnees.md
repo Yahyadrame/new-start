@@ -6,7 +6,7 @@ Base : PostgreSQL 16. ORM : Prisma. Identifiants : UUID v7 (triables dans le tem
 
 | Entité                            | Rôle                                                                                  | Relations principales                      |
 | --------------------------------- | ------------------------------------------------------------------------------------- | ------------------------------------------ |
-| `User`                            | Compte, prénom, objectif, niveau, réglages                                            | 1–n Conversation, Subscription, ReviewCard |
+| `User`                            | Compte, prénom, objectif, niveau, rôle (USER ou ADMIN), réglages                                          | 1–n Conversation, Subscription, ReviewCard |
 | `AuthIdentity`                    | Téléphone ou Google rattaché à un compte                                              | n–1 User                                   |
 | `RefreshToken`                    | Jetons de rafraîchissement (hachés)                                                   | n–1 User                                   |
 | `Agent`                           | Contact IA : nom, thème, persona, voix, premier message, suggestions                  | 1–n Conversation                           |
