@@ -2,10 +2,10 @@
 
 import type { StatusListItem } from '@newstart/shared';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@newstart/ui';
-import Link from 'next/link';
 import { useEffect, useState, type KeyboardEvent } from 'react';
 import { ContactAvatar } from '../../shared/avatar/contact-avatar';
 import fr from '../../shared/i18n/fr.json';
+import { StatusReply } from './status-reply';
 import { CLOSE_DISTANCE, useSwipeDown } from './use-swipe-down';
 
 const t = fr.statuses;
@@ -29,7 +29,7 @@ type Props = Readonly<{
   onSeen: (postId: string) => void;
 }>;
 
-/** Écran 18 : un statut en plein écran, comme sur WhatsApp, avec « Répondre » vers la discussion. */
+/** Écran 18 : un statut en plein écran, comme sur WhatsApp, avec la réponse écrite sur place. */
 export function StatusViewer({ queue, start, onClose, onSeen }: Props) {
   const [index, setIndex] = useState(start);
   const swipe = useSwipeDown(onClose);
@@ -110,12 +110,7 @@ export function StatusViewer({ queue, start, onClose, onSeen }: Props) {
           />
         </div>
         <div className="px-4 pb-[max(1.75rem,env(safe-area-inset-bottom))]">
-          <Link
-            href={`/chats/${agent.slug}`}
-            className="flex h-[52px] w-full items-center justify-center gap-2 rounded-full bg-white text-[15px] font-semibold text-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-          >
-            {t.reply.replace('{name}', agent.name)}
-          </Link>
+          <StatusReply key={current.postId} postId={current.postId} agent={agent} />
         </div>
       </DialogContent>
     </Dialog>

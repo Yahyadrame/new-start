@@ -73,6 +73,12 @@ _Maquette retenue (2026-11-29) : liste puis plein écran, écran 18 de `docs/05`
 - [ ] 8 contacts en Sport, Tech, Cinéma et musique, Jeux vidéo et Cuisine (fitness, tennis, boxe, séries, rap, K-pop…). Sans marque déposée dans les personas.
 - [ ] Quatre nouveaux thèmes avec 5 contacts : Animaux, Argent, Voitures, Famille. Le thème Argent ne donne aucun conseil de placement.
 
+## NS-410 — Répondre à un statut comme sur WhatsApp · M
+
+- [x] La réponse s'écrit sous le statut, sans le quitter.
+- [x] Le message part dans la discussion avec le statut cité ; la citation rouvre le statut tant qu'il est visible.
+- [x] Le contact sait à quel statut on répond.
+
 ## NS-714 — Compte officiel « New Start » · M
 
 - [x] PR1 : `GET /announcements/feed` et `POST /announcements/read` (colonne `User.announcementsReadAt`, migration additive ; les annonces antérieures au compte ne comptent pas comme non lues).
