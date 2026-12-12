@@ -3,6 +3,7 @@ import {
   AdminStatusesError,
   fetchAdminLog,
   fetchAdminStatuses,
+  generateStatuses,
   importStatuses,
   setStatusItemState,
   setStatusItemsState,
@@ -122,6 +123,29 @@ describe('setStatusItemsState', () => {
     vi.stubGlobal('fetch', fail(400));
     await expect(setStatusItemsState('tok', ['i1'], 'APPROVED')).rejects.toMatchObject({
       status: 400,
+    });
+  });
+});
+
+describe('generateStatuses', () => {
+  const input = { kind: 'WORD', topicSlug: 'tech', level: 'B1', count: 5 } as const;
+
+  it('envoie la demande en JSON et rend le résultat', async () => {
+    const fetchMock = ok({ asked: 5, kept: 4, added: 4 });
+    vi.stubGlobal('fetch', fetchMock);
+    expect(await generateStatuses('tok', input)).toEqual({ asked: 5, kept: 4, added: 4 });
+    expect(fetchMock).toHaveBeenCalledWith('/api/admin/statuses/generate', {
+      method: 'POST',
+      headers: { ...auth, 'content-type': 'application/json' },
+      body: JSON.stringify(input),
+    });
+  });
+
+  it('garde le message de l’API quand l’IA est indisponible', async () => {
+    vi.stubGlobal('fetch', fail(503, { message: 'Aucun fournisseur IA n’est configuré.' }));
+    await expect(generateStatuses('tok', input)).rejects.toMatchObject({
+      status: 503,
+      detail: 'Aucun fournisseur IA n’est configuré.',
     });
   });
 });

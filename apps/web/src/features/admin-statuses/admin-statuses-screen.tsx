@@ -15,6 +15,7 @@ import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
 import { ensureSession } from '../../shared/auth/session';
 import fr from '../../shared/i18n/fr.json';
 import { AdminAnnouncements } from './admin-announcements';
+import { AdminGenerate } from './admin-generate';
 import {
   AdminStatusesError,
   fetchAdminLog,
@@ -194,6 +195,8 @@ export function AdminStatusesScreen() {
               <input type="file" accept=".csv,text/csv" onChange={pickFile} className="text-sm" />
             </label>
           </section>
+
+          <AdminGenerate onDone={() => setReload((n) => n + 1)} />
 
           <div role="group" aria-label={t.filtersLabel} className="flex flex-wrap gap-2">
             {filters.map((f) => (
