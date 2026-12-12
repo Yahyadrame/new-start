@@ -134,6 +134,20 @@ describe('PrismaAgentReplyStore.clearCorrection', () => {
   });
 });
 
+describe('PrismaAgentReplyStore.context, statuts', () => {
+  it('dit au contact à quel statut la personne répond', async () => {
+    const { db, store } = fake();
+    db.message.findFirst.mockResolvedValue(found);
+    db.message.findMany.mockResolvedValue([
+      { author: 'USER', text: 'Love it', statusPost: { item: { bodyEn: 'Cosy' } } },
+    ]);
+    const context = await store.context('c1', 'm1');
+    expect(context?.history).toEqual([
+      { author: 'USER', text: '[reply to your status: "Cosy"] Love it' },
+    ]);
+  });
+});
+
 describe('PrismaAgentReplyStore.context, stickers', () => {
   it('signale un sticker au contact avec sa légende', async () => {
     const { db, store } = fake();

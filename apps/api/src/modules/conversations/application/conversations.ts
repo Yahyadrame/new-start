@@ -25,12 +25,13 @@ export const CONVERSATIONS_STORE = Symbol('CONVERSATIONS_STORE');
 /** Un message tel que le stockage le rend : la date n'est pas encore mise en texte. */
 export type MessageRow = Omit<
   MessageItem,
-  'createdAt' | 'deleted' | 'edited' | 'replyTo' | 'media'
+  'createdAt' | 'deleted' | 'edited' | 'replyTo' | 'media' | 'statusReply'
 > &
   MediaColumns & {
     createdAt: Date;
     deletedAt: Date | null;
     editedAt: Date | null;
+    statusPost?: { id: string; day: Date; item: { headline: string; bodyEn: string } } | null;
     replyTo:
       | (Omit<NonNullable<MessageItem['replyTo']>, 'deleted' | 'mediaKind'> & {
           deletedAt: Date | null;
@@ -113,6 +114,7 @@ const toItem = ({
   deletedAt,
   editedAt,
   replyTo,
+  statusPost,
   ...row
 }: Omit<MessageRow, keyof MediaColumns>): MessageItem => ({
   ...row,
@@ -124,6 +126,15 @@ const toItem = ({
     deleted: replyTo.deletedAt !== null,
     ...mediaKindOf(replyTo.kind),
   },
+  ...(statusPost && {
+    statusReply: {
+      postId: statusPost.id,
+      headline: statusPost.item.headline,
+      text: statusPost.item.bodyEn,
+      // Un statut reste visible le jour de sa publication (UTC).
+      expired: statusPost.day.toISOString().slice(0, 10) !== new Date().toISOString().slice(0, 10),
+    },
+  }),
   createdAt: row.createdAt.toISOString(),
   deleted: deletedAt !== null,
 });

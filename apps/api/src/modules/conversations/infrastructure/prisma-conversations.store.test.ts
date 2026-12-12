@@ -17,6 +17,7 @@ const agent = {
 
 function fake(rows: unknown[]) {
   const db = {
+    statusPost: { findFirst: vi.fn() },
     conversation: {
       findMany: vi.fn().mockResolvedValue(rows),
       findFirst: vi.fn(),
@@ -403,6 +404,19 @@ describe('PrismaConversationsStore', () => {
         conversationId: 'c1',
       });
       expect(db.message.create.mock.calls[0]?.[0].data.replyToId).toBe('m0');
+    });
+
+    it('rattache le statut seulement s’il est celui du contact de la conversation', async () => {
+      const { db, store } = fake([]);
+      db.conversation.findFirst.mockResolvedValue({ id: 'c1', agentId: 'a1' });
+      db.message.findUnique.mockResolvedValue(null);
+      db.$transaction.mockResolvedValue([{ id: 'm2' }, {}]);
+      db.statusPost.findFirst.mockResolvedValueOnce({ id: 'p1' }).mockResolvedValueOnce(null);
+      await store.send('u1', 'c1', { ...message, statusPostId: 'p1' });
+      expect(db.statusPost.findFirst.mock.calls[0]?.[0].where).toEqual({ id: 'p1', agentId: 'a1' });
+      expect(db.message.create.mock.calls[0]?.[0].data.statusPostId).toBe('p1');
+      await store.send('u1', 'c1', { ...message, statusPostId: 'p9' });
+      expect(db.message.create.mock.calls[1]?.[0].data).not.toHaveProperty('statusPostId');
     });
 
     it('marque le message transféré', async () => {

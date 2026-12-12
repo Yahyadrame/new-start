@@ -21,6 +21,9 @@ export const messageSelect = {
   mediaPeaks: true,
   mediaStoredAt: true,
   correction: { select: { better: true, whyFr: true } },
+  statusPost: {
+    select: { id: true, day: true, item: { select: { headline: true, bodyEn: true } } },
+  },
   replyTo: { select: { id: true, author: true, text: true, deletedAt: true, kind: true } },
 } as const;
 

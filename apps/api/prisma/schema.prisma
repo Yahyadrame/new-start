@@ -248,6 +248,8 @@ model Message {
   reaction         String? // émoji de la personne sur ce message
   sticker          String? // identifiant du sticker ; `text` porte alors sa légende
   forwarded        Boolean      @default(false) // message transféré depuis une autre conversation
+  statusPostId     String?      @db.Uuid // statut auquel la personne répond (NS-410)
+  statusPost       StatusPost?  @relation(fields: [statusPostId], references: [id], onDelete: SetNull)
   replyToId        String?      @db.Uuid // message cité quand la personne répond en citant
   createdAt        DateTime     @default(now())
   updatedAt        DateTime     @updatedAt
@@ -473,6 +475,7 @@ model StatusPost {
   agent     Agent        @relation(fields: [agentId], references: [id], onDelete: Cascade)
   item      StatusItem   @relation(fields: [itemId], references: [id])
   views     StatusView[]
+  replies   Message[]
   createdAt DateTime     @default(now())
   updatedAt DateTime     @updatedAt
 

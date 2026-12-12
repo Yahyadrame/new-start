@@ -29,6 +29,10 @@ export const MessageItem = z.object({
       mediaKind: z.enum(['AUDIO', 'IMAGE']).optional(),
     })
     .nullable(),
+  /** Le statut auquel ce message répond ; `expired` : il n'est plus visible dans l'onglet Statuts. */
+  statusReply: z
+    .object({ postId: z.string(), headline: z.string(), text: z.string(), expired: z.boolean() })
+    .optional(),
   /** La correction « Plus naturel » d'un message de la personne, ou null. */
   correction: z.object({ better: z.string().nullable(), whyFr: z.string().nullable() }).nullable(),
   /**
@@ -101,6 +105,8 @@ export const SendMessage = z
     text: z.string().trim().max(2000),
     /** Le message auquel on répond, dans la même conversation. */
     replyToId: z.uuid().optional(),
+    /** Le statut auquel on répond ; ignoré s'il n'est pas celui du contact de la conversation. */
+    statusPostId: z.uuid().optional(),
     /** Le texte vient d'un message transféré depuis une autre conversation. */
     forwarded: z.boolean().optional(),
     /** Envoie ce sticker : l'API remplace `text` par sa légende. */
