@@ -60,6 +60,11 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe('ChatsScreen', () => {
+  it('annonce le rôle de chaque contact à côté de son nom', async () => {
+    render(<ChatsScreen />);
+    expect(await screen.findByText('Rôle de Jade')).toBeTruthy();
+  });
+
   it('met la cloche des notifications dans l’en-tête, à côté du titre', async () => {
     render(<ChatsScreen />);
     await screen.findByText('barre du bas');

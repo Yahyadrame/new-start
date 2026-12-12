@@ -22,6 +22,7 @@ const select = {
       initials: true,
       roleFr: true,
       category: true,
+      topic: { select: { slug: true } },
       accent: true,
       bioFr: true,
       interests: true,
@@ -36,7 +37,8 @@ const select = {
   },
 } as const;
 
-type Row = Omit<ConversationItem, 'lastMessage' | 'lastMessageAt'> & {
+type Row = Omit<ConversationItem, 'agent' | 'lastMessage' | 'lastMessageAt'> & {
+  agent: Omit<ConversationItem['agent'], 'topic'> & { topic: { slug: string } | null };
   lastMessageAt: Date;
   messages: {
     author: 'USER' | 'AGENT' | 'SYSTEM';
@@ -45,8 +47,9 @@ type Row = Omit<ConversationItem, 'lastMessage' | 'lastMessageAt'> & {
   }[];
 };
 
-const toItem = ({ messages: [last], lastMessageAt, ...row }: Row): ConversationItem => ({
+const toItem = ({ messages: [last], lastMessageAt, agent, ...row }: Row): ConversationItem => ({
   ...row,
+  agent: { ...agent, topic: agent.topic?.slug ?? null },
   lastMessage: last ? { author: last.author, text: last.text, ...mediaKindOf(last.kind) } : null,
   lastMessageAt: lastMessageAt.toISOString(),
 });

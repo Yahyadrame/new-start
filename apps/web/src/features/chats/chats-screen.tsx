@@ -32,6 +32,7 @@ import {
   type Filter,
   previewText,
 } from './chats-format';
+import { TopicIcon } from '../../shared/topic-icon';
 
 const t = fr.chats;
 
@@ -213,6 +214,8 @@ export function ChatsScreen() {
                 <span className="flex items-center gap-2">
                   <span className="truncate text-base font-semibold">{c.agent.name}</span>
                   <Badge variant="neutral">{t.aiBadge}</Badge>
+                  <TopicIcon topic={c.agent.topic} className="size-4 shrink-0 text-text-muted" />
+                  <span className="sr-only">{c.agent.roleFr}</span>
                 </span>
                 <span className="truncate text-sm text-text-muted">
                   {c.lastMessage

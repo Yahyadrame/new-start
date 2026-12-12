@@ -11,6 +11,7 @@ import { ensureSession } from '../../shared/auth/session';
 import fr from '../../shared/i18n/fr.json';
 import { BottomNav } from '../../shared/navigation';
 import { ExploreError, getTastes, listAgents, listTopics, startConversation } from './explore-api';
+import { TopicIcon } from '../../shared/topic-icon';
 
 const t = fr.explore;
 const SEARCH_DELAY_MS = 300;
@@ -159,7 +160,10 @@ export function ExploreScreen() {
                   onClick={() => setTopic(item)}
                   className="flex min-h-24 w-full flex-col items-start justify-between gap-2 rounded-2xl border border-line bg-surface-1 p-4 text-left focus-visible:outline-2 focus-visible:outline-accent-text enabled:hover:bg-surface-2 disabled:opacity-60"
                 >
-                  <span className="font-semibold">{item.nameFr}</span>
+                  <span className="flex items-center gap-2 font-semibold">
+                    <TopicIcon topic={item.slug} />
+                    {item.nameFr}
+                  </span>
                   {soon ? (
                     <Badge variant="neutral">{t.soon}</Badge>
                   ) : (
@@ -201,6 +205,12 @@ export function ExploreScreen() {
                 <span className="text-xs font-semibold tracking-[0.08em] text-text-muted uppercase">
                   {a.roleFr}
                 </span>
+                {topics?.some((x) => x.slug === a.topic) && (
+                  <Badge variant="neutral" className="gap-1 self-start">
+                    <TopicIcon topic={a.topic} />
+                    {topics.find((x) => x.slug === a.topic)?.nameFr}
+                  </Badge>
+                )}
               </span>
               <Button
                 variant="outline"

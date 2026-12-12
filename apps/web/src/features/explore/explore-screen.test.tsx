@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import fr from '../../shared/i18n/fr.json';
 
@@ -77,6 +77,14 @@ describe('ExploreScreen', () => {
     expect(listAgents).toHaveBeenCalledWith('tok', { topic: 'voyage', q: '' });
     fireEvent.click(screen.getByRole('button', { name: t.back }));
     expect(await screen.findByRole('list', { name: t.topicsLabel })).toBeTruthy();
+  });
+
+  it('montre le badge de spécialité du contact', async () => {
+    listAgents.mockResolvedValue([{ ...card('sam', 'Sam'), topic: 'travail' }]);
+    render(<ExploreScreen />);
+    fireEvent.click(await screen.findByRole('button', { name: /Voyage/ }));
+    const list = await screen.findByRole('list', { name: t.contactsLabel });
+    expect(within(list).getByText('Travail')).toBeTruthy();
   });
 
   it('cherche un contact après une courte pause de frappe', async () => {
