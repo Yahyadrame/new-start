@@ -56,3 +56,14 @@ _Maquette retenue (2026-11-29) : liste puis plein écran, écran 18 de `docs/05`
 
 - [x] Demandé à l'essai du 2026-12-09 : pas de moyen de comprendre une question du personnage. Bouton « Traduire » sur chaque phrase du personnage (`POST /episodes/:id/translate`, 60 par jour).
 - [x] Seconde PR : bouton « En anglais » ; aide pour dire sa réponse en anglais depuis le français (même route, `to: "en"`).
+
+## NS-407 — Identité et rôle visibles des contacts · M
+
+- [ ] Noms faciles à prononcer (seuls `name` et `initials` changent pour les contacts déjà en base).
+- [ ] Icône Lucide par thème, rôle dans l'en-tête de conversation, badge de spécialité dans Explorer.
+
+## NS-408 — Contacts professeurs d'anglais · M
+
+- [ ] Mode professeur dans le prompt : règle, 2 exemples, un exercice ; langue selon le niveau (decisions.md).
+- [ ] Thème « Cours d'anglais » avec 5 contacts.
+
