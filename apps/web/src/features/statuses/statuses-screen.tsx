@@ -1,6 +1,6 @@
 'use client';
 
-import type { StatusListItem } from '@newstart/shared';
+import type { AnnouncementItem, StatusListItem } from '@newstart/shared';
 import { Badge, cn, Skeleton } from '@newstart/ui';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -10,7 +10,7 @@ import { ensureSession } from '../../shared/auth/session';
 import fr from '../../shared/i18n/fr.json';
 import { BottomNav, NotificationsBell } from '../../shared/navigation';
 import { StatusViewer } from './status-viewer';
-import { fetchStatuses, markStatusViewed } from './statuses-api';
+import { fetchAnnouncements, fetchStatuses, markStatusViewed } from './statuses-api';
 
 const t = fr.statuses;
 
@@ -62,6 +62,7 @@ function Group({
 export function StatusesScreen() {
   const router = useRouter();
   const [items, setItems] = useState<StatusListItem[] | null>(null);
+  const [announcements, setAnnouncements] = useState<AnnouncementItem[]>([]);
   const [error, setError] = useState(false);
   const [viewing, setViewing] = useState<{ queue: StatusListItem[]; start: number } | null>(null);
   const token = useRef<string | null>(null);
@@ -72,6 +73,8 @@ export function StatusesScreen() {
       if (!session) return router.replace('/');
       token.current = session.accessToken;
       void loadContactAvatars(session.accessToken);
+      // Les annonces sont un plus : si elles ne chargent pas, les statuts restent lisibles.
+      void fetchAnnouncements(session.accessToken).then(setAnnouncements, () => undefined);
       try {
         setItems(await fetchStatuses(session.accessToken));
       } catch {
@@ -100,6 +103,19 @@ export function StatusesScreen() {
         </h1>
         <NotificationsBell />
       </header>
+      {announcements.length > 0 && (
+        <section aria-label={t.announcements} className="flex flex-col gap-2 px-4 pt-2">
+          <h2 className="pb-1 text-xs font-semibold tracking-[0.08em] text-text-muted uppercase">
+            {t.announcements}
+          </h2>
+          {announcements.map((a) => (
+            <article key={a.id} className="rounded-3xl border border-line bg-surface-1 p-4">
+              <h3 className="text-base font-semibold">{a.title}</h3>
+              <p className="text-sm">{a.body}</p>
+            </article>
+          ))}
+        </section>
+      )}
       {error && (
         <p role="alert" className="px-4">
           {t.error}

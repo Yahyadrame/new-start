@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { fetchStatuses, markStatusViewed, StatusesError } from './statuses-api';
+import { fetchAnnouncements, fetchStatuses, markStatusViewed, StatusesError } from './statuses-api';
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -34,5 +34,21 @@ describe('markStatusViewed', () => {
   it('lève StatusesError quand l’API refuse', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 404 }));
     await expect(markStatusViewed('tok', 'p1')).rejects.toBeInstanceOf(StatusesError);
+  });
+});
+
+describe('fetchAnnouncements', () => {
+  it('lit les annonces avec le jeton', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => [{ id: 'a' }] });
+    vi.stubGlobal('fetch', fetchMock);
+    expect(await fetchAnnouncements('tok')).toEqual([{ id: 'a' }]);
+    expect(fetchMock).toHaveBeenCalledWith('/api/announcements', {
+      headers: { authorization: 'Bearer tok' },
+    });
+  });
+
+  it('lève StatusesError quand l’API refuse', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 500 }));
+    await expect(fetchAnnouncements('tok')).rejects.toBeInstanceOf(StatusesError);
   });
 });

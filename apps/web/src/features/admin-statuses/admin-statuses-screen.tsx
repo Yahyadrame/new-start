@@ -14,6 +14,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
 import { ensureSession } from '../../shared/auth/session';
 import fr from '../../shared/i18n/fr.json';
+import { AdminAnnouncements } from './admin-announcements';
 import {
   AdminStatusesError,
   fetchAdminLog,
@@ -175,6 +176,8 @@ export function AdminStatusesScreen() {
       {error === 'forbidden' && <p role="alert">{t.forbidden}</p>}
       {error === 'load' && <p role="alert">{t.error}</p>}
       {!error && !data && <Skeleton className="h-40 w-full rounded-3xl" />}
+
+      {!error && <AdminAnnouncements />}
 
       {data && (
         <>
