@@ -65,5 +65,5 @@ _Maquette retenue (2026-11-29) : liste puis plein écran, écran 18 de `docs/05`
 ## NS-408 — Contacts professeurs d'anglais · M
 
 - [x] Mode professeur dans le prompt : règle, 2 exemples, un exercice ; langue selon le niveau (decisions.md).
-- [ ] Thème « Cours d'anglais » avec 5 contacts.
+- [x] Thème « Cours d'anglais » avec 10 contacts.
 
