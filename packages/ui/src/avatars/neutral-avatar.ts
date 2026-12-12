@@ -119,7 +119,7 @@ export function neutralSvg(
   );
 }
 
-/** Les 12 contacts d'origine, tels que le porteur les a dessinés, puis les 11 de NS-058 composés avec les pièces de la bibliothèque. */
+/** Les 12 contacts d'origine, tels que le porteur les a dessinés, puis ceux de NS-058 et NS-405 composés avec les pièces de la bibliothèque. */
 export const CONTACT_AVATARS: Record<string, AvatarSpec> = {
   jade: { palette: 'Quotidien', parts: ['bun'], cut: [] },
   sam: { palette: 'Quotidien', parts: ['short'], cut: ['apron'] },
@@ -144,4 +144,17 @@ export const CONTACT_AVATARS: Record<string, AvatarSpec> = {
   hannah: { palette: 'Pro', parts: ['wavy'], cut: ['vneck'] },
   tess: { palette: 'Menthe', parts: ['cap'], cut: ['badge', 'scarf'] },
   milo: { palette: 'Quotidien', parts: ['balding', 'beard'], cut: ['glasses', 'vneck'] },
+  rosa: { palette: 'Amour', parts: ['wavy'], cut: ['scarf'] },
+  eli: { palette: 'Amour', parts: ['twa'], cut: ['hoodie'] },
+  june: { palette: 'Amour', parts: ['locs'], cut: ['pearls'] },
+  ben: { palette: 'Études', parts: ['short'], cut: ['hoodie'] },
+  'ms-kim': { palette: 'Études', parts: ['bob'], cut: ['glasses', 'collar'] },
+  'dr-lee': { palette: 'Études', parts: ['balding'], cut: ['glasses', 'bowtie'] },
+  priya: { palette: 'Pro', parts: ['long'], cut: ['badge'] },
+  'mr-ken': { palette: 'Pro', parts: ['buzz', 'goatee'], cut: ['tie'] },
+  sofia: { palette: 'Business', parts: ['ponytail'], cut: ['pearls'] },
+  luca: { palette: 'Voyage', parts: ['sidePart'], cut: ['bowtie'] },
+  amy: { palette: 'Voyage', parts: ['cap'], cut: ['scarf'] },
+  'guide-tom': { palette: 'Voyage', parts: ['cap', 'beardLight'], cut: ['badge'] },
+  nadia: { palette: 'Voyage', parts: ['curly'], cut: ['headset'] },
 };

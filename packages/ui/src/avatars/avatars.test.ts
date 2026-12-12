@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { LIBRARY_IDS, LIBRARY_SIZE, isLibraryId, librarySpec } from './library';
 import {
@@ -123,16 +125,19 @@ describe('neutralSvg', () => {
     expect(svg).toContain('#DDE3E8');
   });
 
-  it('couvre les 23 contacts et les 16 palettes', () => {
-    expect(Object.keys(CONTACT_AVATARS)).toHaveLength(23);
+  it('couvre chaque contact du catalogue et les 16 palettes', () => {
+    const catalogue = JSON.parse(
+      readFileSync(resolve(process.cwd(), '../../data/catalogue.json'), 'utf8'),
+    ) as { agents: { slug: string }[] };
+    expect(Object.keys(CONTACT_AVATARS).sort()).toEqual(catalogue.agents.map((a) => a.slug).sort());
     expect(PALETTE_NAMES).toHaveLength(16);
   });
 
-  it('dessine chacun des 23 contacts avec une palette connue, sans doublon', () => {
+  it('dessine chaque contact avec une palette connue, sans doublon', () => {
     const svgs = Object.values(CONTACT_AVATARS).map((spec) => {
       expect(PALETTE_NAMES).toContain(spec.palette);
       return neutralSvg(spec, 'duo', 'light', 'carre');
     });
-    expect(new Set(svgs).size).toBe(23);
+    expect(new Set(svgs).size).toBe(svgs.length);
   });
 });
