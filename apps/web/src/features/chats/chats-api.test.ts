@@ -16,9 +16,9 @@ import {
   sendMedia,
   sendMessage,
 } from './chats-api';
-import { voicePeaks } from './voice-peaks';
+import { voicePeaks } from '../../shared/composer/voice-peaks';
 
-vi.mock('./voice-peaks', () => ({ voicePeaks: vi.fn() }));
+vi.mock('../../shared/composer/voice-peaks', () => ({ voicePeaks: vi.fn() }));
 
 afterEach(() => vi.unstubAllGlobals());
 

@@ -60,13 +60,13 @@ export function StatusViewer({ queue, start, onClose, onSeen }: Props) {
           transition: swipe.dragging ? 'none' : 'transform 200ms ease-out, opacity 200ms ease-out',
         }}
         // Plein écran : on écrase la largeur et le centrage du dialogue (`w-[calc(100%-2rem)]`, `top-1/2`).
-        className="inset-0 flex h-dvh w-screen max-w-none translate-x-0 translate-y-0 touch-none flex-col gap-0 rounded-none border-0 p-0 text-white"
+        className="inset-0 flex h-dvh w-screen max-w-none translate-x-0 translate-y-0 flex-col gap-0 rounded-none border-0 p-0 text-white"
       >
         <DialogTitle className="sr-only">{agent.name}</DialogTitle>
         <DialogDescription className="sr-only">
           {t.position.replace('{n}', String(index + 1)).replace('{total}', String(queue.length))}
         </DialogDescription>
-        <div aria-hidden="true" className="flex gap-1.5 px-4 pt-3.5">
+        <div aria-hidden="true" className="flex touch-none gap-1.5 px-4 pt-3.5">
           {queue.map((s, i) => (
             <span
               key={s.postId}
@@ -74,7 +74,7 @@ export function StatusViewer({ queue, start, onClose, onSeen }: Props) {
             />
           ))}
         </div>
-        <header className="flex items-center gap-3 px-4 pt-3 pr-16">
+        <header className="flex touch-none items-center gap-3 px-4 pt-3 pr-16">
           <ContactAvatar slug={agent.slug} name={agent.name} className="size-10" />
           <div className="flex flex-col gap-0.5">
             <span className="flex items-center gap-2 text-base font-semibold">
@@ -86,7 +86,7 @@ export function StatusViewer({ queue, start, onClose, onSeen }: Props) {
             <span className="text-[13px]">{t.today}</span>
           </div>
         </header>
-        <div className="relative flex flex-1 flex-col items-center justify-center gap-4 px-8 text-center">
+        <div className="relative flex min-h-0 flex-1 touch-none flex-col items-center justify-center gap-4 overflow-hidden px-8 text-center">
           <p className="text-xs font-semibold tracking-[0.08em] uppercase">{current.headline}</p>
           <p lang="en" className="font-display text-[32px] leading-[1.3] font-bold text-balance">
             {current.bodyEn}
@@ -109,9 +109,7 @@ export function StatusViewer({ queue, start, onClose, onSeen }: Props) {
             className="absolute inset-y-0 right-0 w-2/3 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white"
           />
         </div>
-        <div className="px-4 pb-[max(1.75rem,env(safe-area-inset-bottom))]">
-          <StatusReply key={current.postId} postId={current.postId} agent={agent} />
-        </div>
+        <StatusReply key={current.postId} postId={current.postId} agent={agent} />
       </DialogContent>
     </Dialog>
   );

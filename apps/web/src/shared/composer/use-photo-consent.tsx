@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { getSession } from '../../shared/auth/session';
-import fr from '../../shared/i18n/fr.json';
+import { getSession } from '../auth/session';
+import fr from '../i18n/fr.json';
 import {
   getPhotoConsent,
   PHOTO_DECLINED_KEY,
   setPhotoConsent,
-} from '../../shared/voice-consent/voice-consent-api';
-import { VoiceConsentDialog } from '../../shared/voice-consent/voice-consent-dialog';
+} from '../voice-consent/voice-consent-api';
+import { VoiceConsentDialog } from '../voice-consent/voice-consent-dialog';
 
 // Le stockage peut être bloqué (navigation privée) : la question sera alors reposée.
 const hasDeclined = () => {

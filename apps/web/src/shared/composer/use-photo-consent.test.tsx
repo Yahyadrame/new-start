@@ -1,6 +1,6 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import fr from '../../shared/i18n/fr.json';
+import fr from '../i18n/fr.json';
 import { usePhotoConsent } from './use-photo-consent';
 
 const api = vi.hoisted(() => ({
@@ -8,9 +8,9 @@ const api = vi.hoisted(() => ({
   setPhotoConsent: vi.fn(),
   PHOTO_DECLINED_KEY: 'ns.photo-consent-declined',
 }));
-vi.mock('../../shared/voice-consent/voice-consent-api', () => api);
+vi.mock('../voice-consent/voice-consent-api', () => api);
 const getSession = vi.hoisted(() => vi.fn());
-vi.mock('../../shared/auth/session', () => ({ getSession }));
+vi.mock('../auth/session', () => ({ getSession }));
 const signIn = (id: string) => getSession.mockReturnValue({ user: { id } });
 
 beforeEach(() => {

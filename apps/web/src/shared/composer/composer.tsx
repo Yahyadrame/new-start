@@ -40,6 +40,7 @@ export function Composer({
   onSendSticker,
   onMicRequest,
   micBlocked = null,
+  label,
   reply = null,
   onCancelReply,
   edit = null,
@@ -62,6 +63,8 @@ export function Composer({
   onMicRequest?: () => Promise<boolean>;
   /** Pourquoi le micro est indisponible : il reste touchable et l'explique au lieu d'enregistrer. */
   micBlocked?: string | null;
+  /** Remplace « Ton message » quand la barre sert à répondre à autre chose. */
+  label?: string;
 }) {
   const [text, setText] = useState('');
   const [draft, setDraft] = useState<Draft | null>(null);
@@ -296,7 +299,7 @@ export function Composer({
                 </button>
               )}
               <label htmlFor="composer" className="sr-only">
-                {c.composerLabel}
+                {label ?? c.composerLabel}
               </label>
               <textarea
                 id="composer"
@@ -306,7 +309,7 @@ export function Composer({
                 maxLength={2000}
                 autoComplete="off"
                 enterKeyHint="send"
-                placeholder={c.composerPlaceholder}
+                placeholder={label ?? c.composerPlaceholder}
                 onChange={(e) => {
                   setText(e.target.value);
                   setExplain(false);

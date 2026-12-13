@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type RefObject } from 'react';
-import fr from '../../shared/i18n/fr.json';
-import { getVoiceAvailability } from './chats-api';
+import fr from '../i18n/fr.json';
+import { getVoiceAvailability } from './media-api';
 
 const REASONS = new Map(Object.entries(fr.conversation.micBlocked));
 
