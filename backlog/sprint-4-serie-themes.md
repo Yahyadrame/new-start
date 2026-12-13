@@ -88,6 +88,6 @@ _Maquette retenue (2026-11-29) : liste puis plein écran, écran 18 de `docs/05`
 
 _Ajouté le 2026-12-13 : le porteur veut répondre à un statut comme dans la discussion (émojis, stickers, photos, vocal), comme sur WhatsApp, et sans lien vers la discussion après l'envoi._
 
-- [ ] Barre d'écriture partagée (`apps/web/src/shared/composer`).
-- [ ] La route des médias accepte le statut cité.
+- [x] Barre d'écriture partagée (`apps/web/src/shared/composer`).
+- [x] La route des médias accepte le statut cité.
 - [ ] La réponse à un statut utilise cette barre ; « Réponse envoyée » sans lien.

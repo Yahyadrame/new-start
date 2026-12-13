@@ -85,10 +85,18 @@ export class PrismaMediaMessagesStore implements MediaMessagesStore {
   }
 
   async create(userId: string, conversationId: string, media: NewMediaMessage) {
+    const { statusPostId, ...file } = media;
+    // Un statut d'un autre contact (ou inconnu) est ignoré, comme pour un message écrit.
+    const status = statusPostId
+      ? await this.db.statusPost.findFirst({
+          where: { id: statusPostId, agent: { conversations: { some: { id: conversationId } } } },
+          select: { id: true },
+        })
+      : null;
     return recordMessage(
       this.db,
       userId,
-      { conversationId, author: 'USER', ...media },
+      { conversationId, author: 'USER', ...file, ...(status && { statusPostId: status.id }) },
       await streakUpdate(this.db, userId),
       media.kind === 'AUDIO' ? { voiceSent: 1 } : { photosSent: 1 },
     );

@@ -21,6 +21,11 @@ describe('MediaQuery', () => {
     expect(MediaQuery.parse({ clientId, peaks: '0,12,100' }).peaks).toEqual([0, 12, 100]);
   });
 
+  it('accepte le statut cité, qui doit être un identifiant', () => {
+    expect(MediaQuery.parse({ clientId, statusPostId: clientId }).statusPostId).toBe(clientId);
+    expect(MediaQuery.safeParse({ clientId, statusPostId: 'x' }).success).toBe(false);
+  });
+
   it.each([
     {},
     { clientId: 'zzz' },

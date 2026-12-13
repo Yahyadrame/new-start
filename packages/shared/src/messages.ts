@@ -82,6 +82,8 @@ const Peak = z
 /** Paramètres de `POST /conversations/:id/media` ; `seconds` : la durée d'un vocal, `peaks` : son onde. */
 export const MediaQuery = z.object({
   clientId: z.string().uuid(),
+  /** Le statut auquel on répond ; ignoré s'il n'est pas celui du contact de la conversation. */
+  statusPostId: z.uuid().optional(),
   seconds: z.coerce.number().int().min(1).max(VOICE_MAX_SECONDS).optional(),
   peaks: z
     .string()

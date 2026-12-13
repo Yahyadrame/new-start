@@ -27,6 +27,7 @@ export interface MediaUpload {
   seconds?: number | undefined;
   /** L'onde d'un vocal, calculée par le client. */
   peaks?: number[] | undefined;
+  statusPostId?: string | undefined;
 }
 
 type CheckedUpload = {
@@ -35,6 +36,7 @@ type CheckedUpload = {
   file: NonNullable<ReturnType<typeof sniffMedia>>;
   mediaSeconds: number | null;
   mediaPeaks: number[];
+  statusPostId?: string | undefined;
 };
 
 const fail = (status: number, code: string, message: string) =>
@@ -78,7 +80,7 @@ export class MediaSend {
   ) {}
 
   async send(userId: string, conversationId: string, upload: MediaUpload) {
-    const { clientId, data, seconds, peaks } = upload;
+    const { clientId, data, seconds, peaks, statusPostId } = upload;
     if (!UUID.test(conversationId)) throw notFound();
     if (!UUID.test(clientId)) throw invalid('Identifiant de message invalide.');
     const file = sniffMedia(data);
@@ -88,7 +90,14 @@ export class MediaSend {
     // Un envoi à la fois par personne et par type : la limite est lue avant la transcription et
     // comptée après, des envois simultanés passeraient donc tous.
     return this.inTurn(`${userId}:${file.kind}`, () =>
-      this.deliver(userId, conversationId, { clientId, data, file, mediaSeconds, mediaPeaks }),
+      this.deliver(userId, conversationId, {
+        clientId,
+        data,
+        file,
+        mediaSeconds,
+        mediaPeaks,
+        statusPostId,
+      }),
     );
   }
 
@@ -173,7 +182,7 @@ export class MediaSend {
   private async deliver(
     userId: string,
     conversationId: string,
-    { clientId, data, file, mediaSeconds, mediaPeaks }: CheckedUpload,
+    { clientId, data, file, mediaSeconds, mediaPeaks, statusPostId }: CheckedUpload,
   ) {
     const voice = file.kind === 'AUDIO';
     const limit = this.limitFor(file.kind);
@@ -203,6 +212,7 @@ export class MediaSend {
         mediaSeconds,
         mediaPeaks,
         ...(mediaDescription && { mediaDescription }),
+        ...(statusPostId && { statusPostId }),
       });
     } catch (error) {
       // Pas de fichier sans message : personne ne pourrait plus l'effacer.

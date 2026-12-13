@@ -13,6 +13,8 @@ export interface NewMediaMessage {
   /** Ce que montre une photo, en anglais, lu par le contact. Jamais rendu au navigateur. */
   mediaDescription?: string | null;
   forwarded?: boolean;
+  /** Le statut auquel le fichier répond. */
+  statusPostId?: string;
   /** Pour un fichier repris : quand il a été rangé. */
   mediaStoredAt?: Date;
 }
