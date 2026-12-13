@@ -29,7 +29,7 @@ _Découpé le 2026-11-20 en trois PR : (1) API `GET /conversations/:id/messages`
 
 - [ ] Bulles, coches, « en train d'écrire… », carte « Plus naturel », suggestions de l'agent, composer avec micro. _Bulles, heures et carte « Plus naturel » faites (PR 2) ; composer fait (PR 3, champ et bouton d'envoi) ; « en train d'écrire… » fait par relecture de l'historique (NS-203, PR 3) en attendant le temps réel ; coches et suggestions attendent NS-202 ; micro : NS-206._
 - [x] Pagination par curseur en remontant. _Bouton « Voir les messages précédents » (PR 2)._
-- [ ] États : envoi en cours, échec avec « Touche pour réessayer », limite gratuite atteinte. _Envoi en cours et échec faits (PR 3) ; limite gratuite : NS-208._
+- [x] États : envoi en cours, échec avec « Touche pour réessayer », limite gratuite atteinte. _Envoi en cours et échec faits (PR 3) ; limite du jour faite (NS-208)._
 
 ## NS-209 — Marquer une conversation comme lue · S
 
@@ -56,7 +56,9 @@ _Découpé le 2026-11-20 en trois PR : (1) API `POST` et `GET /notebook` (faite)
 
 ## NS-208 — Limites d'usage · M
 
-- [ ] Compteurs Redis par jour et par clé ; consolidation dans `UsageCounter` ; événement `quota.update`.
+- [x] Limites du jour (messages, vocaux, photos, scènes) comptées en base, avec un message à l'écran.
+
+_Clos le 2026-12-13 sans Redis, `UsageCounter` ni `quota.update` (voir `docs/decisions.md`)._
 
 ## NS-016 — File de jobs pg-boss (phase 1, sur Neon) · S
 

@@ -331,3 +331,7 @@ Choix du porteur du projet :
 - Compte officiel « New Start » : fil virtuel construit à partir des annonces, épinglé en tête des discussions, avec compteur de non-lus, en lecture seule. Chaque annonce va dans le fil et dans les statuts. Pas de badge « IA ».
 - Statuts : seulement ceux des contacts ajoutés (NS-406).
 - Contacts : 8 en Sport, Tech, Cinéma et musique, Jeux vidéo et Cuisine, plus quatre nouveaux thèmes (Animaux, Argent, Voitures, Famille). Les autres thèmes restent à 5.
+
+## 2026-12-13 : limites d'usage (NS-208)
+
+- Les limites du jour restent comptées en base. Pas de Redis, ni de `UsageCounter`, ni d'événement `quota.update` : à reprendre si le trafic le demande.
