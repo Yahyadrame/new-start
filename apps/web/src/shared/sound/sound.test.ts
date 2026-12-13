@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { isMuted, playPick, setMuted } from './sound';
+import { isMuted, playPick, playVerdict, setMuted, speak as say } from './sound';
 
 const speak = vi.fn();
 const start = vi.fn();
@@ -53,5 +53,19 @@ describe('sound', () => {
   });
   it('ne casse rien sur un appareil sans audio', () => {
     expect(() => playPick('Travel')).not.toThrow();
+  });
+  it('lit à la demande même son coupé, mais tait le verdict', () => {
+    stubAudio();
+    setMuted(true);
+    say('Turn left.');
+    playVerdict(true);
+    expect(speak).toHaveBeenCalledTimes(1);
+    expect(start).not.toHaveBeenCalled();
+  });
+  it('joue un verdict différent selon la réponse', () => {
+    stubAudio();
+    playVerdict(true);
+    playVerdict(false);
+    expect(start).toHaveBeenCalledTimes(5);
   });
 });

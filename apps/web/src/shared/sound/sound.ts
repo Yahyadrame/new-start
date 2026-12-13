@@ -24,14 +24,24 @@ function chime(notes: number[]) {
   });
 }
 
-/** Petit son de validation, puis le mot lu avec la voix anglaise de l'appareil. */
-export function playPick(word: string) {
-  if (isMuted()) return;
-  chime([660, 880]);
+/** Lit une phrase avec la voix anglaise de l'appareil. Demandée par un bouton : ignore le son coupé. */
+export function speak(text: string) {
   if (!window.speechSynthesis) return;
   window.speechSynthesis.cancel();
-  const utterance = new SpeechSynthesisUtterance(word);
+  const utterance = new SpeechSynthesisUtterance(text);
   utterance.lang = 'en-US';
   utterance.rate = 0.9;
   window.speechSynthesis.speak(utterance);
+}
+
+/** Petit son de validation, puis le mot lu. */
+export function playPick(word: string) {
+  if (isMuted()) return;
+  chime([660, 880]);
+  speak(word);
+}
+
+/** Son du verdict : montant si c'est juste, grave sinon. */
+export function playVerdict(correct: boolean) {
+  if (!isMuted()) chime(correct ? [660, 880, 1175] : [330, 220]);
 }

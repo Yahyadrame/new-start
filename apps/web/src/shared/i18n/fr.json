@@ -250,6 +250,37 @@
       }
     }
   },
+  "quiz": {
+    "progress": "Question {n} sur {total}",
+    "titles": {
+      "image": "Touche la bonne image",
+      "listen": "Écoute, puis choisis",
+      "gap": "Complète la phrase",
+      "order": "Remets les mots dans l'ordre"
+    },
+    "listen": "Écouter",
+    "check": "Vérifier",
+    "next": "Continuer",
+    "right": "Bien joué !",
+    "wrong": "Presque. La bonne réponse :",
+    "answerLabel": "Ta phrase",
+    "wordsLabel": "Mots à placer",
+    "images": {
+      "apple": "Pomme",
+      "house": "Maison",
+      "dog": "Chien",
+      "book": "Livre",
+      "car": "Voiture",
+      "sun": "Soleil",
+      "umbrella": "Parapluie",
+      "key": "Clé",
+      "bread": "Pain",
+      "clock": "Horloge",
+      "bridge": "Pont",
+      "ladder": "Échelle",
+      "suitcase": "Valise"
+    }
+  },
   "profile": {
     "title": "Profil et réglages",
     "levelBadge": "Niveau {level}",
