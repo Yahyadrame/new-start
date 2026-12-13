@@ -86,7 +86,7 @@
 }
 
 /* Petits téléphones : personnage réduit et pictogrammes dans des cases plus basses, pour voir les boutons. */
-@media (max-height: 700px) {
+@media (max-width: 1023px) and (max-height: 700px) {
   .stage {
     aspect-ratio: 390 / 225;
   }
@@ -96,6 +96,79 @@
   }
   .icon {
     height: 1.75rem;
+  }
+}
+
+/* Ordinateur : texte à gauche, grand personnage à droite, sur fond noir dans les deux thèmes. */
+@media (min-width: 1024px) {
+  .page {
+    --color-bg: #000;
+    --color-surface-1: #121212;
+    --color-line: #2a2a2a;
+    --color-text: #f2f2f2;
+    --color-text-muted: #999;
+    --color-accent-text: var(--color-accent);
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    grid-template-areas:
+      'brand stage'
+      'title stage'
+      'subtitle stage'
+      'features stage'
+      'actions stage';
+    align-content: center;
+    align-items: center;
+    column-gap: 4rem;
+    row-gap: clamp(1rem, 2.8dvh, 1.75rem);
+    max-width: 90rem;
+    min-height: calc(100dvh - 2rem);
+    margin-block: 1rem;
+    padding: 1.5rem 4rem;
+    border-radius: 2rem;
+    background: var(--color-bg);
+    color: var(--color-text);
+  }
+  .panel {
+    display: contents;
+  }
+  .brand {
+    grid-area: brand;
+  }
+  .title {
+    grid-area: title;
+    text-align: left;
+    font-size: clamp(3rem, 5.5vw, 4.5rem);
+  }
+  .subtitle {
+    grid-area: subtitle;
+    max-width: 30rem;
+    text-align: left;
+    font-size: 1.125rem;
+  }
+  .features {
+    grid-area: features;
+    max-width: 30rem;
+    width: 100%;
+  }
+  .actions {
+    grid-area: actions;
+    max-width: 24rem;
+    width: 100%;
+    margin-top: 0;
+    text-align: center;
+  }
+  .stage {
+    grid-area: stage;
+    width: min(100%, 100dvh);
+  }
+  .bubble {
+    gap: 10px;
+    padding: 12px 16px;
+    font-size: 15px;
+  }
+  .bubble img {
+    width: 36px;
+    height: 36px;
   }
 }
 
