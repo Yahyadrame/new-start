@@ -20,3 +20,4 @@ export * from './series.js';
 export * from './name-lines.js';
 export * from './scene.js';
 export * from './statuses.js';
+export * from './level-quiz.js';
