@@ -315,6 +315,7 @@
     },
     "learning": {
       "title": "Apprentissage",
+      "retakeLevel": "Refaire le test de niveau",
       "dailyGoal": "Objectif quotidien",
       "dailyGoalOption": "{n} min par jour",
       "accent": "Accent préféré",
