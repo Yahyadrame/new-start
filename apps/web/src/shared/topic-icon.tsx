@@ -16,6 +16,8 @@ import {
   MessageCircle,
   Newspaper,
   Palette,
+  PawPrint,
+  PiggyBank,
   Plane,
   Shirt,
   type LucideIcon,
@@ -40,6 +42,8 @@ export const TOPIC_ICONS: Record<string, LucideIcon> = {
   nature: Leaf,
   books: BookOpen,
   english: Languages,
+  pets: PawPrint,
+  money: PiggyBank,
 };
 
 /** Icône du thème d'un contact. Décorative : le rôle ou le thème est toujours écrit à côté. */
