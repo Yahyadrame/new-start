@@ -38,10 +38,10 @@ import {
   POLL_MS,
   repliesAfter,
 } from './chats-merge';
-import { Composer } from './composer';
+import { Composer } from '../../shared/composer/composer';
 import { ConversationMenu } from './conversation-menu';
 import { ForwardDialog } from './forward-dialog';
-import { useKeyboardInset } from './use-keyboard-inset';
+import { useKeyboardInset } from '../../shared/composer/use-keyboard-inset';
 import { useVoiceAvailability } from './use-voice-availability';
 import { usePhotoConsent } from './use-photo-consent';
 import { useVoiceConsent } from '../../shared/voice-consent/use-voice-consent';

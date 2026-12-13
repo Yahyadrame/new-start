@@ -3,7 +3,7 @@
 import { Sticker } from '@newstart/ui';
 import { STICKER_GROUPS, STICKERS, type Sticker as StickerItem } from '@newstart/shared';
 import { useState } from 'react';
-import fr from '../../shared/i18n/fr.json';
+import fr from '../i18n/fr.json';
 
 const c = fr.conversation;
 
