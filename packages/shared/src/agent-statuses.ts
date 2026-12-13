@@ -110,4 +110,10 @@ export const AGENT_STATUSES: Readonly<Record<string, string>> = {
   olivia: 'One episode, I promise',
   jay: 'New beat on repeat',
   hana: 'Learning a new dance',
+  tiago: 'Rematch at nine',
+  sana: 'Planting virtual carrots',
+  oscar: 'Blowing dust off cartridges',
+  zainab: 'Cakes cooling on the rack',
+  luis: 'Fire is almost ready',
+  meera: 'Back from the market',
 };

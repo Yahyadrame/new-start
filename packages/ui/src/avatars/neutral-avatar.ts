@@ -228,4 +228,10 @@ export const CONTACT_AVATARS: Record<string, AvatarSpec> = {
   olivia: { palette: 'Prune', parts: ['bun'], cut: ['collar'] },
   jay: { palette: 'Prune', parts: ['cap', 'beardLight'], cut: ['headset', 'hoodie'] },
   hana: { palette: 'Prune', parts: ['spaceBuns'], cut: ['hoodie'] },
+  tiago: { palette: 'Ardoise', parts: ['buzz'], cut: ['jersey'] },
+  sana: { palette: 'Ardoise', parts: ['headscarf'], cut: ['headset'] },
+  oscar: { palette: 'Ardoise', parts: ['balding', 'mustache'], cut: ['glasses', 'hoodie'] },
+  zainab: { palette: 'Corail', parts: ['headscarf'], cut: ['chef'] },
+  luis: { palette: 'Corail', parts: ['short', 'goatee'], cut: ['apron'] },
+  meera: { palette: 'Corail', parts: ['long'], cut: ['apron'] },
 };
