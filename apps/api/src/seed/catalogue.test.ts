@@ -32,9 +32,9 @@ describe('data/catalogue.json', () => {
     expect(AGENTS.map((a) => a.slug)).not.toContain('new-start');
   });
 
-  it('compte 18 thèmes et 113 contacts, les 12 de docs/03 en tête', () => {
-    expect(TOPICS).toHaveLength(18);
-    expect(AGENTS).toHaveLength(113);
+  it('compte 20 thèmes et 123 contacts, les 12 de docs/03 en tête', () => {
+    expect(TOPICS).toHaveLength(20);
+    expect(AGENTS).toHaveLength(123);
     expect(AGENTS.slice(0, 12).map((a) => a.slug)).toEqual([
       'jade',
       'sam',
@@ -72,12 +72,18 @@ describe('data/catalogue.json', () => {
       'books',
       'science',
       'faith',
+      'pets',
+      'money',
     ])
       expect(AGENTS.filter((a) => a.topic === slug)).toHaveLength(5);
   });
   it('donne 8 contacts aux thèmes populaires', () => {
     for (const slug of ['sport', 'tech', 'culture', 'gaming', 'cooking'])
       expect(AGENTS.filter((a) => a.topic === slug)).toHaveLength(8);
+  });
+  it('interdit le conseil de placement aux contacts Argent', () => {
+    for (const a of AGENTS.filter((x) => x.topic === 'money'))
+      expect(a.persona).toMatch(/never gives investment advice/);
   });
   it('propose 10 professeurs dans les cours d’anglais', () => {
     expect(AGENTS.filter((a) => a.topic === 'english')).toHaveLength(10);
@@ -124,8 +130,8 @@ describe('seedCatalogue', () => {
   it('crée les thèmes avant les contacts et relie chaque contact à son thème', async () => {
     const { db, topics, agents } = fakeDb();
     const n = await seedCatalogue(db, FILE);
-    expect(n).toEqual({ topics: 18, agents: 113 });
-    expect(topics).toHaveLength(18);
+    expect(n).toEqual({ topics: 20, agents: 123 });
+    expect(topics).toHaveLength(20);
     expect(agents.find((a) => a.slug === 'maya')?.topicId).toBe('id-love');
     expect(agents.find((a) => a.slug === 'jade')?.topicId).toBeNull();
   });
@@ -133,7 +139,7 @@ describe('seedCatalogue', () => {
     const { db } = fakeDb();
     await seedCatalogue(db, FILE);
     const calls = vi.mocked(db.agent.upsert).mock.calls;
-    expect(calls).toHaveLength(113);
+    expect(calls).toHaveLength(123);
     for (const [args] of calls) expect(args.update).toEqual(args.create);
   });
 });
