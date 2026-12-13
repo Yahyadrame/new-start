@@ -32,9 +32,9 @@ describe('data/catalogue.json', () => {
     expect(AGENTS.map((a) => a.slug)).not.toContain('new-start');
   });
 
-  it('compte 20 thèmes et 123 contacts, les 12 de docs/03 en tête', () => {
-    expect(TOPICS).toHaveLength(20);
-    expect(AGENTS).toHaveLength(123);
+  it('compte 22 thèmes et 133 contacts, les 12 de docs/03 en tête', () => {
+    expect(TOPICS).toHaveLength(22);
+    expect(AGENTS).toHaveLength(133);
     expect(AGENTS.slice(0, 12).map((a) => a.slug)).toEqual([
       'jade',
       'sam',
@@ -74,6 +74,8 @@ describe('data/catalogue.json', () => {
       'faith',
       'pets',
       'money',
+      'cars',
+      'family',
     ])
       expect(AGENTS.filter((a) => a.topic === slug)).toHaveLength(5);
   });
@@ -130,8 +132,8 @@ describe('seedCatalogue', () => {
   it('crée les thèmes avant les contacts et relie chaque contact à son thème', async () => {
     const { db, topics, agents } = fakeDb();
     const n = await seedCatalogue(db, FILE);
-    expect(n).toEqual({ topics: 20, agents: 123 });
-    expect(topics).toHaveLength(20);
+    expect(n).toEqual({ topics: 22, agents: 133 });
+    expect(topics).toHaveLength(22);
     expect(agents.find((a) => a.slug === 'maya')?.topicId).toBe('id-love');
     expect(agents.find((a) => a.slug === 'jade')?.topicId).toBeNull();
   });
@@ -139,7 +141,7 @@ describe('seedCatalogue', () => {
     const { db } = fakeDb();
     await seedCatalogue(db, FILE);
     const calls = vi.mocked(db.agent.upsert).mock.calls;
-    expect(calls).toHaveLength(123);
+    expect(calls).toHaveLength(133);
     for (const [args] of calls) expect(args.update).toEqual(args.create);
   });
 });
