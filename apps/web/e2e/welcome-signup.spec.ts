@@ -29,3 +29,13 @@ test('de Bienvenue à Connexion', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1, name: fr.login.title })).toBeVisible();
   await expectAccessible(page);
 });
+
+test('sur ordinateur, le personnage est à côté du titre', async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto('/');
+  const title = await page.getByRole('heading', { level: 1 }).boundingBox();
+  const hero = await page.getByAltText(fr.welcome.heroAlt).boundingBox();
+  expect(hero?.x ?? 0).toBeGreaterThan((title?.x ?? 0) + (title?.width ?? 0) - 1);
+  await expect(page.getByRole('link', { name: fr.welcome.login })).toBeInViewport();
+  await expectAccessible(page);
+});
