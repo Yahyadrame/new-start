@@ -262,3 +262,9 @@ _Ajouté le 2026-11-24 : `/profile` existe mais aucun lien dans l'application n'
 
 - [x] Entrée « Profil » dans la navigation actuelle (barre du bas, et barre ajoutée à l'écran Profil, qui n'en avait pas), en attendant la refonte, puis reprise dans la nouvelle navigation de NS-034.
 - [x] Test unitaire de la navigation.
+
+## NS-082 — Tests web instables sur machine chargée · S
+
+_Ajouté le 2026-12-13 : les parcours du formulaire d'inscription dépassaient les 5 s de Vitest quand le processeur était saturé (reproduit avec 12 boucles sur 4 cœurs). Aucune assertion en cause : environ 1 s au repos, plus de 5 s sous charge._
+
+- [x] Limite par test relevée à 15 s pour le web (`apps/web/vitest.config.ts`), 12/12 verts sous la même charge.
