@@ -5,14 +5,14 @@ import { SignupProfile } from '@newstart/shared';
 import { Button, Input, Select } from '@newstart/ui';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Volume2, VolumeX } from 'lucide-react';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { GoogleButton } from '../../shared/auth/google-button';
 import { BackControl, Coach, Progress } from '../../shared/flow';
 import fr from '../../shared/i18n/fr.json';
 import { ChoiceChips, type Choice } from '../../shared/choice-chips';
-import { isMuted, playPick, setMuted } from '../../shared/sound/sound';
+import { playPick } from '../../shared/sound/sound';
+import { SoundToggle } from '../../shared/sound/sound-toggle';
 import { GOAL_CHOICES, INTEREST_CHOICES } from './choices';
 import { PhoneField } from './phone-field';
 import { savePendingSignup } from './pending-signup';
@@ -58,13 +58,6 @@ export function SignupForm() {
   const [step, setStep] = useState(0);
   const [reply, setReply] = useState<string>();
   const [picks, setPicks] = useState(0);
-  const [muted, setMutedState] = useState(false);
-  // Lu après le montage : le stockage du navigateur n'existe pas au rendu serveur.
-  useEffect(() => setMutedState(isMuted()), []);
-  const toggleSound = () => {
-    setMuted(!muted);
-    setMutedState(!muted);
-  };
   const react = ({ label, english }: Choice) => {
     playPick(english ?? label);
     setReply(t.reactions[picks % t.reactions.length]?.replace('{x}', label));
@@ -133,16 +126,7 @@ export function SignupForm() {
             .replace('{total}', String(STEPS.length))}
           percent={(step + 1) * 15}
         />
-        {(step === 1 || step === 2) && (
-          <button
-            type="button"
-            onClick={toggleSound}
-            aria-label={muted ? t.soundOn : t.soundOff}
-            className="grid size-11 shrink-0 place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-accent-text"
-          >
-            {muted ? <VolumeX aria-hidden="true" /> : <Volume2 aria-hidden="true" />}
-          </button>
-        )}
+        {(step === 1 || step === 2) && <SoundToggle />}
       </div>
       <Coach title={t.titles[STEPS[step] ?? 'identity']} reply={reply} />
       {step === 1 || step === 2 ? (
