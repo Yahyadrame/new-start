@@ -108,3 +108,10 @@ _Ajouté le 2026-12-13 : le porteur choisit l'exemple A, avec le personnage._
 - [x] Test de niveau : même barre et même mise en page.
 - [x] Sur ordinateur, personnage à gauche et formulaire à droite.
 - [ ] Essai du porteur sur iPhone.
+
+### NS-414 Boutons de la page de connexion (S)
+
+_Ajouté le 2026-12-13 : le porteur veut un plus joli bouton Google et « Créer mon compte » en vrai bouton._
+
+- [x] Bouton Google en pilule blanche, logo centré, à la taille des autres boutons (connexion et inscription).
+- [x] « Créer mon compte » est un bouton à contour, pleine largeur.

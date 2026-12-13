@@ -1,3 +1,4 @@
+import { Button } from '@newstart/ui';
 import Link from 'next/link';
 import { BackControl, Coach, FlowShell } from '../../shared/flow';
 import fr from '../../shared/i18n/fr.json';
@@ -14,12 +15,12 @@ export function LoginScreen() {
       </div>
       <Coach title={t.title} />
       <LoginForm />
-      <p className="text-center text-[15px] text-text-muted">
-        {t.noAccount}{' '}
-        <Link href="/signup" className="inline-flex min-h-11 items-center font-semibold underline">
-          {t.signupLink}
-        </Link>
-      </p>
+      <div className="mt-auto flex flex-col gap-2.5 lg:mt-4">
+        <p className="text-center text-[15px] text-text-muted">{t.noAccount}</p>
+        <Button asChild size="lg" variant="outline" className="border-text-muted">
+          <Link href="/signup">{t.signupLink}</Link>
+        </Button>
+      </div>
     </FlowShell>
   );
 }

@@ -14,6 +14,7 @@ describe('LoginScreen', () => {
     expect(screen.getByRole('link', { name: fr.login.signupLink }).getAttribute('href')).toBe(
       '/signup',
     );
+    expect(screen.getByRole('link', { name: fr.login.signupLink }).className).toContain('border');
     expect(screen.getByRole('button', { name: fr.login.sendCode })).toBeTruthy();
   });
 });

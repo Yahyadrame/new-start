@@ -9,6 +9,8 @@ import { setSession } from './session';
 
 const t = fr.google;
 const SCRIPT = 'https://accounts.google.com/gsi/client';
+/** Google limite son bouton à 40 px de haut : on l'agrandit à la taille des nôtres (52 px). */
+const ZOOM = 1.3;
 
 type Gis = {
   accounts: {
@@ -30,13 +32,6 @@ function loadGis(): Promise<Gis> {
     script.onerror = () => reject(new Error('gis'));
     document.head.append(script);
   });
-}
-
-/** Le thème se pose sur <html data-theme> ; sans choix, c'est le réglage du système qui décide. */
-export function isDarkTheme(): boolean {
-  const choice = document.documentElement.getAttribute('data-theme');
-  if (choice) return choice === 'dark';
-  return window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false;
 }
 
 export function googleMessage(err: unknown): string {
@@ -90,14 +85,15 @@ export function GoogleButton({
             }
           },
         });
-        const dark = isDarkTheme();
         gis.accounts.id.renderButton(el, {
           type: 'standard',
-          theme: dark ? 'filled_black' : 'outline',
+          theme: 'outline',
+          shape: 'pill',
           size: 'large',
           text: 'continue_with',
+          logo_alignment: 'center',
           locale: 'fr',
-          width: Math.min(400, Math.max(200, el.clientWidth)),
+          width: Math.min(400, Math.max(200, Math.floor(el.clientWidth / ZOOM))),
         });
       })
       .catch(() => alive && latest.current.onError(t.errors.unavailable));
@@ -109,10 +105,19 @@ export function GoogleButton({
   if (!clientId) return null;
   return (
     <>
-      <p aria-hidden="true" className="text-center text-[14px] text-text-muted">
+      <p
+        aria-hidden="true"
+        className="flex items-center gap-3 text-[14px] text-text-muted before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line"
+      >
         {t.or}
       </p>
-      <div ref={host} data-testid="google-button" className="flex min-h-11 justify-center" />
+      {/* color-scheme: light, sinon le cadre de Google garde des coins blancs en thème sombre. La largeur
+          est mesurée sur ce bloc ; seul son contenu est agrandi. */}
+      <div
+        ref={host}
+        data-testid="google-button"
+        className="flex min-h-13 justify-center [color-scheme:light] *:[zoom:1.3]"
+      />
     </>
   );
 }
