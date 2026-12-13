@@ -42,6 +42,7 @@ vi.mock('./chats-api', () => ({
   reactToMessage,
 }));
 vi.mock('../../shared/chat-background/chat-background-api', () => ({ getChatBackground }));
+vi.mock('../../shared/composer/media-api', () => ({ getVoiceAvailability }));
 vi.mock('../../shared/composer/compress-image', () => ({ compressImage }));
 // L'enregistreur a ses propres tests ; ici on lui fait rendre un vocal à la demande.
 vi.mock('../../shared/composer/use-voice-recorder', async (original) => ({

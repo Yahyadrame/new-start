@@ -90,4 +90,4 @@ _Ajouté le 2026-12-13 : le porteur veut répondre à un statut comme dans la di
 
 - [x] Barre d'écriture partagée (`apps/web/src/shared/composer`).
 - [x] La route des médias accepte le statut cité.
-- [ ] La réponse à un statut utilise cette barre ; « Réponse envoyée » sans lien.
+- [x] La réponse à un statut utilise cette barre ; « Réponse envoyée » sans lien.

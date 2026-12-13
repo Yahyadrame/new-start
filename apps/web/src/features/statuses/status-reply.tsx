@@ -1,84 +1,123 @@
-import { SendHorizontal } from 'lucide-react';
-import Link from 'next/link';
-import { useState, type FormEvent } from 'react';
+import { STICKERS } from '@newstart/shared';
+import { useEffect, useRef, useState } from 'react';
 import { ensureSession } from '../../shared/auth/session';
+import { Composer } from '../../shared/composer/composer';
+import { useKeyboardInset } from '../../shared/composer/use-keyboard-inset';
+import { usePhotoConsent } from '../../shared/composer/use-photo-consent';
+import { useVoiceAvailability } from '../../shared/composer/use-voice-availability';
 import fr from '../../shared/i18n/fr.json';
-import { replyToStatus, StatusesError } from './statuses-api';
+import { useVoiceConsent } from '../../shared/voice-consent/use-voice-consent';
+import { replyToStatus, StatusesError, type StatusReplyContent } from './statuses-api';
 
 const t = fr.statuses;
+/** Temps d'affichage de « Réponse envoyée ». */
+const SENT_MS = 2500;
 
-type State = 'idle' | 'sending' | 'sent' | 'failed' | 'limit';
+type Failed = { content: StatusReplyContent; clientId: string };
 
-/** Le champ de réponse sous un statut : on écrit sans quitter le statut, comme sur WhatsApp. */
+/**
+ * La barre de la discussion sous un statut : texte, émojis, stickers, photo et vocal, sans quitter le
+ * statut, comme sur WhatsApp.
+ */
 export function StatusReply({
   postId,
   agent,
 }: Readonly<{ postId: string; agent: { slug: string; name: string } }>) {
-  const [text, setText] = useState('');
-  const [state, setState] = useState<State>('idle');
-  // Le même identifiant au nouvel essai : le message ne part pas deux fois.
-  const [clientId, setClientId] = useState(() => crypto.randomUUID());
-  const label = t.reply.replace('{name}', agent.name);
+  const [sent, setSent] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
+  const [failed, setFailed] = useState<Failed | null>(null);
+  const token = useRef('');
+  const [ready, setReady] = useState(false);
+  const voiceTexts = fr.conversation.voiceConsent;
+  const consent = useVoiceConsent(() => token.current, {
+    ...voiceTexts,
+    body: voiceTexts.body.replace('{name}', agent.name),
+  });
+  const photoConsent = usePhotoConsent(() => token.current);
+  const { blocked: micBlocked, refresh: refreshMic } = useVoiceAvailability(token, ready);
+  useKeyboardInset();
 
-  const submit = async (event: FormEvent) => {
-    event.preventDefault();
-    const body = text.trim();
-    if (!body || state === 'sending') return;
-    setState('sending');
+  useEffect(() => {
+    void ensureSession().then((session) => {
+      if (!session) return;
+      token.current = session.accessToken;
+      setReady(true);
+    });
+  }, []);
+
+  useEffect(() => {
+    if (!sent) return;
+    const timer = setTimeout(() => setSent(false), SENT_MS);
+    return () => clearTimeout(timer);
+  }, [sent]);
+
+  // Le même identifiant au nouvel essai : le message ne part pas deux fois.
+  const deliver = async (content: StatusReplyContent, clientId: string = crypto.randomUUID()) => {
+    setSent(false);
+    setProblem(null);
+    setFailed(null);
     try {
       const session = await ensureSession();
       if (!session) throw new StatusesError(401);
-      await replyToStatus(session.accessToken, agent.slug, {
-        clientId,
-        text: body,
-        statusPostId: postId,
-      });
-      setText('');
-      setClientId(crypto.randomUUID());
-      setState('sent');
+      token.current = session.accessToken;
+      if ('photo' in content) await photoConsent.ask();
+      await replyToStatus(session.accessToken, agent.slug, postId, clientId, content);
+      setSent(true);
     } catch (e) {
-      setState(e instanceof StatusesError && e.status === 429 ? 'limit' : 'failed');
+      const { status, code } = e as { status?: number; code?: string };
+      if (code === 'VOICE_CONSENT_REQUIRED') consent.forget();
+      const limited = status === 429 && code !== 'RATE_LIMITED';
+      const c = fr.conversation;
+      const limit =
+        'voice' in content ? c.voiceLimit : 'photo' in content ? c.photoLimit : c.limitReached;
+      setProblem(limited ? limit.replace('{name}', agent.name) : t.replyFailed);
+      // La barre s'est vidée à l'envoi : on garde le contenu pour un nouvel essai.
+      if (!limited) setFailed({ content, clientId });
+    } finally {
+      if ('voice' in content) void refreshMic();
     }
   };
 
   return (
-    <div className="flex flex-col gap-2">
-      {state === 'sent' && (
-        <p role="status" className="text-center text-sm">
-          {t.replySent}{' '}
-          <Link href={`/chats/${agent.slug}`} className="inline-block py-3 font-semibold underline">
-            {t.openChat}
-          </Link>
+    // Ni le balayage qui ferme le statut ni les flèches ne doivent agir depuis la barre.
+    <div
+      className="mb-[var(--kb,0px)] text-text"
+      onPointerDown={(e) => e.stopPropagation()}
+      onKeyDown={(e) => e.key.startsWith('Arrow') && e.stopPropagation()}
+    >
+      {sent && (
+        <p role="status" className="pb-2 text-center text-sm text-white">
+          {t.replySent}
         </p>
       )}
-      {(state === 'failed' || state === 'limit') && (
-        <p role="alert" className="text-center text-sm">
-          {state === 'limit'
-            ? fr.conversation.limitReached.replace('{name}', agent.name)
-            : t.replyFailed}
-        </p>
+      {problem && (
+        <div className="flex items-center justify-center gap-3 px-4 pb-2 text-sm text-white">
+          <p role="alert">{problem}</p>
+          {failed && (
+            <button
+              type="button"
+              onClick={() => void deliver(failed.content, failed.clientId)}
+              className="min-h-11 font-semibold underline focus-visible:outline-2 focus-visible:outline-white"
+            >
+              {t.retry}
+            </button>
+          )}
+        </div>
       )}
-      <form onSubmit={(e) => void submit(e)} className="flex items-center gap-2">
-        <input
-          aria-label={label}
-          placeholder={label}
-          value={text}
-          maxLength={2000}
-          enterKeyHint="send"
-          onChange={(e) => setText(e.target.value)}
-          // Les flèches déplacent le curseur au lieu de changer de statut.
-          onKeyDown={(e) => e.key.startsWith('Arrow') && e.stopPropagation()}
-          className="h-[52px] min-w-0 flex-1 rounded-full bg-white px-5 text-base text-black placeholder:text-black/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-        />
-        <button
-          type="submit"
-          aria-label={t.send}
-          disabled={!text.trim() || state === 'sending'}
-          className="flex size-[52px] flex-none items-center justify-center rounded-full bg-white text-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-60"
-        >
-          <SendHorizontal aria-hidden="true" className="size-5" />
-        </button>
-      </form>
+      <Composer
+        label={t.reply.replace('{name}', agent.name)}
+        onSend={(text) => void deliver({ text })}
+        onSendSticker={(id) => {
+          const sticker = STICKERS.find((x) => x.id === id);
+          if (sticker) void deliver({ text: sticker.text, sticker: sticker.id });
+        }}
+        onSendPhoto={(photo) => void deliver({ photo })}
+        onSendVoice={(voice, seconds) => void deliver({ voice, seconds })}
+        onMicRequest={consent.ensure}
+        micBlocked={micBlocked}
+      />
+      {consent.dialog}
+      {photoConsent.dialog}
     </div>
   );
 }
