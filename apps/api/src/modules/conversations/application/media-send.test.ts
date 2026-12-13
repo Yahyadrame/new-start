@@ -229,6 +229,16 @@ describe('MediaSend : vocal', () => {
     expect(message.media?.peaks).toEqual([10, 80]);
   });
 
+  it('transmet le statut auquel le fichier répond', async () => {
+    const { store, service } = setup();
+    await service.send('u1', CONV, { clientId: CLIENT, data: photo, statusPostId: 's1' });
+    expect(store.create).toHaveBeenCalledWith(
+      'u1',
+      CONV,
+      expect.objectContaining({ statusPostId: 's1' }),
+    );
+  });
+
   it('enregistre un vocal sans onde, et ignore celle jointe à une photo', async () => {
     const { store, send } = setup();
     await send(voice, 4);

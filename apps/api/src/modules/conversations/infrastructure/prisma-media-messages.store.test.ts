@@ -108,6 +108,21 @@ describe('PrismaMediaMessagesStore.create', () => {
     expect(db.$transaction.mock.calls[0]?.[0]).toHaveLength(4);
   });
 
+  it('cite le statut du contact de la conversation, sinon l’ignore', async () => {
+    const { db, store } = setup();
+    const statusPost = { findFirst: vi.fn().mockResolvedValue({ id: 's1' }) };
+    Object.assign(db, { statusPost });
+    await store.create('u1', 'c1', { ...voice, statusPostId: 's1' });
+    expect(statusPost.findFirst.mock.calls[0]?.[0].where).toEqual({
+      id: 's1',
+      agent: { conversations: { some: { id: 'c1' } } },
+    });
+    expect(db.message.create.mock.calls[0]?.[0].data).toMatchObject({ statusPostId: 's1' });
+    statusPost.findFirst.mockResolvedValue(null);
+    await store.create('u1', 'c1', { ...voice, statusPostId: 'autre' });
+    expect(db.message.create.mock.calls[1]?.[0].data).not.toHaveProperty('statusPostId');
+  });
+
   it('compte une photo à part', async () => {
     const { db, store } = setup();
     await store.create('u1', 'c1', { ...voice, kind: 'IMAGE', text: '', mediaSeconds: null });
