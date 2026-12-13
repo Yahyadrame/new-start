@@ -341,3 +341,8 @@ Choix du porteur du projet :
 - Exemple A retenu : la maquette du porteur sur un seul écran. Le panneau du personnage et du titre reste noir dans les deux thèmes, pour garder le vert fluo lisible.
 - Pas de sélecteur de langue tant que l’application n’existe qu’en français.
 - Sur ordinateur (1024 px et plus), deux colonnes sur fond noir dans les deux thèmes : texte à gauche, personnage à droite.
+
+## 2026-12-13 : écrans d’inscription et de connexion (NS-413)
+
+- Exemple A retenu : le personnage pose la question dans une bulle. Sur ordinateur, il est aussi affiché à gauche, sur fond noir.
+- Une seule pose du personnage pour l’instant. Le test de niveau reste mené par Jade.

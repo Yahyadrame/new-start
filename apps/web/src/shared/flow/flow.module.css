@@ -1,0 +1,41 @@
+.face {
+  flex: none;
+  width: 6.5rem;
+  height: 6.5rem;
+  border: 2px solid var(--color-accent);
+  border-radius: 50%;
+  background: #000 url('/welcome/hero.webp') 49% 8% / 250%;
+  animation: float 5s ease-in-out infinite;
+}
+.say {
+  animation: pop 0.45s cubic-bezier(0.3, 1.5, 0.6, 1) both;
+}
+
+/* La case à remplir s'allume quand le champ a le focus. */
+:global(input:focus) + .boxes[data-next='0'] > :nth-child(1),
+:global(input:focus) + .boxes[data-next='1'] > :nth-child(2),
+:global(input:focus) + .boxes[data-next='2'] > :nth-child(3),
+:global(input:focus) + .boxes[data-next='3'] > :nth-child(4),
+:global(input:focus) + .boxes[data-next='4'] > :nth-child(5),
+:global(input:focus) + .boxes[data-next='5'] > :nth-child(6) {
+  outline: 2px solid var(--color-accent-text);
+}
+
+@keyframes float {
+  50% {
+    translate: 0 -6px;
+  }
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    scale: 0.7;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .face,
+  .say {
+    animation: none;
+  }
+}
