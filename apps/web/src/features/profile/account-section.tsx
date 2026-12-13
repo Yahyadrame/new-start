@@ -10,7 +10,6 @@ import fr from '../../shared/i18n/fr.json';
 
 const t = fr.profile.account;
 const ta = fr.avatar;
-const MAX_INTERESTS = 8;
 const INTEREST_CHOICES = SIGNUP_INTERESTS.map((value) => ({
   value,
   label: fr.signup.interests[value],
@@ -117,7 +116,6 @@ export function AccountSection({
           legend={t.interests}
           choices={INTEREST_CHOICES}
           value={me.interests}
-          max={MAX_INTERESTS}
           layout="pills"
           onChange={(next) => void onSave({ interests: next as Me['interests'] })}
         />

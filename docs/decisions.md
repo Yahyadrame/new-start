@@ -109,6 +109,7 @@ Tenu par Claude Code. Une ligne par décision du porteur du projet. À relire av
 
 - Objectifs : jusqu'à 4 à cocher, parmi 8 (bourse, travail, voyage, amis, études, examens, affaires, culture). `goal` reste l'objectif principal (le premier choisi) pour ne rien casser ; `goals` garde la liste.
 - Centres d'intérêt : jusqu'à 8 parmi 16, dans `interests`. Ils serviront à proposer des contacts et des sujets (catalogue de domaines, ticket suivant).
+- 2026-12-13 (NS-416), remplace les deux limites ci-dessus : objectifs et centres d'intérêt sans limite de nombre (choix du porteur du projet).
 - Contrat de l'API : `goals` et `interests` sont facultatifs dans `POST /auth/otp/request` (listes vides par défaut), donc les anciens clients continuent de marcher. Migration additive ; les comptes existants reprennent leur objectif unique dans `goals`.
 
 ## Connexion Google (NS-103), 2026-11-26

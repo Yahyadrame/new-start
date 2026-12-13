@@ -20,9 +20,6 @@
   outline: 2px solid var(--color-accent-text);
   outline-offset: 2px;
 }
-.tile:disabled {
-  opacity: 0.5;
-}
 .on {
   border-color: var(--color-text);
   background: var(--color-accent);

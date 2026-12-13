@@ -94,8 +94,8 @@ export const SignupProfile = z.strictObject({
   phone: PhoneE164,
   /** Objectif principal : le premier de `goals` quand la personne en coche plusieurs. */
   goal: z.enum(SIGNUP_GOALS),
-  goals: z.array(z.enum(SIGNUP_GOALS)).max(4).default([]),
-  interests: z.array(z.enum(SIGNUP_INTERESTS)).max(8).default([]),
+  goals: z.array(z.enum(SIGNUP_GOALS)).max(SIGNUP_GOALS.length).default([]),
+  interests: z.array(z.enum(SIGNUP_INTERESTS)).max(SIGNUP_INTERESTS.length).default([]),
   birthYear: z.number().int().min(1900).max(new Date().getFullYear()),
   acceptTerms: z.literal(true),
   smsOptIn: z.boolean().default(false),

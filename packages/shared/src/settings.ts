@@ -50,7 +50,7 @@ export const MePatch = z
     firstName: SignupProfile.shape.firstName,
     goal: z.enum(SIGNUP_GOALS),
     // Pas de `.default([])` ici : une modification sans cette clé ne doit pas vider la liste.
-    interests: z.array(z.enum(SIGNUP_INTERESTS)).max(8),
+    interests: z.array(z.enum(SIGNUP_INTERESTS)).max(SIGNUP_INTERESTS.length),
     birthYear: SignupProfile.shape.birthYear.max(new Date().getFullYear() - MIN_AGE),
     avatar: AvatarChoice.nullable(),
     theme: z.enum(THEMES),

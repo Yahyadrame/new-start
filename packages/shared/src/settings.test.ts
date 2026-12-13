@@ -82,7 +82,5 @@ describe('MePatch', () => {
     expect(MePatch.safeParse({ birthYear: year - 12 }).success).toBe(false);
     expect(MePatch.safeParse({ birthYear: 1800 }).success).toBe(false);
     expect(MePatch.safeParse({ interests: ['MAGIC'] }).success).toBe(false);
-    const nine = ['MUSIC', 'SPORT', 'ART', 'TECH', 'BOOKS', 'FAITH', 'NATURE', 'FASHION', 'GAMING'];
-    expect(MePatch.safeParse({ interests: nine }).success).toBe(false);
   });
 });

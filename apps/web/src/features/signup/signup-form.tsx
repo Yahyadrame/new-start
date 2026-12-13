@@ -211,7 +211,6 @@ export function SignupForm() {
                 legend={t.goalsLabel}
                 choices={GOAL_CHOICES}
                 value={field.value}
-                max={4}
                 layout="tiles"
                 onPick={react}
                 onChange={(next) => {
@@ -233,7 +232,6 @@ export function SignupForm() {
                 legend={t.interestsLabel}
                 choices={INTEREST_CHOICES}
                 value={field.value ?? []}
-                max={8}
                 layout="tiles"
                 onPick={react}
                 onChange={field.onChange}

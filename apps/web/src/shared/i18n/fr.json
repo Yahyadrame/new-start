@@ -117,12 +117,12 @@
       "consent": "Dernière étape avant ton code"
     },
     "subtitles": {
-      "goals": "Coche jusqu'à 4 objectifs. Tu pourras les changer plus tard.",
-      "interests": "Coche jusqu'à 8 sujets. Tes contacts en parleront avec toi."
+      "goals": "Coche tout ce qui te correspond. Tu pourras les changer plus tard.",
+      "interests": "Coche tous les sujets qui te plaisent. Tes contacts en parleront avec toi."
     },
     "next": "Continuer",
     "skip": "Passer cette étape",
-    "chosen": "{n} sur {max} choisis",
+    "chosen": "Choix : {n}",
     "interestsLabel": "Tes centres d'intérêt",
     "goalsLabel": "Tes objectifs",
     "interestsEnglish": {
