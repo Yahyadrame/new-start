@@ -1,16 +1,19 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { SIGNUP_GOALS, SIGNUP_INTERESTS, SignupProfile } from '@newstart/shared';
+import { SignupProfile } from '@newstart/shared';
 import { Button, Input, Select } from '@newstart/ui';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useState, type ReactNode } from 'react';
+import { Volume2, VolumeX } from 'lucide-react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { GoogleButton } from '../../shared/auth/google-button';
 import { BackControl, Coach, Progress } from '../../shared/flow';
 import fr from '../../shared/i18n/fr.json';
-import { ChoiceChips } from '../../shared/choice-chips';
+import { ChoiceChips, type Choice } from '../../shared/choice-chips';
+import { isMuted, playPick, setMuted } from '../../shared/sound/sound';
+import { GOAL_CHOICES, INTEREST_CHOICES } from './choices';
 import { PhoneField } from './phone-field';
 import { savePendingSignup } from './pending-signup';
 import { requestCode } from './request-code';
@@ -40,13 +43,6 @@ const STEP_FIELDS: (keyof SignupFormInput)[][] = [
   [],
   [],
 ];
-const GOAL_CHOICES = SIGNUP_GOALS.map((value) => ({
-  value,
-  label: t.goals[value].label,
-  hint: t.goals[value].hint,
-}));
-const INTEREST_CHOICES = SIGNUP_INTERESTS.map((value) => ({ value, label: t.interests[value] }));
-
 function FieldError({ id, children }: { id: string; children?: ReactNode }) {
   return children ? (
     <p id={id} role="alert" className="text-[13px] text-danger">
@@ -60,6 +56,24 @@ export function SignupForm() {
   const [failed, setFailed] = useState(false);
   const [googleError, setGoogleError] = useState<string | null>(null);
   const [step, setStep] = useState(0);
+  const [reply, setReply] = useState<string>();
+  const [picks, setPicks] = useState(0);
+  const [muted, setMutedState] = useState(false);
+  // Lu après le montage : le stockage du navigateur n'existe pas au rendu serveur.
+  useEffect(() => setMutedState(isMuted()), []);
+  const toggleSound = () => {
+    setMuted(!muted);
+    setMutedState(!muted);
+  };
+  const react = ({ label, english }: Choice) => {
+    playPick(english ?? label);
+    setReply(t.reactions[picks % t.reactions.length]?.replace('{x}', label));
+    setPicks(picks + 1);
+  };
+  const goTo = (to: number) => {
+    setReply(undefined);
+    setStep(to);
+  };
   const {
     register,
     control,
@@ -104,7 +118,7 @@ export function SignupForm() {
 
   const last = step === STEPS.length - 1;
   const next = async () => {
-    if (await trigger(STEP_FIELDS[step] ?? [])) setStep(step + 1);
+    if (await trigger(STEP_FIELDS[step] ?? [])) goTo(step + 1);
   };
   // Les étapes restent montées (juste cachées) : le numéro et le reste ne se perdent jamais en revenant.
   const pane = (i: number) => ({ hidden: step !== i, className: 'flex flex-col gap-5' });
@@ -112,15 +126,25 @@ export function SignupForm() {
   return (
     <>
       <div className="flex items-center gap-4">
-        {step === 0 ? <BackControl href="/" /> : <BackControl onClick={() => setStep(step - 1)} />}
+        {step === 0 ? <BackControl href="/" /> : <BackControl onClick={() => goTo(step - 1)} />}
         <Progress
           label={t.stepLabel
             .replace('{n}', String(step + 1))
             .replace('{total}', String(STEPS.length))}
           percent={(step + 1) * 15}
         />
+        {(step === 1 || step === 2) && (
+          <button
+            type="button"
+            onClick={toggleSound}
+            aria-label={muted ? t.soundOn : t.soundOff}
+            className="grid size-11 shrink-0 place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-accent-text"
+          >
+            {muted ? <VolumeX aria-hidden="true" /> : <Volume2 aria-hidden="true" />}
+          </button>
+        )}
       </div>
-      <Coach title={t.titles[STEPS[step] ?? 'identity']} />
+      <Coach title={t.titles[STEPS[step] ?? 'identity']} reply={reply} />
       {step === 1 || step === 2 ? (
         <p className="text-[15px] text-text-muted">
           {step === 1 ? t.subtitles.goals : t.subtitles.interests}
@@ -188,6 +212,8 @@ export function SignupForm() {
                 choices={GOAL_CHOICES}
                 value={field.value}
                 max={4}
+                layout="tiles"
+                onPick={react}
                 onChange={(next) => {
                   field.onChange(next);
                   if (next[0]) setValue('goal', next[0] as SignupFormInput['goal']);
@@ -208,7 +234,8 @@ export function SignupForm() {
                 choices={INTEREST_CHOICES}
                 value={field.value ?? []}
                 max={8}
-                layout="pills"
+                layout="tiles"
+                onPick={react}
                 onChange={field.onChange}
               />
             )}
@@ -272,7 +299,7 @@ export function SignupForm() {
                 {t.next}
               </Button>
               {step === 2 && (
-                <Button type="button" variant="ghost" size="lg" onClick={() => setStep(3)}>
+                <Button type="button" variant="ghost" size="lg" onClick={() => goTo(3)}>
                   {t.skip}
                 </Button>
               )}

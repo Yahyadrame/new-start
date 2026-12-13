@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { useState } from 'react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ChoiceChips } from './choice-chips';
 
 afterEach(cleanup);
@@ -42,5 +42,26 @@ describe('ChoiceChips', () => {
       />,
     );
     expect(screen.getByRole('button', { name: /Une aide/ })).toBeTruthy();
+  });
+  it('en tuiles, montre le mot anglais et signale seulement les ajouts', () => {
+    const onPick = vi.fn();
+    const choice = { value: 'A', label: 'Voyager', english: 'Travel' };
+    const tile = (value: string[]) => (
+      <ChoiceChips
+        legend="Test"
+        choices={[choice]}
+        value={value}
+        max={1}
+        layout="tiles"
+        onPick={onPick}
+        onChange={() => {}}
+      />
+    );
+    const { rerender } = render(tile([]));
+    expect(screen.getByText('Travel').getAttribute('lang')).toBe('en');
+    fireEvent.click(screen.getByRole('button', { name: /^Voyager/ }));
+    rerender(tile(['A']));
+    fireEvent.click(screen.getByRole('button', { name: /^Voyager/ }));
+    expect(onPick.mock.calls).toEqual([[choice]]);
   });
 });
