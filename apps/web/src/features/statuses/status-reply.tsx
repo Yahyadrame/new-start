@@ -26,6 +26,8 @@ export function StatusReply({
   const [sent, setSent] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [failed, setFailed] = useState<Failed | null>(null);
+  // Change à chaque envoi : la barre repart de zéro, panneau des stickers fermé.
+  const [round, setRound] = useState(0);
   const token = useRef('');
   const [ready, setReady] = useState(false);
   const voiceTexts = fr.conversation.voiceConsent;
@@ -53,6 +55,9 @@ export function StatusReply({
 
   // Le même identifiant au nouvel essai : le message ne part pas deux fois.
   const deliver = async (content: StatusReplyContent, clientId: string = crypto.randomUUID()) => {
+    // Comme sur WhatsApp : l'envoi ferme le clavier et rend le statut visible.
+    (document.activeElement as HTMLElement | null)?.blur();
+    setRound((n) => n + 1);
     setSent(false);
     setProblem(null);
     setFailed(null);
@@ -105,6 +110,7 @@ export function StatusReply({
         </div>
       )}
       <Composer
+        key={round}
         label={t.reply.replace('{name}', agent.name)}
         onSend={(text) => void deliver({ text })}
         onSendSticker={(id) => {

@@ -71,6 +71,17 @@ describe('StatusReply', () => {
     });
   });
 
+  it('ferme le clavier à l’envoi, comme sur WhatsApp', async () => {
+    render(<StatusReply postId="p1" agent={{ slug: 'jade', name: 'Jade' }} />);
+    const before = screen.getByRole('button', { name: 'texte' });
+    before.focus();
+    fireEvent.click(before);
+    expect(document.activeElement).toBe(document.body);
+    // La barre repart de zéro : le panneau des stickers se ferme aussi.
+    expect(screen.getByRole('button', { name: 'texte' })).not.toBe(before);
+    await screen.findByRole('status');
+  });
+
   it('envoie un sticker', async () => {
     send('sticker');
     await screen.findByRole('status');
