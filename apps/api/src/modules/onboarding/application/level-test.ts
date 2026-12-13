@@ -23,7 +23,7 @@ export class LevelTest {
     private readonly llm: LlmProvider,
   ) {}
 
-  async answer(userId: string, { position, text }: LevelAnswerBody): Promise<LevelStep> {
+  async answer(userId: string, { position, text, quizLevel }: LevelAnswerBody): Promise<LevelStep> {
     await this.store.saveAnswer(userId, position, text);
     if (position < LEVEL_TEST_LENGTH) return { done: false, next: position + 1 };
 
@@ -34,7 +34,7 @@ export class LevelTest {
         { code: 'LEVEL_TEST_INCOMPLETE', message: "Réponds d'abord aux questions précédentes." },
         409,
       );
-    const result = await evaluateLevel(this.llm, answers as string[]);
+    const result = await evaluateLevel(this.llm, quizLevel, answers as string[]);
     await this.store.saveLevel(userId, result.level);
     await this.store.openFirstChat(userId);
     return { done: true, ...result };

@@ -42,21 +42,21 @@ const send = async (body: unknown, token?: string) => {
 
 describe('POST /onboarding/level-test/answer', () => {
   it('refuse sans jeton (401) sans toucher au test', async () => {
-    const res = await send({ position: 1, text: 'hi' });
+    const res = await send({ position: 1, text: 'hi', quizLevel: 'B1' });
     expect(res.status).toBe(401);
     expect(res.body.code).toBe('UNAUTHENTICATED');
     expect(answer).not.toHaveBeenCalled();
   });
 
   it('passe le compte du jeton et la réponse nettoyée au test', async () => {
-    const res = await send({ position: 1, text: '  hi  ' }, 'tok-u-1');
+    const res = await send({ position: 1, text: '  hi  ', quizLevel: 'B1' }, 'tok-u-1');
     expect(res.status).toBe(200);
     expect(res.body).toEqual({ done: false, next: 2 });
-    expect(answer).toHaveBeenLastCalledWith('u-1', { position: 1, text: 'hi' });
+    expect(answer).toHaveBeenLastCalledWith('u-1', { position: 1, text: 'hi', quizLevel: 'B1' });
   });
 
   it('répond 400 VALIDATION_FAILED pour une réponse invalide', async () => {
-    const res = await send({ position: 9, text: 'hi' }, 'tok-u-1');
+    const res = await send({ position: 9, text: 'hi', quizLevel: 'B1' }, 'tok-u-1');
     expect(res.status).toBe(400);
     expect(res.body.code).toBe('VALIDATION_FAILED');
   });

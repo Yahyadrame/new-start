@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import fr from '../src/shared/i18n/fr.json' with { type: 'json' };
 import { signedIn } from './mock-api';
 
 /** Aucune violation grave ou critique, comme l'exige docs/12-qualite-tests.md. */
@@ -72,10 +73,26 @@ test("l'écran Code de l'inscription est accessible", async ({ page }) => {
   await expectAccessible(page);
 });
 
+/** Répond n'importe quoi aux 8 questions du quiz, pour arriver chez Jade. */
+async function passQuiz(page: Page) {
+  const check = page.getByRole('button', { name: 'Vérifier' });
+  for (let i = 0; i < 8; i++) {
+    await expect(check).toBeVisible();
+    const words = page.getByRole('group', { name: fr.quiz.wordsLabel }).getByRole('button');
+    if (await words.count()) while (await words.count()) await words.first().click();
+    else await page.locator('[data-choice]').first().click();
+    await check.click();
+    await page.getByRole('button', { name: 'Continuer' }).click();
+  }
+}
+
 test('le test de niveau est accessible', async ({ page }) => {
   await signedIn(page);
   await page.goto('/onboarding/level');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expectAccessible(page);
+  await passQuiz(page);
+  await expect(page.getByRole('textbox')).toBeVisible();
   await expectAccessible(page);
 });
 
@@ -94,6 +111,7 @@ test('le résultat du test de niveau est accessible', async ({ page }) => {
     }),
   );
   await page.goto('/onboarding/level');
+  await passQuiz(page);
   await page.getByRole('textbox').fill('I live in Dakar and I like football.');
   await page.getByRole('button', { name: 'Envoyer' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'B1' })).toBeVisible();

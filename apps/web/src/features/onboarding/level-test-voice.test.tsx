@@ -39,7 +39,7 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 const open = async () => {
-  render(<LevelTest />);
+  render(<LevelTest quizLevel="A2" />);
   await screen.findByLabelText(fr.level.answerLabel);
 };
 
