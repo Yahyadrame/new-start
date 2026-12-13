@@ -1,6 +1,6 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import fr from '../../shared/i18n/fr.json';
+import fr from '../i18n/fr.json';
 import { Composer } from './composer';
 
 const recorder = vi.hoisted(() => ({

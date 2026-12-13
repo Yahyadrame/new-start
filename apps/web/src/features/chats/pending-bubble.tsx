@@ -2,8 +2,8 @@ import { STICKERS } from '@newstart/shared';
 import { Sticker } from '@newstart/ui';
 import { Mic } from 'lucide-react';
 import fr from '../../shared/i18n/fr.json';
-import { LocalPhoto } from './local-photo';
-import { formatDuration } from './use-voice-recorder';
+import { LocalPhoto } from '../../shared/composer/local-photo';
+import { formatDuration } from '../../shared/composer/use-voice-recorder';
 
 const c = fr.conversation;
 

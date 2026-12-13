@@ -42,10 +42,10 @@ vi.mock('./chats-api', () => ({
   reactToMessage,
 }));
 vi.mock('../../shared/chat-background/chat-background-api', () => ({ getChatBackground }));
-vi.mock('./compress-image', () => ({ compressImage }));
+vi.mock('../../shared/composer/compress-image', () => ({ compressImage }));
 // L'enregistreur a ses propres tests ; ici on lui fait rendre un vocal à la demande.
-vi.mock('./use-voice-recorder', async (original) => ({
-  ...(await original<typeof import('./use-voice-recorder')>()),
+vi.mock('../../shared/composer/use-voice-recorder', async (original) => ({
+  ...(await original<typeof import('../../shared/composer/use-voice-recorder')>()),
   useVoiceRecorder: (onClip: (clip: unknown) => void) => {
     recorder.onClip = onClip;
     const idle = { recording: false, seconds: 0, error: null };

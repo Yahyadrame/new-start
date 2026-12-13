@@ -13,12 +13,12 @@ import {
   X,
 } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
-import { useFinePointer } from '../../shared/use-fine-pointer';
+import { useFinePointer } from '../use-fine-pointer';
 import { compressImage } from './compress-image';
 import { EmojiPanel } from './emoji-panel';
 import { LocalPhoto } from './local-photo';
 import { StickerPanel } from './sticker-panel';
-import fr from '../../shared/i18n/fr.json';
+import fr from '../i18n/fr.json';
 import { formatDuration, useVoiceRecorder, type VoiceClip } from './use-voice-recorder';
 
 const c = fr.conversation;

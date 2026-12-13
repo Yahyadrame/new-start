@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { STICKERS } from '@newstart/shared';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import fr from '../../shared/i18n/fr.json';
+import fr from '../i18n/fr.json';
 import { StickerPanel } from './sticker-panel';
 
 afterEach(() => {

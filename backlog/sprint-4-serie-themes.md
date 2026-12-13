@@ -83,3 +83,11 @@ _Maquette retenue (2026-11-29) : liste puis plein écran, écran 18 de `docs/05`
 
 - [x] PR1 : `GET /announcements/feed` et `POST /announcements/read` (colonne `User.announcementsReadAt`, migration additive ; les annonces antérieures au compte ne comptent pas comme non lues).
 - [x] PR2 : ligne épinglée dans les discussions, écran `/chats/new-start` en lecture seule, compteur de non-lus. Aucun contact ne prend le slug `new-start`.
+
+## NS-411 — Répondre à un statut avec la barre de la discussion · M
+
+_Ajouté le 2026-12-13 : le porteur veut répondre à un statut comme dans la discussion (émojis, stickers, photos, vocal), comme sur WhatsApp, et sans lien vers la discussion après l'envoi._
+
+- [ ] Barre d'écriture partagée (`apps/web/src/shared/composer`).
+- [ ] La route des médias accepte le statut cité.
+- [ ] La réponse à un statut utilise cette barre ; « Réponse envoyée » sans lien.

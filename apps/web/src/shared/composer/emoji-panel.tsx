@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { useColorScheme } from '../../shared/avatar/use-color-scheme';
+import { useColorScheme } from '../avatar/use-color-scheme';
 import { addFrenchKeywords } from './emoji-search-fr';
 
 /**
