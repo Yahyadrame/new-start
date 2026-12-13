@@ -28,6 +28,15 @@ describe('LevelScreen', () => {
     expect(screen.getByText('Jade B1')).toBeTruthy();
   });
 
+  it("depuis le profil, remplace l'étape d'inscription par un retour", () => {
+    auth.ensureSession.mockResolvedValue({});
+    render(<LevelScreen retake />);
+    expect(screen.queryByRole('img', { name: fr.level.stepLabel })).toBeNull();
+    expect(screen.getByRole('link', { name: fr.signup.back }).getAttribute('href')).toBe(
+      '/profile/learning',
+    );
+  });
+
   it("renvoie vers l'inscription sans session", async () => {
     auth.ensureSession.mockResolvedValue(null);
     render(<LevelScreen />);

@@ -139,3 +139,10 @@ _Ajouté le 2026-12-13. Conception : `docs/superpowers/specs/2026-12-13-NS-417-q
 - [ ] 8 questions variées qui montent ou descendent selon les réponses, avec correction immédiate.
 - [ ] 2 questions à Jade, puis le niveau (A1 à C1) fêté à l'écran.
 - [ ] Deux thèmes, clavier et lecteur d'écran.
+
+### NS-418 Refaire le test de niveau depuis le profil (S)
+
+_Ajouté le 2026-12-13, suite de NS-417._
+
+- [x] « Apprentissage » propose de refaire le test ; l'écran a un retour vers cette rubrique.
+- [x] Le niveau ne change qu'à la fin du test.

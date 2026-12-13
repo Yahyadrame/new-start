@@ -32,6 +32,7 @@ for (const [path, heading] of [
   ['/profile', 'Profil'],
   ['/profile/account', 'Mon compte'],
   ['/profile/learning', 'Apprentissage'],
+  ['/profile/level', 'Touche la bonne image'],
   ['/profile/notifications', 'Notifications et rappels'],
 ] as const) {
   test(`l'écran ${heading} est accessible`, async ({ page }) => {

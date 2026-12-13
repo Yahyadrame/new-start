@@ -188,6 +188,9 @@ export function ProfileScreen({ section }: { section?: Section }) {
                 )}
               </Row>
             </Group>
+            <Button variant="outline" className="w-full" asChild>
+              <Link href="/profile/level">{t.learning.retakeLevel}</Link>
+            </Button>
           </>
         ),
         notifications: (

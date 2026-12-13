@@ -130,6 +130,9 @@ describe('ProfileScreen', () => {
     expect(screen.queryByText('cloche')).toBeNull();
     expect((screen.getByLabelText(t.learning.dailyGoal) as HTMLSelectElement).value).toBe('15');
     expect((screen.getByLabelText(t.learning.accent) as HTMLSelectElement).value).toBe('en-US');
+    expect(screen.getByRole('link', { name: t.learning.retakeLevel }).getAttribute('href')).toBe(
+      '/profile/level',
+    );
     // Pas de réglages d'une autre rubrique.
     expect(screen.queryByRole('switch', { name: t.reminders.reminder })).toBeNull();
   });
