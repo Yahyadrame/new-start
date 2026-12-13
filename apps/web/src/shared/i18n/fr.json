@@ -24,12 +24,18 @@
     "start": "Commencer gratuitement",
     "login": "J'ai déjà un compte",
     "note": "Gratuit pour commencer. Interface en français.",
+    "heroAlt": "Un jeune apprenant avec un casque discute en anglais sur son téléphone",
     "bubblesLabel": "Exemple de conversation en anglais",
     "bubbles": {
-      "first": "Hey! You must be the new roommate.",
-      "second": "Good morning! Can I help you?",
-      "me": "Hi! Nice to meet you.",
-      "meLabel": "Toi"
+      "coach": "Great! You’re doing well.",
+      "friend": "Let’s learn English together!",
+      "cheer": "Keep going!"
+    },
+    "featuresLabel": "Ce que propose new start",
+    "features": {
+      "chat": "Conversations réelles",
+      "story": "Histoires interactives",
+      "time": "15 min par jour"
     }
   },
   "signup": {

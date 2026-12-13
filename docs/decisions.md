@@ -335,3 +335,8 @@ Choix du porteur du projet :
 ## 2026-12-13 : limites d'usage (NS-208)
 
 - Les limites du jour restent comptées en base. Pas de Redis, ni de `UsageCounter`, ni d'événement `quota.update` : à reprendre si le trafic le demande.
+
+## 2026-12-13 : écran Bienvenue (NS-412)
+
+- Exemple A retenu : la maquette du porteur sur un seul écran. Le panneau du personnage et du titre reste noir dans les deux thèmes, pour garder le vert fluo lisible.
+- Pas de sélecteur de langue tant que l’application n’existe qu’en français.

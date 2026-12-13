@@ -91,3 +91,11 @@ _Ajouté le 2026-12-13 : le porteur veut répondre à un statut comme dans la di
 - [x] Barre d'écriture partagée (`apps/web/src/shared/composer`).
 - [x] La route des médias accepte le statut cité.
 - [x] La réponse à un statut utilise cette barre ; « Réponse envoyée » sans lien.
+
+### NS-412 Refonte de l'écran Bienvenue (M)
+
+_Ajouté le 2026-12-13 : le porteur fournit une maquette (personnage 3D, bulles, trois avantages) et choisit l'exemple A, sur un seul écran._
+
+- [x] Personnage, bulles en anglais animées, titre « Parle anglais. Pour de vrai. », trois avantages, deux boutons.
+- [x] Liens `/signup` et `/login` inchangés ; deux thèmes ; animations coupées si l'appareil le demande.
+- [ ] Essai du porteur sur iPhone.
