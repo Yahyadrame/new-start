@@ -99,3 +99,12 @@ _Ajouté le 2026-12-13 : le porteur fournit une maquette (personnage 3D, bulles,
 - [x] Personnage, bulles en anglais animées, titre « Parle anglais. Pour de vrai. », trois avantages, deux boutons.
 - [x] Liens `/signup` et `/login` inchangés ; deux thèmes ; animations coupées si l'appareil le demande.
 - [ ] Essai du porteur sur iPhone.
+
+### NS-413 Écrans d'inscription et de connexion dans le style de l'accueil (M)
+
+_Ajouté le 2026-12-13 : le porteur choisit l'exemple A, avec le personnage._
+
+- [x] Inscription, code et connexion : retour rond, barre de progression, personnage qui pose la question, six cases pour le code.
+- [x] Test de niveau : même barre et même mise en page.
+- [x] Sur ordinateur, personnage à gauche et formulaire à droite.
+- [ ] Essai du porteur sur iPhone.

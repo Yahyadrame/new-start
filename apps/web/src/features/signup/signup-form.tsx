@@ -8,6 +8,7 @@ import { useRouter } from 'next/navigation';
 import { useState, type ReactNode } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { GoogleButton } from '../../shared/auth/google-button';
+import { BackControl, Coach, Progress } from '../../shared/flow';
 import fr from '../../shared/i18n/fr.json';
 import { ChoiceChips } from '../../shared/choice-chips';
 import { PhoneField } from './phone-field';
@@ -45,9 +46,6 @@ const GOAL_CHOICES = SIGNUP_GOALS.map((value) => ({
   hint: t.goals[value].hint,
 }));
 const INTEREST_CHOICES = SIGNUP_INTERESTS.map((value) => ({ value, label: t.interests[value] }));
-
-const backClass =
-  'inline-flex min-h-11 items-center text-[15px] font-medium text-text-muted focus-visible:outline-2 focus-visible:outline-accent-text';
 
 function FieldError({ id, children }: { id: string; children?: ReactNode }) {
   return children ? (
@@ -111,47 +109,24 @@ export function SignupForm() {
   // Les étapes restent montées (juste cachées) : le numéro et le reste ne se perdent jamais en revenant.
   const pane = (i: number) => ({ hidden: step !== i, className: 'flex flex-col gap-5' });
 
-  const back =
-    step === 0 ? (
-      <Link href="/" className={backClass}>
-        {t.back}
-      </Link>
-    ) : (
-      <button type="button" onClick={() => setStep(step - 1)} className={backClass}>
-        {t.back}
-      </button>
-    );
-
   return (
     <>
       <div className="flex items-center gap-4">
-        {back}
-        <div
-          role="img"
-          aria-label={t.stepLabel
+        {step === 0 ? <BackControl href="/" /> : <BackControl onClick={() => setStep(step - 1)} />}
+        <Progress
+          label={t.stepLabel
             .replace('{n}', String(step + 1))
             .replace('{total}', String(STEPS.length))}
-          className="flex flex-1 gap-1.5"
-        >
-          {STEPS.map((name, i) => (
-            <span
-              key={name}
-              className={`h-1 flex-1 rounded-full ${i <= step ? 'bg-accent' : 'bg-surface-2'}`}
-            />
-          ))}
-        </div>
+          percent={(step + 1) * 15}
+        />
       </div>
-      <div>
-        <h1 className="font-display text-[32px] leading-[1.1] font-bold tracking-[-0.02em]">
-          {t.titles[STEPS[step] ?? 'identity']}
-        </h1>
-        {step === 1 || step === 2 ? (
-          <p className="mt-2 text-[15px] text-text-muted">
-            {step === 1 ? t.subtitles.goals : t.subtitles.interests}
-          </p>
-        ) : null}
-      </div>
-      <form noValidate onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5">
+      <Coach title={t.titles[STEPS[step] ?? 'identity']} />
+      {step === 1 || step === 2 ? (
+        <p className="text-[15px] text-text-muted">
+          {step === 1 ? t.subtitles.goals : t.subtitles.interests}
+        </p>
+      ) : null}
+      <form noValidate onSubmit={handleSubmit(onSubmit)} className="flex flex-1 flex-col gap-5">
         <div {...pane(0)}>
           {TEXT_FIELDS.slice(0, 1).map(renderTextField)}
 
@@ -267,41 +242,43 @@ export function SignupForm() {
           </div>
         </div>
 
-        <FieldError id="server-note">{failed && t.errors.server}</FieldError>
-        {last ? (
-          <>
-            <Button type="submit" size="lg" disabled={isSubmitting}>
-              {isSubmitting ? t.sending : t.submit}
-            </Button>
-            <GoogleButton
-              redirectTo="/onboarding/level"
-              getProfile={() => {
-                const form = SignupFormSchema.safeParse(getValues());
-                // Google fournit l'e-mail : le profil partagé (strict) ne le prend pas.
-                const rest = Object.entries(form.success ? form.data : {}).filter(
-                  ([key]) => key !== 'email',
-                );
-                const profile = form.success
-                  ? SignupProfile.safeParse(Object.fromEntries(rest))
-                  : null;
-                return profile?.success ? profile.data : null;
-              }}
-              onError={setGoogleError}
-            />
-            <FieldError id="google-note">{googleError}</FieldError>
-          </>
-        ) : (
-          <>
-            <Button type="button" size="lg" onClick={() => void next()}>
-              {t.next}
-            </Button>
-            {step === 2 && (
-              <Button type="button" variant="ghost" size="lg" onClick={() => setStep(3)}>
-                {t.skip}
+        <div className="mt-auto flex flex-col gap-3 lg:mt-2">
+          <FieldError id="server-note">{failed && t.errors.server}</FieldError>
+          {last ? (
+            <>
+              <Button type="submit" size="lg" disabled={isSubmitting}>
+                {isSubmitting ? t.sending : t.submit}
               </Button>
-            )}
-          </>
-        )}
+              <GoogleButton
+                redirectTo="/onboarding/level"
+                getProfile={() => {
+                  const form = SignupFormSchema.safeParse(getValues());
+                  // Google fournit l'e-mail : le profil partagé (strict) ne le prend pas.
+                  const rest = Object.entries(form.success ? form.data : {}).filter(
+                    ([key]) => key !== 'email',
+                  );
+                  const profile = form.success
+                    ? SignupProfile.safeParse(Object.fromEntries(rest))
+                    : null;
+                  return profile?.success ? profile.data : null;
+                }}
+                onError={setGoogleError}
+              />
+              <FieldError id="google-note">{googleError}</FieldError>
+            </>
+          ) : (
+            <>
+              <Button type="button" size="lg" onClick={() => void next()}>
+                {t.next}
+              </Button>
+              {step === 2 && (
+                <Button type="button" variant="ghost" size="lg" onClick={() => setStep(3)}>
+                  {t.skip}
+                </Button>
+              )}
+            </>
+          )}
+        </div>
       </form>
     </>
   );

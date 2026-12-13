@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { BackControl, Coach, FlowShell, Progress } from '../../shared/flow';
 import fr from '../../shared/i18n/fr.json';
 import { CodeForm } from './code-form';
 
@@ -7,24 +7,13 @@ const t = fr.code;
 /** Étape 2 de l'inscription : le code reçu par e-mail. */
 export function CodeScreen() {
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-6 px-6 pt-8 pb-9">
+    <FlowShell>
       <div className="flex items-center gap-4">
-        <Link
-          href="/signup"
-          className="inline-flex min-h-11 items-center text-[15px] font-medium text-text-muted"
-        >
-          {t.back}
-        </Link>
-        <div role="img" aria-label={t.stepLabel} className="flex flex-1 gap-1.5">
-          <span className="h-1 flex-1 rounded-full bg-accent" />
-          <span className="h-1 flex-1 rounded-full bg-accent" />
-          <span className="h-1 flex-1 rounded-full bg-surface-2" />
-        </div>
+        <BackControl href="/signup" />
+        <Progress label={t.stepLabel} percent={75} />
       </div>
-      <h1 className="font-display text-[32px] leading-[1.1] font-bold tracking-[-0.02em]">
-        {t.title}
-      </h1>
+      <Coach title={t.title} />
       <CodeForm />
-    </main>
+    </FlowShell>
   );
 }

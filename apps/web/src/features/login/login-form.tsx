@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { GoogleButton } from '../../shared/auth/google-button';
 import { setSession } from '../../shared/auth/session';
+import { CodeInput } from '../../shared/flow';
 import fr from '../../shared/i18n/fr.json';
 import { LoginError, requestLoginCode, verifyLoginCode } from './login-api';
 
@@ -92,7 +93,7 @@ export function LoginForm() {
           />
           {message}
         </div>
-        <Button type="submit" disabled={busy}>
+        <Button type="submit" size="lg" disabled={busy}>
           {busy ? t.sending : t.sendCode}
         </Button>
         <GoogleButton redirectTo="/chats" onError={setError} />
@@ -107,20 +108,16 @@ export function LoginForm() {
         <label htmlFor="login-code" className="text-[15px] font-semibold">
           {t.code}
         </label>
-        <Input
+        <CodeInput
           id="login-code"
-          inputMode="numeric"
-          autoComplete="one-time-code"
-          maxLength={6}
           value={code}
-          onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
+          onValue={setCode}
           aria-invalid={error ? true : undefined}
           aria-describedby="login-error"
-          className="text-center text-[24px] tracking-[0.4em]"
         />
         {message}
       </div>
-      <Button type="submit" disabled={busy}>
+      <Button type="submit" size="lg" disabled={busy}>
         {busy ? t.verifying : t.submit}
       </Button>
       <Button

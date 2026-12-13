@@ -1,9 +1,10 @@
 'use client';
 
-import { Button, Input } from '@newstart/ui';
+import { Button } from '@newstart/ui';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, type FormEvent } from 'react';
 import { setSession } from '../../shared/auth/session';
+import { CodeInput } from '../../shared/flow';
 import fr from '../../shared/i18n/fr.json';
 import { clearPendingSignup, loadPendingSignup } from './pending-signup';
 import { requestCode } from './request-code';
@@ -71,16 +72,12 @@ export function CodeForm() {
         <label htmlFor="code" className="text-[15px] font-semibold">
           {t.label}
         </label>
-        <Input
+        <CodeInput
           id="code"
-          inputMode="numeric"
-          autoComplete="one-time-code"
-          maxLength={6}
           value={code}
-          onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
+          onValue={setCode}
           aria-invalid={message && message !== 'resent' ? true : undefined}
           aria-describedby="code-note"
-          className="text-center text-[24px] tracking-[0.4em]"
         />
         <p
           id="code-note"
@@ -92,7 +89,7 @@ export function CodeForm() {
           {text}
         </p>
       </div>
-      <Button type="submit" disabled={busy}>
+      <Button type="submit" size="lg" disabled={busy}>
         {busy ? t.verifying : t.submit}
       </Button>
       <Button type="button" variant="outline" disabled={wait > 0} onClick={onResend}>
