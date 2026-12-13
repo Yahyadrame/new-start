@@ -85,4 +85,12 @@ export const AGENT_STATUSES: Readonly<Record<string, string>> = {
   pablo: 'The grill is hot today',
   andre: 'Found a great old coat',
   rose: 'Three new bowls today',
+  owen: 'Waiting for a clear sky',
+  aisha: 'Cleaning my microscope',
+  victor: 'Taking a radio apart',
+  elena: 'Reading the rain gauge',
+  samir: 'Cooking for the whole street',
+  miriam: 'Enjoying a quiet morning',
+  joseph: 'Guiding a small group today',
+  anita: 'Writing to an old friend',
 };
