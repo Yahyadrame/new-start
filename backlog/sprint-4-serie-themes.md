@@ -115,3 +115,13 @@ _Ajouté le 2026-12-13 : le porteur veut un plus joli bouton Google et « Créer
 
 - [x] Bouton Google en pilule blanche, logo centré, à la taille des autres boutons (connexion et inscription).
 - [x] « Créer mon compte » est un bouton à contour, pleine largeur.
+
+### NS-415 Inscription vivante : objectifs et passions (M)
+
+_Ajouté le 2026-12-13 : le porteur veut des étapes aussi attirantes que Duolingo, avec le personnage de l'accueil. Parcours et démo validés. Approches écartées : test avant l'inscription (le porteur garde le compte en premier) et simple retouche des puces (pas assez vivant). Suite prévue dans un autre ticket : quiz de niveau qui s'adapte._
+
+- [x] Objectifs et passions en grandes tuiles : icône, nom français, mot anglais.
+- [x] Toucher une tuile joue un son, lit le mot anglais, et le personnage réagit.
+- [x] Bouton pour couper le son, choix gardé sur l'appareil.
+- [x] Deux thèmes ; animations coupées si l'appareil le demande.
+- [ ] Essai du porteur en ligne (ordinateur et iPhone).

@@ -197,4 +197,15 @@ describe('SignupForm : choix guidés', () => {
     vi.unstubAllEnvs();
     delete (window as unknown as { google?: unknown }).google;
   });
+
+  it('fait réagir le personnage à un choix et permet de couper le son', async () => {
+    render(<SignupForm />);
+    await identity();
+    chip(t.goals.WORK.label);
+    expect(
+      screen.getByText((t.reactions[0] ?? '').replace('{x}', t.goals.WORK.label)),
+    ).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: t.soundOff }));
+    expect(screen.getByRole('button', { name: t.soundOn })).toBeTruthy();
+  });
 });

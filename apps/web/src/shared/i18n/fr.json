@@ -55,35 +55,43 @@
     "goals": {
       "SCHOLARSHIP": {
         "label": "Bourse d'études",
-        "hint": "Entretiens, IELTS, TOEFL"
+        "hint": "Entretiens, IELTS, TOEFL",
+        "english": "Scholarship"
       },
       "WORK": {
         "label": "Travail",
-        "hint": "Entretiens, réunions, e-mails"
+        "hint": "Entretiens, réunions, e-mails",
+        "english": "Work"
       },
       "TRAVEL": {
         "label": "Voyager",
-        "hint": "Aéroport, hôtel, rencontres"
+        "hint": "Aéroport, hôtel, rencontres",
+        "english": "Travel"
       },
       "FRIENDS": {
         "label": "Me faire des amis",
-        "hint": "Discuter, plaisanter, sortir"
+        "hint": "Discuter, plaisanter, sortir",
+        "english": "Friends"
       },
       "STUDIES": {
         "label": "Mes études",
-        "hint": "Cours, exposés, lectures"
+        "hint": "Cours, exposés, lectures",
+        "english": "Studies"
       },
       "EXAMS": {
         "label": "Réussir un examen",
-        "hint": "TOEIC, IELTS, TOEFL"
+        "hint": "TOEIC, IELTS, TOEFL",
+        "english": "Exam"
       },
       "BUSINESS": {
         "label": "Mon activité",
-        "hint": "Clients, devis, négociation"
+        "hint": "Clients, devis, négociation",
+        "english": "Business"
       },
       "CULTURE": {
         "label": "Films et culture",
-        "hint": "Séries, musique, livres"
+        "hint": "Séries, musique, livres",
+        "english": "Movies"
       }
     },
     "acceptTerms": "J'accepte les conditions d'utilisation et la politique de confidentialité.",
@@ -117,6 +125,27 @@
     "chosen": "{n} sur {max} choisis",
     "interestsLabel": "Tes centres d'intérêt",
     "goalsLabel": "Tes objectifs",
+    "interestsEnglish": {
+      "MUSIC": "Music",
+      "FOOTBALL": "Football",
+      "SPORT": "Sports",
+      "MOVIES": "Movies",
+      "GAMING": "Video games",
+      "TECH": "Technology",
+      "BUSINESS": "Business",
+      "HEALTH": "Health",
+      "COOKING": "Cooking",
+      "TRAVEL": "Travel",
+      "FASHION": "Fashion",
+      "ART": "Art",
+      "SCIENCE": "Science",
+      "FAITH": "Faith",
+      "NATURE": "Nature",
+      "BOOKS": "Books"
+    },
+    "reactions": ["{x}, bon choix !", "J’adore : {x} !", "Noté : {x}.", "{x}, super !"],
+    "soundOff": "Couper le son",
+    "soundOn": "Activer le son",
     "interests": {
       "MUSIC": "Musique",
       "FOOTBALL": "Football",

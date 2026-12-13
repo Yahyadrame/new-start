@@ -53,16 +53,17 @@ export function Progress({ label, percent }: { label: string; percent: number })
 }
 
 /** Le personnage pose la question : le titre de l'écran est dans sa bulle. */
-export function Coach({ title }: { title: string }) {
+export function Coach({ title, reply }: { title: string; reply?: string | undefined }) {
   return (
     <div className="flex items-end gap-2">
       <span aria-hidden="true" className={styles.face} />
-      <h1
-        key={title}
+      <div
+        key={reply ?? title}
         className={`${styles.say} mb-4 rounded-3xl border border-line bg-surface-1 px-4 py-3.5 font-display text-[21px] leading-tight font-bold tracking-[-0.02em]`}
       >
-        {title}
-      </h1>
+        <h1 className={reply ? 'sr-only' : undefined}>{title}</h1>
+        <p role="status">{reply}</p>
+      </div>
     </div>
   );
 }
