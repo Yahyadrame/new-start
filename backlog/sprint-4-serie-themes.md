@@ -131,3 +131,11 @@ _Ajouté le 2026-12-13 : le porteur veut des étapes aussi attirantes que Duolin
 _Ajouté le 2026-12-13 : le porteur ne veut plus de limite de 4 objectifs et 8 passions._
 
 - [x] Tout peut être coché, à l'inscription comme au profil ; l'API l'accepte.
+
+### NS-417 Quiz de niveau qui s'adapte (L)
+
+_Ajouté le 2026-12-13. Conception : `docs/superpowers/specs/2026-12-13-NS-417-quiz-niveau-design.md`. Trois PR._
+
+- [ ] 8 questions variées qui montent ou descendent selon les réponses, avec correction immédiate.
+- [ ] 2 questions à Jade, puis le niveau (A1 à C1) fêté à l'écran.
+- [ ] Deux thèmes, clavier et lecteur d'écran.
