@@ -32,9 +32,9 @@ describe('data/catalogue.json', () => {
     expect(AGENTS.map((a) => a.slug)).not.toContain('new-start');
   });
 
-  it('compte 18 thèmes et 98 contacts, les 12 de docs/03 en tête', () => {
+  it('compte 18 thèmes et 107 contacts, les 12 de docs/03 en tête', () => {
     expect(TOPICS).toHaveLength(18);
-    expect(AGENTS).toHaveLength(98);
+    expect(AGENTS).toHaveLength(107);
     expect(AGENTS.slice(0, 12).map((a) => a.slug)).toEqual([
       'jade',
       'sam',
@@ -64,11 +64,8 @@ describe('data/catalogue.json', () => {
       'studies',
       'work',
       'travel',
-      'sport',
       'news',
       'health',
-      'tech',
-      'culture',
       'gaming',
       'cooking',
       'fashion',
@@ -79,6 +76,10 @@ describe('data/catalogue.json', () => {
       'faith',
     ])
       expect(AGENTS.filter((a) => a.topic === slug)).toHaveLength(5);
+  });
+  it('donne 8 contacts aux thèmes populaires', () => {
+    for (const slug of ['sport', 'tech', 'culture'])
+      expect(AGENTS.filter((a) => a.topic === slug)).toHaveLength(8);
   });
   it('propose 10 professeurs dans les cours d’anglais', () => {
     expect(AGENTS.filter((a) => a.topic === 'english')).toHaveLength(10);
@@ -125,7 +126,7 @@ describe('seedCatalogue', () => {
   it('crée les thèmes avant les contacts et relie chaque contact à son thème', async () => {
     const { db, topics, agents } = fakeDb();
     const n = await seedCatalogue(db, FILE);
-    expect(n).toEqual({ topics: 18, agents: 98 });
+    expect(n).toEqual({ topics: 18, agents: 107 });
     expect(topics).toHaveLength(18);
     expect(agents.find((a) => a.slug === 'maya')?.topicId).toBe('id-love');
     expect(agents.find((a) => a.slug === 'jade')?.topicId).toBeNull();
@@ -134,7 +135,7 @@ describe('seedCatalogue', () => {
     const { db } = fakeDb();
     await seedCatalogue(db, FILE);
     const calls = vi.mocked(db.agent.upsert).mock.calls;
-    expect(calls).toHaveLength(98);
+    expect(calls).toHaveLength(107);
     for (const [args] of calls) expect(args.update).toEqual(args.create);
   });
 });
