@@ -101,4 +101,13 @@ export const AGENT_STATUSES: Readonly<Record<string, string>> = {
   oliver: 'Halfway through a great novel',
   salma: 'Looking for the right word',
   henry: 'Stamping the returned books',
+  zack: 'Warming up, join me',
+  naomi: 'Court booked for six',
+  'coach-bruno': 'Gloves on, stay sharp',
+  arjun: 'My robot moved today',
+  chiara: 'Chasing the golden light',
+  kwame: 'Open till the last screen',
+  olivia: 'One episode, I promise',
+  jay: 'New beat on repeat',
+  hana: 'Learning a new dance',
 };
