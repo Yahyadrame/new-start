@@ -211,4 +211,12 @@ export const CONTACT_AVATARS: Record<string, AvatarSpec> = {
   miriam: { palette: 'Pro', parts: ['long'], cut: ['scarf'] },
   joseph: { palette: 'Pro', parts: ['grey', 'beard'], cut: ['glasses', 'collar'] },
   anita: { palette: 'Pro', parts: ['bob'], cut: ['pearls'] },
+  liam: { palette: 'Menthe', parts: ['cap', 'beardLight'], cut: ['apron'] },
+  wanja: { palette: 'Menthe', parts: ['braids'], cut: ['scarf'] },
+  diego: { palette: 'Menthe', parts: ['sidePart', 'goatee'], cut: ['jersey'] },
+  freya: { palette: 'Menthe', parts: ['ponytail'], cut: ['hoodie'] },
+  esther: { palette: 'Quotidien', parts: ['locs'], cut: ['turtleneck'] },
+  oliver: { palette: 'Quotidien', parts: ['quiff'], cut: ['glassesSquare', 'vneck'] },
+  salma: { palette: 'Quotidien', parts: ['headscarf'], cut: ['pearls'] },
+  henry: { palette: 'Quotidien', parts: ['balding'], cut: ['glasses', 'tie'] },
 };

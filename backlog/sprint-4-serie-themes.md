@@ -36,7 +36,7 @@ _Première version (B2, décisions du 2026-11-30 et du 2026-12-03) : texte seul,
 
 ## NS-405 — Contacts par thème · M
 
-- [ ] Créer 5 contacts par thème (45 au total) sur le modèle des fiches existantes, relus pour la sécurité et la qualité.
+- [x] Créer 5 contacts par thème (45 au total) sur le modèle des fiches existantes, relus pour la sécurité et la qualité.
 
 ## NS-406 — Statuts des contacts IA · L (à découper)
 
