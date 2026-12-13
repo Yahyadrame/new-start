@@ -6,30 +6,22 @@ import { ChoiceChips } from './choice-chips';
 afterEach(cleanup);
 const choices = ['A', 'B', 'C'].map((v) => ({ value: v, label: `Choix ${v}` }));
 
-function Demo({ max }: { max: number }) {
+function Demo() {
   const [value, setValue] = useState<string[]>([]);
-  return (
-    <ChoiceChips legend="Test" choices={choices} value={value} max={max} onChange={setValue} />
-  );
+  return <ChoiceChips legend="Test" choices={choices} value={value} onChange={setValue} />;
 }
 const chip = (n: string) => screen.getByRole('button', { name: `Choix ${n}` });
 
 describe('ChoiceChips', () => {
   it('coche et décoche plusieurs puces, et compte les choix', () => {
-    render(<Demo max={2} />);
+    render(<Demo />);
     fireEvent.click(chip('A'));
     fireEvent.click(chip('B'));
     expect(chip('A').getAttribute('aria-pressed')).toBe('true');
-    expect(screen.getByRole('status').textContent).toBe('2 sur 2 choisis');
+    expect(screen.getByRole('status').textContent).toBe('Choix : 2');
     fireEvent.click(chip('A'));
     expect(chip('A').getAttribute('aria-pressed')).toBe('false');
-    expect(screen.getByRole('status').textContent).toBe('1 sur 2 choisis');
-  });
-  it('grise les autres puces une fois le maximum atteint', () => {
-    render(<Demo max={1} />);
-    fireEvent.click(chip('A'));
-    expect((chip('B') as HTMLButtonElement).disabled).toBe(true);
-    expect((chip('A') as HTMLButtonElement).disabled).toBe(false);
+    expect(screen.getByRole('status').textContent).toBe('Choix : 1');
   });
   it('affiche l’aide sous le libellé quand il y en a une', () => {
     render(
@@ -37,7 +29,6 @@ describe('ChoiceChips', () => {
         legend="Test"
         choices={[{ value: 'A', label: 'Choix A', hint: 'Une aide' }]}
         value={[]}
-        max={1}
         onChange={() => {}}
       />,
     );
@@ -51,7 +42,6 @@ describe('ChoiceChips', () => {
         legend="Test"
         choices={[choice]}
         value={value}
-        max={1}
         layout="tiles"
         onPick={onPick}
         onChange={() => {}}

@@ -70,18 +70,12 @@ describe('objectifs et centres d\u2019intérêt multiples', () => {
   it('reste valable sans eux (anciens clients) : listes vides', () => {
     expect(SignupProfile.parse(valid)).toMatchObject({ goals: [], interests: [] });
   });
-  it('accepte jusqu\u2019à 4 objectifs et 8 centres d\u2019intérêt connus', () => {
-    const goals = SIGNUP_GOALS.slice(0, 4);
-    const interests = SIGNUP_INTERESTS.slice(0, 8);
+  it('accepte de tout cocher', () => {
+    const goals = [...SIGNUP_GOALS];
+    const interests = [...SIGNUP_INTERESTS];
     expect(SignupProfile.parse({ ...valid, goals, interests })).toMatchObject({ goals, interests });
   });
-  it('refuse trop de choix ou un choix inconnu', () => {
-    expect(SignupProfile.safeParse({ ...valid, goals: SIGNUP_GOALS.slice(0, 5) }).success).toBe(
-      false,
-    );
-    expect(
-      SignupProfile.safeParse({ ...valid, interests: SIGNUP_INTERESTS.slice(0, 9) }).success,
-    ).toBe(false);
+  it('refuse un choix inconnu', () => {
     expect(SignupProfile.safeParse({ ...valid, interests: ['MAGIC'] }).success).toBe(false);
   });
 });

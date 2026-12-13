@@ -125,3 +125,9 @@ _Ajouté le 2026-12-13 : le porteur veut des étapes aussi attirantes que Duolin
 - [x] Bouton pour couper le son, choix gardé sur l'appareil.
 - [x] Deux thèmes ; animations coupées si l'appareil le demande.
 - [ ] Essai du porteur en ligne (ordinateur et iPhone).
+
+### NS-416 Objectifs et passions sans limite (S)
+
+_Ajouté le 2026-12-13 : le porteur ne veut plus de limite de 4 objectifs et 8 passions._
+
+- [x] Tout peut être coché, à l'inscription comme au profil ; l'API l'accepte.

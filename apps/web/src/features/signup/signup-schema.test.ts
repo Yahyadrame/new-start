@@ -42,11 +42,11 @@ describe('SignupFormSchema : choix multiples', () => {
   it('garde les objectifs et les centres d’intérêt', () => {
     expect(SignupFormSchema.parse(valid)).toMatchObject({ goals: ['WORK'], interests: ['MUSIC'] });
   });
-  it('refuse zéro objectif, plus de 4 objectifs ou plus de 8 centres d’intérêt', () => {
+  it('refuse zéro objectif, mais accepte d’en cocher beaucoup', () => {
     expect(SignupFormSchema.safeParse({ ...valid, goals: [] }).success).toBe(false);
     const five = ['WORK', 'TRAVEL', 'FRIENDS', 'STUDIES', 'EXAMS'];
-    expect(SignupFormSchema.safeParse({ ...valid, goals: five }).success).toBe(false);
+    expect(SignupFormSchema.safeParse({ ...valid, goals: five }).success).toBe(true);
     const nine = ['MUSIC', 'SPORT', 'ART', 'TECH', 'BOOKS', 'NATURE', 'FAITH', 'FASHION', 'HEALTH'];
-    expect(SignupFormSchema.safeParse({ ...valid, interests: nine }).success).toBe(false);
+    expect(SignupFormSchema.safeParse({ ...valid, interests: nine }).success).toBe(true);
   });
 });

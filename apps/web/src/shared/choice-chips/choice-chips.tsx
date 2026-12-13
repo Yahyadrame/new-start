@@ -14,15 +14,13 @@ export type Choice = {
 };
 
 /**
- * Puces à cocher façon réseaux sociaux : plusieurs choix, jusqu'à `max`.
- * Chaque puce est un vrai bouton (`aria-pressed`) d'au moins 44 px ; une fois le maximum atteint,
- * les autres se grisent mais restent lisibles.
+ * Puces à cocher façon réseaux sociaux : autant de choix que voulu.
+ * Chaque puce est un vrai bouton (`aria-pressed`) d'au moins 44 px.
  */
 export function ChoiceChips({
   legend,
   choices,
   value,
-  max,
   onChange,
   layout = 'cards',
   onPick,
@@ -30,13 +28,11 @@ export function ChoiceChips({
   legend: string;
   choices: Choice[];
   value: string[];
-  max: number;
   onChange: (next: string[]) => void;
   layout?: 'cards' | 'pills' | 'tiles';
   /** Appelé quand un choix est ajouté (pas quand il est retiré). */
   onPick?: (choice: Choice) => void;
 }) {
-  const full = value.length >= max;
   const toggle = (v: string) =>
     onChange(value.includes(v) ? value.filter((x) => x !== v) : [...value, v]);
   return (
@@ -51,7 +47,6 @@ export function ChoiceChips({
               <button
                 type="button"
                 aria-pressed={on}
-                disabled={full && !on}
                 onClick={() => {
                   toggle(v);
                   if (!on) onPick?.(choice);
@@ -59,7 +54,7 @@ export function ChoiceChips({
                 className={
                   layout === 'tiles'
                     ? `${styles.tile} ${on ? styles.on : 'border-line bg-surface-1'}`
-                    : `flex min-h-11 w-full gap-2 border text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-text disabled:opacity-50 ${
+                    : `flex min-h-11 w-full gap-2 border text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-text ${
                         layout === 'cards'
                           ? 'min-h-24 flex-col rounded-2xl p-4'
                           : 'items-center rounded-full px-4 py-2'
@@ -88,7 +83,7 @@ export function ChoiceChips({
         })}
       </ul>
       <p role="status" className="text-[13px] text-text-muted">
-        {fr.signup.chosen.replace('{n}', String(value.length)).replace('{max}', String(max))}
+        {fr.signup.chosen.replace('{n}', String(value.length))}
       </p>
     </fieldset>
   );
