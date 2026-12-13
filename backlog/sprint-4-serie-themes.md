@@ -70,8 +70,8 @@ _Maquette retenue (2026-11-29) : liste puis plein écran, écran 18 de `docs/05`
 
 ## NS-409 — Contacts populaires · M
 
-- [ ] 8 contacts en Sport, Tech, Cinéma et musique, Jeux vidéo et Cuisine (fitness, tennis, boxe, séries, rap, K-pop…). Sans marque déposée dans les personas.
-- [ ] Quatre nouveaux thèmes avec 5 contacts : Animaux, Argent, Voitures, Famille. Le thème Argent ne donne aucun conseil de placement.
+- [x] 8 contacts en Sport, Tech, Cinéma et musique, Jeux vidéo et Cuisine (fitness, tennis, boxe, séries, rap, K-pop…). Sans marque déposée dans les personas.
+- [x] Quatre nouveaux thèmes avec 5 contacts : Animaux, Argent, Voitures, Famille. Le thème Argent ne donne aucun conseil de placement.
 
 ## NS-410 — Répondre à un statut comme sur WhatsApp · M
 

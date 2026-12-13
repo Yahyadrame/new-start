@@ -1,6 +1,7 @@
 import {
   BookOpen,
   Briefcase,
+  Car,
   ChefHat,
   Cpu,
   Dumbbell,
@@ -11,6 +12,7 @@ import {
   HandHeart,
   Heart,
   HeartPulse,
+  House,
   Languages,
   Leaf,
   MessageCircle,
@@ -44,6 +46,8 @@ export const TOPIC_ICONS: Record<string, LucideIcon> = {
   english: Languages,
   pets: PawPrint,
   money: PiggyBank,
+  cars: Car,
+  family: House,
 };
 
 /** Icône du thème d'un contact. Décorative : le rôle ou le thème est toujours écrit à côté. */
