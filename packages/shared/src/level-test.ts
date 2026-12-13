@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { QUIZ_LEVELS, type QuizLevel } from './level-quiz.js';
 
 /** Les 5 questions fixes de Jade, de plus en plus difficiles (A1 à C1). */
 export const LEVEL_QUESTIONS = [
@@ -12,11 +13,19 @@ export const LEVEL_QUESTIONS = [
   },
 ] as const;
 
-export const LEVEL_TEST_LENGTH = LEVEL_QUESTIONS.length;
+/** Après le quiz, Jade n'en pose que deux (NS-417). */
+export const LEVEL_TEST_LENGTH = 2;
+
+/** Les deux questions de Jade selon le niveau trouvé au quiz. */
+export function jadeQuestions(level: QuizLevel) {
+  const from = level === 'A1' || level === 'A2' ? 0 : level === 'B1' ? 1 : 3;
+  return LEVEL_QUESTIONS.slice(from, from + LEVEL_TEST_LENGTH);
+}
 
 export const LevelAnswerBody = z.object({
   position: z.number().int().min(1).max(LEVEL_TEST_LENGTH),
   text: z.string().trim().min(1).max(1000),
+  quizLevel: z.enum(QUIZ_LEVELS),
 });
 export type LevelAnswerBody = z.infer<typeof LevelAnswerBody>;
 

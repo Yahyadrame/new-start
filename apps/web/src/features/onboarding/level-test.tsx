@@ -1,6 +1,11 @@
 'use client';
 
-import { LEVEL_QUESTIONS, LEVEL_TEST_LENGTH, type LevelResult as Result } from '@newstart/shared';
+import {
+  jadeQuestions,
+  LEVEL_TEST_LENGTH,
+  type LevelResult as Result,
+  type QuizLevel,
+} from '@newstart/shared';
 import { Avatar, AvatarFallback, Button } from '@newstart/ui';
 import { Mic, SendHorizontal, Square } from 'lucide-react';
 import { useRouter } from 'next/navigation';
@@ -17,17 +22,17 @@ import { canRecord, useRecorder } from '../../shared/speech/use-recorder';
 const t = fr.level;
 type Turn = { from: 'jade' | 'me'; text: string };
 
-const question = (position: number): Turn => ({
+const question = (level: QuizLevel, position: number): Turn => ({
   from: 'jade',
-  text: LEVEL_QUESTIONS.find((q) => q.position === position)?.text ?? '',
+  text: jadeQuestions(level)[position - 1]?.text ?? '',
 });
 
-/** Écran 2 des maquettes : cinq questions de Jade, réponses écrites, puis le niveau estimé. */
-export function LevelTest() {
+/** Après le quiz : deux questions de Jade, réponses écrites ou dites, puis le niveau estimé. */
+export function LevelTest({ quizLevel }: { quizLevel: QuizLevel }) {
   const router = useRouter();
   const [ready, setReady] = useState(false);
   const [position, setPosition] = useState(1);
-  const [turns, setTurns] = useState<Turn[]>([question(1)]);
+  const [turns, setTurns] = useState<Turn[]>(() => [question(quizLevel, 1)]);
   const [draft, setDraft] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -60,7 +65,7 @@ export function LevelTest() {
     try {
       const token = await accessToken();
       if (!token) return;
-      const step = await sendLevelAnswer(token, { position, text });
+      const step = await sendLevelAnswer(token, { position, text, quizLevel });
       setDraft('');
       if (step.done) {
         const session = getSession();
@@ -68,7 +73,7 @@ export function LevelTest() {
         setResult(step);
       } else {
         setPosition(step.next);
-        setTurns((all) => [...all, { from: 'me', text }, question(step.next)]);
+        setTurns((all) => [...all, { from: 'me', text }, question(quizLevel, step.next)]);
       }
     } catch (err) {
       const status = err instanceof LevelAnswerError ? err.status : 0;

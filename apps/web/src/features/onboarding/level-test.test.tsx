@@ -34,20 +34,20 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 const open = async () => {
-  render(<LevelTest />);
+  render(<LevelTest quizLevel="A2" />);
   await screen.findByLabelText(fr.level.answerLabel);
 };
 
 const field = () => screen.getByLabelText(t.answerLabel) as HTMLTextAreaElement;
 const write = (value: string) => fireEvent.change(field(), { target: { value } });
 const send = () => fireEvent.click(screen.getByRole('button', { name: t.send }));
-const progress = (n: number) => `Question ${n} sur 5`;
+const progress = (n: number) => `Question ${n} sur 2`;
 
 describe('LevelTest', () => {
   it("renvoie vers l'inscription sans session ni cookie valable", async () => {
     setSession(null);
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 401 }));
-    const { container } = render(<LevelTest />);
+    const { container } = render(<LevelTest quizLevel="A2" />);
     await waitFor(() => expect(nav.replace).toHaveBeenCalledWith('/signup'));
     expect(container.textContent).toBe('');
     vi.unstubAllGlobals();
@@ -78,7 +78,11 @@ describe('LevelTest', () => {
     write('  I am Awa  ');
     send();
     await waitFor(() => expect(screen.getByText(progress(2))).toBeTruthy());
-    expect(api.sendLevelAnswer).toHaveBeenCalledWith('tok', { position: 1, text: 'I am Awa' });
+    expect(api.sendLevelAnswer).toHaveBeenCalledWith('tok', {
+      position: 1,
+      text: 'I am Awa',
+      quizLevel: 'A2',
+    });
     expect(screen.getByText('I am Awa', { exact: false })).toBeTruthy();
     expect(screen.getByText(LEVEL_QUESTIONS[1].text, { exact: false })).toBeTruthy();
     expect(field().value).toBe('');
@@ -97,12 +101,12 @@ describe('LevelTest', () => {
 
   it('après la dernière réponse, montre le résultat, garde le niveau en session et ouvre l’appli', async () => {
     api.sendLevelAnswer
-      .mockResolvedValueOnce({ done: false, next: 5 })
+      .mockResolvedValueOnce({ done: false, next: 2 })
       .mockResolvedValueOnce(result);
     await open();
     write('one');
     send();
-    await waitFor(() => expect(screen.getByText(progress(5))).toBeTruthy());
+    await waitFor(() => expect(screen.getByText(progress(2))).toBeTruthy());
     write('last');
     send();
     await waitFor(() => expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('B1'));
@@ -114,12 +118,12 @@ describe('LevelTest', () => {
   it('annonce que Jade lit les réponses pendant l’évaluation finale', async () => {
     let finish: (v: unknown) => void = () => {};
     api.sendLevelAnswer
-      .mockResolvedValueOnce({ done: false, next: 5 })
+      .mockResolvedValueOnce({ done: false, next: 2 })
       .mockReturnValueOnce(new Promise((r) => (finish = r)));
     await open();
     write('one');
     send();
-    await waitFor(() => expect(screen.getByText(progress(5))).toBeTruthy());
+    await waitFor(() => expect(screen.getByText(progress(2))).toBeTruthy());
     write('last');
     send();
     await waitFor(() => expect(screen.getByRole('status').textContent).toBe(t.evaluating));
