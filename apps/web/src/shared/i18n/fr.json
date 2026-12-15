@@ -1148,5 +1148,22 @@
       "saved": "Enregistré. {name} s'en sert dès ton prochain message.",
       "error": "Le réglage n'a pas été enregistré. Réessaie dans un instant."
     }
+  },
+  "adminShell": {
+    "title": "Console New Start",
+    "navLabel": "Navigation de la console",
+    "nav": {
+      "home": "Accueil",
+      "statuses": "Statuts"
+    },
+    "openMenu": "Ouvrir le menu",
+    "closeMenu": "Fermer le menu",
+    "denied": "Réservé à l'équipe.",
+    "backToApp": "Retour à l'appli",
+    "home": {
+      "title": "Console",
+      "intro": "Les tableaux de bord arrivent bientôt. Pour l'instant, tu peux gérer la banque de statuts.",
+      "statuses": "Gérer les statuts"
+    }
   }
 }
