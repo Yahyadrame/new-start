@@ -182,6 +182,7 @@ export async function signedIn(page: Page) {
         chatBackground: 'NONE',
         avatar: null,
         pausedUntil: null,
+        role: 'ADMIN',
       }),
     ),
   );
