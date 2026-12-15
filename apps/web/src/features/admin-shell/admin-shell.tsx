@@ -48,7 +48,7 @@ function Nav({ pathname, onNavigate }: { pathname: string; onNavigate: () => voi
                 aria-current={current ? 'page' : undefined}
                 className={cn(
                   'flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium',
-                  current ? 'bg-accent text-accent-foreground' : 'text-muted-foreground',
+                  current ? 'bg-accent text-on-accent' : 'text-text-muted',
                 )}
               >
                 <Icon aria-hidden="true" className="size-5" />
@@ -101,7 +101,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-dvh md:grid md:grid-cols-[16rem_1fr]">
-      <header className="flex items-center justify-between border-b border-border p-3 md:hidden">
+      <header className="flex items-center justify-between border-b border-line p-3 md:hidden">
         <span className="font-display text-lg font-semibold">{t.title}</span>
         <Button
           variant="ghost"
@@ -117,7 +117,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
       <aside
         id="admin-menu"
         className={cn(
-          'border-b border-border p-3 md:block md:min-h-dvh md:border-r md:border-b-0 md:p-4',
+          'border-b border-line p-3 md:block md:min-h-dvh md:border-r md:border-b-0 md:p-4',
           open ? 'block' : 'hidden',
         )}
       >
@@ -125,7 +125,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
         <Nav pathname={pathname} onNavigate={() => setOpen(false)} />
         <Link
           href="/profile"
-          className="mt-4 flex min-h-11 items-center gap-3 px-3 text-sm text-muted-foreground"
+          className="mt-4 flex min-h-11 items-center gap-3 px-3 text-sm text-text-muted"
         >
           <ArrowLeft aria-hidden="true" className="size-5" />
           {t.backToApp}

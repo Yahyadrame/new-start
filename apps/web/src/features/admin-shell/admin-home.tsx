@@ -8,7 +8,7 @@ export function AdminHome() {
   return (
     <main className="p-6">
       <h1 className="font-display text-2xl font-semibold">{t.title}</h1>
-      <p className="mt-2 text-muted-foreground">{t.intro}</p>
+      <p className="mt-2 text-text-muted">{t.intro}</p>
       <Link href="/admin/statuses" className="mt-4 inline-flex min-h-11 items-center underline">
         {t.statuses}
       </Link>
