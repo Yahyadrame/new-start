@@ -122,6 +122,9 @@ export async function signedIn(page: Page, role: 'USER' | 'ADMIN' = 'USER') {
       ),
     ),
   );
+  await page.route('**/api/admin/stats/breakdown', (r) =>
+    r.fulfill(json({ levels: { A1: 31, A2: 28, B1: 22, B2: 13, C1: 6 } })),
+  );
   await page.route('**/api/admin/announcements', (r) =>
     r.fulfill(
       json(

@@ -1215,6 +1215,12 @@
       "messages": "Messages envoyés",
       "episodes": "Épisodes terminés",
       "since": "sur 7 jours",
+      "activePeople": "Personnes actives",
+      "fortnight": "14 jours",
+      "actives": "Actifs",
+      "asTable": "Voir en tableau",
+      "day": "Jour",
+      "levels": "Niveaux des inscrits",
       "error": "Les chiffres ne sont pas arrivés.",
       "retry": "Réessayer"
     }

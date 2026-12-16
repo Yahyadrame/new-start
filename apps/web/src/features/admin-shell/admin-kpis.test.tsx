@@ -4,6 +4,7 @@ import fr from '../../shared/i18n/fr.json';
 
 const ensureSession = vi.fn();
 vi.mock('../../shared/auth/session', () => ({ ensureSession }));
+vi.mock('./admin-charts', () => ({ AdminCharts: () => null }));
 const { AdminKpis, toKpis } = await import('./admin-kpis');
 
 const t = fr.adminShell.home;
@@ -19,7 +20,8 @@ const days = Array.from({ length: 14 }, (_, i) => ({
 const api = (ok = true) =>
   vi.fn(async (url: string) => ({
     ok,
-    json: async () => (url.includes('overview') ? overview : days),
+    json: async () =>
+      url.includes('overview') ? overview : url.includes('daily') ? days : { levels: {} },
   }));
 
 beforeEach(() => ensureSession.mockResolvedValue({ accessToken: 'tok' }));

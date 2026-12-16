@@ -1,11 +1,12 @@
 'use client';
 
-import type { AdminStatsDay, AdminStatsOverview } from '@newstart/shared';
+import type { AdminStatsBreakdown, AdminStatsDay, AdminStatsOverview } from '@newstart/shared';
 import { Button, cn, Skeleton } from '@newstart/ui';
 import { BookOpen, ChartLine, MessageSquare, Users, type LucideIcon } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { ensureSession } from '../../shared/auth/session';
 import fr from '../../shared/i18n/fr.json';
+import { AdminCharts } from './admin-charts';
 
 const t = fr.adminShell.home;
 
@@ -58,7 +59,9 @@ export function toKpis(overview: AdminStatsOverview, days: AdminStatsDay[]): Kpi
   ];
 }
 
-async function load(): Promise<Kpi[]> {
+type Stats = { kpis: Kpi[]; days: AdminStatsDay[]; levels: Record<string, number> };
+
+async function load(): Promise<Stats> {
   const session = await ensureSession();
   if (!session) throw new Error('session');
   const get = async <T,>(path: string) => {
@@ -68,12 +71,12 @@ async function load(): Promise<Kpi[]> {
     if (!res.ok) throw new Error(`stats ${res.status}`);
     return (await res.json()) as T;
   };
-  return toKpis(
-    ...(await Promise.all([
-      get<AdminStatsOverview>('overview'),
-      get<AdminStatsDay[]>('daily?days=14'),
-    ])),
-  );
+  const [overview, days, { levels }] = await Promise.all([
+    get<AdminStatsOverview>('overview'),
+    get<AdminStatsDay[]>('daily?days=14'),
+    get<AdminStatsBreakdown>('breakdown'),
+  ]);
+  return { kpis: toKpis(overview, days), days, levels };
 }
 
 function Sparkline({ values }: { values: number[] }) {
@@ -103,9 +106,9 @@ function Sparkline({ values }: { values: number[] }) {
 const grid = 'grid gap-3.5 sm:grid-cols-2 xl:grid-cols-4';
 const card = 'rounded-2xl border border-line bg-surface-1 p-4';
 
-/** Les quatre chiffres clés, comparés aux 7 jours précédents. */
+/** Les chiffres clés comparés aux 7 jours précédents, puis les graphiques. */
 export function AdminKpis() {
-  const [state, setState] = useState<Kpi[] | 'loading' | 'error'>('loading');
+  const [state, setState] = useState<Stats | 'loading' | 'error'>('loading');
   const refresh = useCallback(() => {
     setState('loading');
     load().then(setState, () => setState('error'));
@@ -130,28 +133,31 @@ export function AdminKpis() {
       </div>
     );
   return (
-    <ul className={grid}>
-      {state.map(({ label, Icon, value, delta, series }) => (
-        <li key={label} className={card}>
-          <p className="flex items-center gap-2 font-medium text-text-muted">
-            <Icon aria-hidden="true" className="size-5" />
-            {label}
-          </p>
-          <p className="mt-2 font-display text-3xl font-semibold">
-            {value.toLocaleString('fr-FR')}
-          </p>
-          {delta !== null && (
-            <p className="text-xs text-text-muted">
-              <span className={cn('font-semibold', delta < 0 ? 'text-danger' : 'text-ok')}>
-                {delta > 0 ? '+' : ''}
-                {delta.toLocaleString('fr-FR', { maximumFractionDigits: 1 })} %
-              </span>{' '}
-              {t.since}
+    <div className="space-y-3.5">
+      <ul className={grid}>
+        {state.kpis.map(({ label, Icon, value, delta, series }) => (
+          <li key={label} className={card}>
+            <p className="flex items-center gap-2 font-medium text-text-muted">
+              <Icon aria-hidden="true" className="size-5" />
+              {label}
             </p>
-          )}
-          <Sparkline values={series} />
-        </li>
-      ))}
-    </ul>
+            <p className="mt-2 font-display text-3xl font-semibold">
+              {value.toLocaleString('fr-FR')}
+            </p>
+            {delta !== null && (
+              <p className="text-xs text-text-muted">
+                <span className={cn('font-semibold', delta < 0 ? 'text-danger' : 'text-ok')}>
+                  {delta > 0 ? '+' : ''}
+                  {delta.toLocaleString('fr-FR', { maximumFractionDigits: 1 })} %
+                </span>{' '}
+                {t.since}
+              </p>
+            )}
+            <Sparkline values={series} />
+          </li>
+        ))}
+      </ul>
+      <AdminCharts days={state.days} levels={state.levels} />
+    </div>
   );
 }
