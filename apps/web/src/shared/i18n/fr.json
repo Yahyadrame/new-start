@@ -860,6 +860,13 @@
       "DRAFT": "Brouillons",
       "ARCHIVED": "Archivées"
     },
+    "tabs": {
+      "DRAFT": "À relire",
+      "APPROVED": "Publiés",
+      "ARCHIVED": "Archivés",
+      "add": "Ajouter",
+      "log": "Journal"
+    },
     "filtersLabel": "Filtrer par état",
     "searchLabel": "Chercher dans les textes",
     "searchPlaceholder": "Chercher…",
@@ -1159,7 +1166,8 @@
     },
     "nav": {
       "home": "Accueil",
-      "statuses": "Statuts"
+      "statuses": "Statuts",
+      "announcements": "Annonces"
     },
     "openMenu": "Ouvrir le menu",
     "collapseMenu": "Réduire le menu",

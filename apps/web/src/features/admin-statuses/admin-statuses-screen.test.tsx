@@ -19,7 +19,6 @@ vi.mock('./admin-statuses-api', async (original) => ({
   ...(await original<typeof import('./admin-statuses-api')>()),
   ...api,
 }));
-vi.mock('./admin-announcements', () => ({ AdminAnnouncements: () => null }));
 const { AdminStatusesScreen } = await import('./admin-statuses-screen');
 const { AdminStatusesError } = await import('./admin-statuses-api');
 
@@ -86,6 +85,9 @@ const open = async () => {
   render(<AdminStatusesScreen />);
   await screen.findByText('borrow');
 };
+const tab = (name: string) => screen.getByRole('tab', { name });
+// Radix change d'onglet à l'appui, pas au clic.
+const goToTab = (name: string) => fireEvent.mouseDown(tab(name), { button: 0 });
 
 describe('AdminStatusesScreen, chargement', () => {
   it('laisse la navigation au cadre de la console : un titre, pas de retour', () => {
@@ -113,17 +115,26 @@ describe('AdminStatusesScreen, chargement', () => {
     expect((await screen.findByRole('alert')).textContent).toBe(t.error);
   });
 
-  it('montre les compteurs, les entrées et le journal', async () => {
+  it('ouvre sur les statuts à relire, avec les compteurs', async () => {
     await open();
-    expect(screen.getByRole('button', { name: `${t.states.APPROVED} (1790)` })).toBeTruthy();
-    expect(screen.getByRole('button', { name: `${t.states.DRAFT} (2)` })).toBeTruthy();
+    expect(tab(`${t.tabs.DRAFT} (2)`).getAttribute('aria-selected')).toBe('true');
+    expect(tab(`${t.tabs.APPROVED} (1790)`)).toBeTruthy();
+    expect(tab(`${t.tabs.ARCHIVED} (100)`)).toBeTruthy();
     expect(screen.getByText(t.total.replace('{total}', '3'))).toBeTruthy();
     expect(screen.getByText('borrow en français')).toBeTruthy();
+    expect(screen.queryByRole('region', { name: t.log.title })).toBeNull();
+    expect(screen.queryByLabelText(t.import.label)).toBeNull();
+    expect(lastCall()).toEqual({ state: 'DRAFT', q: '', page: 1 });
+  });
+
+  it('range le journal dans son onglet', async () => {
+    await open();
+    goToTab(t.tabs.log);
     const log = screen.getByRole('region', { name: t.log.title });
     expect(within(log).getByText(`${t.log.import} · Awa`)).toBeTruthy();
     expect(within(log).getByText(`${t.log.state} · ${t.log.unknown}`)).toBeTruthy();
     expect(within(log).getByText(`${t.log.generate} · Awa`)).toBeTruthy();
-    expect(lastCall()).toEqual({ state: undefined, q: '', page: 1 });
+    expect(screen.queryByText('borrow')).toBeNull();
   });
 
   it('accorde « entrée » au singulier', async () => {
@@ -137,28 +148,26 @@ describe('AdminStatusesScreen, chargement', () => {
     api.fetchAdminLog.mockResolvedValue([]);
     render(<AdminStatusesScreen />);
     expect(await screen.findByText(t.empty)).toBeTruthy();
+    goToTab(t.tabs.log);
     expect(screen.getByText(t.log.empty)).toBeTruthy();
   });
 });
 
 describe('AdminStatusesScreen, filtres, recherche et pages', () => {
-  it('filtre par état et revient à la première page', async () => {
+  it('filtre par onglet et revient à la première page', async () => {
     api.fetchAdminStatuses.mockResolvedValue(page([item('i1', 'APPROVED', 'borrow')], 120));
     await open();
     fireEvent.click(screen.getByRole('button', { name: t.next }));
     await waitFor(() => expect(lastCall().page).toBe(2));
-    fireEvent.click(screen.getByRole('button', { name: `${t.states.DRAFT} (2)` }));
-    await waitFor(() => expect(lastCall()).toEqual({ state: 'DRAFT', q: '', page: 1 }));
-    expect(
-      screen.getByRole('button', { name: `${t.states.DRAFT} (2)` }).getAttribute('aria-pressed'),
-    ).toBe('true');
+    goToTab(`${t.tabs.APPROVED} (1790)`);
+    await waitFor(() => expect(lastCall()).toEqual({ state: 'APPROVED', q: '', page: 1 }));
   });
 
   it('cherche dans les textes', async () => {
     await open();
     fireEvent.change(screen.getByLabelText(t.searchLabel), { target: { value: '  borrow ' } });
     fireEvent.click(screen.getByRole('button', { name: t.searchButton }));
-    await waitFor(() => expect(lastCall()).toEqual({ state: undefined, q: 'borrow', page: 1 }));
+    await waitFor(() => expect(lastCall()).toEqual({ state: 'DRAFT', q: 'borrow', page: 1 }));
   });
 
   it('parcourt les pages sans sortir des bornes', async () => {
@@ -217,6 +226,10 @@ describe('AdminStatusesScreen, changement d’état', () => {
 });
 
 describe('AdminStatusesScreen, import', () => {
+  const openImport = async () => {
+    await open();
+    goToTab(t.tabs.add);
+  };
   const pick = (content: string) => {
     const input = screen.getByLabelText(t.import.label) as HTMLInputElement;
     const file = new File([content], 'statuts.csv', { type: 'text/csv' });
@@ -224,7 +237,7 @@ describe('AdminStatusesScreen, import', () => {
   };
 
   it('envoie le fichier et dit combien sont ajoutées', async () => {
-    await open();
+    await openImport();
     pick('kind,topic\nTIP,food');
     const msg = await screen.findByRole('status');
     expect(msg.textContent).toBe(t.import.done.replace('{added}', '12').replace('{read}', '15'));
@@ -235,7 +248,7 @@ describe('AdminStatusesScreen, import', () => {
     api.importStatuses.mockRejectedValue(
       new AdminStatusesError(400, 'Statuts : entrée 2 invalide (level)'),
     );
-    await open();
+    await openImport();
     pick('x');
     expect((await screen.findByRole('alert')).textContent).toBe(
       'Statuts : entrée 2 invalide (level)',
@@ -244,13 +257,13 @@ describe('AdminStatusesScreen, import', () => {
 
   it('donne un message général quand l’API ne dit rien', async () => {
     api.importStatuses.mockRejectedValue(new Error('réseau'));
-    await open();
+    await openImport();
     pick('x');
     expect((await screen.findByRole('alert')).textContent).toBe(t.import.error);
   });
 
   it('ne fait rien quand aucun fichier n’est choisi', async () => {
-    await open();
+    await openImport();
     fireEvent.change(screen.getByLabelText(t.import.label), { target: { files: [] } });
     expect(api.importStatuses).not.toHaveBeenCalled();
   });
@@ -319,8 +332,8 @@ describe('AdminStatusesScreen, relecture par lots', () => {
   it('vide la sélection quand on change de filtre', async () => {
     await open();
     fireEvent.click(box('borrow'));
-    fireEvent.click(screen.getByRole('button', { name: `${t.states.DRAFT} (2)` }));
-    await waitFor(() => expect(lastCall().state).toBe('DRAFT'));
+    goToTab(`${t.tabs.ARCHIVED} (100)`);
+    await waitFor(() => expect(lastCall().state).toBe('ARCHIVED'));
     expect(screen.queryByText(t.batch.countOne)).toBeNull();
   });
 });

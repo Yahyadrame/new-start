@@ -4,6 +4,7 @@ import { Button, cn, Sheet, SheetContent, SheetTitle, SheetTrigger, Skeleton } f
 import {
   Eye,
   LayoutDashboard,
+  Megaphone,
   Menu,
   Newspaper,
   PanelLeft,
@@ -28,7 +29,10 @@ const NAV: { group: string; items: NavItem[] }[] = [
   { group: t.groups.pilot, items: [{ href: '/admin', label: t.nav.home, Icon: LayoutDashboard }] },
   {
     group: t.groups.content,
-    items: [{ href: '/admin/statuses', label: t.nav.statuses, Icon: Newspaper }],
+    items: [
+      { href: '/admin/statuses', label: t.nav.statuses, Icon: Newspaper },
+      { href: '/admin/announcements', label: t.nav.announcements, Icon: Megaphone },
+    ],
   },
 ];
 
