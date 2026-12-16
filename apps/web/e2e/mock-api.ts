@@ -135,6 +135,8 @@ export async function signedIn(page: Page, role: 'USER' | 'ADMIN' = 'USER') {
             bodyFr: 'emprunter',
             source: 'seed',
             state: 'APPROVED',
+            agentName: null,
+            views: 12,
           },
         ],
       }),

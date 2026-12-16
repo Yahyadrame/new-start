@@ -7,7 +7,8 @@ import {
   type StatusState,
 } from '@newstart/shared';
 import {
-  Badge,
+  Avatar,
+  AvatarFallback,
   Button,
   cn,
   Input,
@@ -17,8 +18,16 @@ import {
   TabsList,
   TabsTrigger,
 } from '@newstart/ui';
+import { Upload } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type DragEvent,
+  type FormEvent,
+} from 'react';
 import { ensureSession } from '../../shared/auth/session';
 import fr from '../../shared/i18n/fr.json';
 import { AdminGenerate } from './admin-generate';
@@ -37,18 +46,25 @@ const t = fr.adminStatuses;
 const LISTS = ['DRAFT', 'APPROVED', 'ARCHIVED'] as const satisfies readonly StatusState[];
 type Tab = StatusState | 'add' | 'log';
 
-/** Les changements d'état proposés selon l'état actuel. */
-const ACTIONS: Record<StatusState, { to: StatusState; label: string }[]> = {
-  APPROVED: [
-    { to: 'ARCHIVED', label: t.archive },
-    { to: 'DRAFT', label: t.toDraft },
-  ],
+/** Les boutons d'une ligne selon l'état. « Écarter » permet de refuser un brouillon. */
+const ACTIONS: Record<StatusState, { to: StatusState; label: string; ghost?: boolean }[]> = {
   DRAFT: [
-    { to: 'APPROVED', label: t.approve },
-    { to: 'ARCHIVED', label: t.archive },
+    { to: 'ARCHIVED', label: t.discard, ghost: true },
+    { to: 'APPROVED', label: t.publish },
   ],
-  ARCHIVED: [{ to: 'APPROVED', label: t.approve }],
+  APPROVED: [{ to: 'ARCHIVED', label: t.archive }],
+  ARCHIVED: [{ to: 'APPROVED', label: t.restore }],
 };
+
+const card = 'rounded-2xl border border-line bg-surface-1 p-4';
+
+// Onglets et boutons de la maquette : coins de 10 à 12 px, onglet actif sur fond de carte.
+const tabClass =
+  'whitespace-nowrap rounded-[9px] data-[state=active]:bg-surface-1 data-[state=active]:text-text';
+const btn = 'rounded-[10px] px-3.5';
+
+/** Initiales du contact ; « NS » quand l'entrée vaut pour tous. */
+const initials = (name: string | null) => (name ?? 'New Start').slice(0, name ? 2 : 1);
 
 const when = (iso: string) =>
   new Date(iso).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' });
@@ -71,7 +87,7 @@ export function AdminStatusesScreen() {
   const [log, setLog] = useState<AdminLogItem[] | null>(null);
   const [error, setError] = useState<'forbidden' | 'load' | null>(null);
   const [notice, setNotice] = useState<Notice | null>(null);
-  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const fileInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     void (async () => {
@@ -98,7 +114,6 @@ export function AdminStatusesScreen() {
     if (!session) return router.replace('/');
     try {
       await run(session.accessToken);
-      setSelected(new Set());
       setReload((n) => n + 1);
     } catch (e) {
       setNotice({
@@ -114,34 +129,21 @@ export function AdminStatusesScreen() {
     // « Ajouter » et « Journal » gardent la dernière liste chargée.
     if (next === 'add' || next === 'log') return;
     setFilter(next as StatusState);
-    goTo(1);
+    setPage(1);
   };
-  /** Changer de page ou de filtre vide la sélection : on ne valide jamais des entrées qu'on ne voit plus. */
-  const goTo = (next: number) => {
-    setPage(next);
-    setSelected(new Set());
-  };
-  const toggle = (id: string) =>
-    setSelected((now) => {
-      const next = new Set(now);
-      if (!next.delete(id)) next.add(id);
-      return next;
-    });
-  const allIds = data?.items.map((i) => i.id) ?? [];
-  const allSelected = allIds.length > 0 && allIds.every((id) => selected.has(id));
-  const batch = (state: StatusState) =>
+  /** Publie d'un coup les brouillons affichés (50 au plus, une page). */
+  const publishAll = () =>
     act(async (token) => {
-      const { updated } = await setStatusItemsState(token, [...selected], state);
-      setNotice({ ok: true, text: t.batch.done.replace('{updated}', String(updated)) });
+      const ids = data?.items.map((i) => i.id) ?? [];
+      const { updated } = await setStatusItemsState(token, ids, 'APPROVED');
+      setNotice({ ok: true, text: t.done.replace('{updated}', String(updated)) });
     });
   const search = (e: FormEvent) => {
     e.preventDefault();
     setQ(input.trim());
-    goTo(1);
+    setPage(1);
   };
-  async function pickFile(e: ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    e.target.value = ''; // permet de choisir le même fichier une seconde fois
+  async function importFile(file: File | undefined) {
     if (!file) return;
     const csv = await file.text();
     setNotice(null);
@@ -162,9 +164,19 @@ export function AdminStatusesScreen() {
     }
   }
 
+  const pickFile = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = ''; // permet de choisir le même fichier une seconde fois
+    void importFile(file);
+  };
+  const dropFile = (e: DragEvent) => {
+    e.preventDefault();
+    void importFile(e.dataTransfer.files[0]);
+  };
+
   const pages = data ? Math.max(1, Math.ceil(data.total / ADMIN_PAGE_SIZE)) : 1;
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-col gap-5 px-3.5 pb-12 md:px-6">
+    <main className="flex w-full flex-col gap-5 px-3.5 pb-12 md:px-6">
       {notice && (
         <p
           role={notice.ok ? 'status' : 'alert'}
@@ -180,40 +192,61 @@ export function AdminStatusesScreen() {
 
       {data && (
         <Tabs value={tab} onValueChange={changeTab}>
-          <TabsList aria-label={t.filtersLabel} className="max-w-full overflow-x-auto">
+          <TabsList
+            aria-label={t.filtersLabel}
+            className="max-w-full overflow-x-auto rounded-xl bg-surface-2"
+          >
             {LISTS.map((state) => (
-              <TabsTrigger key={state} value={state} className="whitespace-nowrap">
-                {`${t.tabs[state]} (${data.counts[state] ?? 0})`}
+              <TabsTrigger key={state} value={state} className={tabClass}>
+                {state === 'DRAFT'
+                  ? `${t.tabs[state]} (${data.counts[state] ?? 0})`
+                  : t.tabs[state]}
               </TabsTrigger>
             ))}
-            <TabsTrigger value="add">{t.tabs.add}</TabsTrigger>
-            <TabsTrigger value="log">{t.tabs.log}</TabsTrigger>
+            <TabsTrigger value="add" className={tabClass}>
+              {t.tabs.add}
+            </TabsTrigger>
+            <TabsTrigger value="log" className={tabClass}>
+              {t.tabs.log}
+            </TabsTrigger>
           </TabsList>
 
           <TabsContent value={tab} className="flex flex-col gap-5">
             {tab === 'add' && (
-              <>
-                <section
-                  aria-labelledby="admin-import"
-                  className="flex flex-col gap-2 rounded-3xl border border-line bg-surface-1 p-4"
-                >
+              <div className="grid items-start gap-3.5 lg:grid-cols-2">
+                <section aria-labelledby="admin-import" className={cn(card, 'flex flex-col gap-3')}>
                   <h2 id="admin-import" className="text-base font-semibold">
                     {t.import.title}
                   </h2>
-                  <p className="text-sm text-text-muted">{t.import.hint}</p>
-                  <label className="flex flex-col gap-1.5 text-sm font-medium">
-                    {t.import.label}
+                  <div
+                    data-testid="drop-zone"
+                    onDragOver={(e) => e.preventDefault()}
+                    onDrop={dropFile}
+                    className="flex flex-col items-center gap-3 rounded-2xl border-2 border-dashed border-line p-6 text-center text-text-muted"
+                  >
+                    <Upload aria-hidden="true" className="size-5" />
+                    <p>{t.import.drop}</p>
+                    <Button
+                      className={btn}
+                      variant="outline"
+                      onClick={() => fileInput.current?.click()}
+                    >
+                      {t.import.label}
+                    </Button>
                     <input
+                      ref={fileInput}
                       type="file"
                       accept=".csv,text/csv"
+                      aria-label={t.import.label}
                       onChange={pickFile}
-                      className="text-sm"
+                      className="hidden"
                     />
-                  </label>
+                  </div>
+                  <p className="text-sm text-text-muted">{t.import.hint}</p>
                 </section>
 
                 <AdminGenerate onDone={() => setReload((n) => n + 1)} />
-              </>
+              </div>
             )}
             {tab === 'log' && (
               <section aria-labelledby="admin-log" className="flex flex-col gap-2">
@@ -237,86 +270,68 @@ export function AdminStatusesScreen() {
               </section>
             )}
             {tab !== 'add' && tab !== 'log' && (
-              <>
-                <form role="search" onSubmit={search} className="flex gap-2">
-                  <label className="sr-only" htmlFor="admin-search">
-                    {t.searchLabel}
-                  </label>
-                  <Input
-                    id="admin-search"
-                    type="search"
-                    value={input}
-                    placeholder={t.searchPlaceholder}
-                    onChange={(e) => setInput(e.target.value)}
-                  />
-                  <Button type="submit" variant="secondary">
-                    {t.searchButton}
-                  </Button>
-                </form>
-
-                <p className="text-sm text-text-muted">
-                  {data.total === 1 ? t.totalOne : t.total.replace('{total}', String(data.total))}
-                </p>
-                {data.items.length === 0 && <p className="text-text-muted">{t.empty}</p>}
-                {data.items.length > 0 && (
-                  <div className="flex flex-wrap items-center gap-3">
-                    <label className="flex min-h-11 items-center gap-2 text-sm font-medium">
-                      <input
-                        type="checkbox"
-                        className="size-5"
-                        checked={allSelected}
-                        onChange={() => setSelected(allSelected ? new Set() : new Set(allIds))}
+              <section aria-labelledby="admin-list" className={card}>
+                <div className="flex flex-wrap items-center justify-between gap-3 pb-3">
+                  <h2 id="admin-list" className="text-base font-semibold">
+                    {t.cards[tab]}
+                  </h2>
+                  {tab === 'DRAFT' ? (
+                    data.items.length > 0 && (
+                      <Button className={btn} variant="outline" onClick={publishAll}>
+                        {t.publishAll}
+                      </Button>
+                    )
+                  ) : (
+                    <form role="search" onSubmit={search} className="flex gap-2">
+                      <label className="sr-only" htmlFor="admin-search">
+                        {t.searchLabel}
+                      </label>
+                      <Input
+                        id="admin-search"
+                        type="search"
+                        value={input}
+                        placeholder={t.searchPlaceholder}
+                        onChange={(e) => setInput(e.target.value)}
                       />
-                      {t.batch.selectAll}
-                    </label>
-                    {selected.size > 0 && (
-                      <>
-                        <span className="text-sm text-text-muted">
-                          {selected.size === 1
-                            ? t.batch.countOne
-                            : t.batch.count.replace('{n}', String(selected.size))}
-                        </span>
-                        <Button variant="primary" onClick={() => batch('APPROVED')}>
-                          {t.batch.approve}
-                        </Button>
-                        <Button variant="outline" onClick={() => batch('ARCHIVED')}>
-                          {t.batch.archive}
-                        </Button>
-                      </>
-                    )}
-                  </div>
-                )}
-                <ul className="flex flex-col gap-3">
+                      <Button className={btn} type="submit" variant="outline">
+                        {t.searchButton}
+                      </Button>
+                    </form>
+                  )}
+                </div>
+                {data.items.length === 0 && <p className="text-text-muted">{t.empty}</p>}
+                <ul>
                   {data.items.map((item) => (
                     <li
                       key={item.id}
-                      className="flex flex-col gap-2 rounded-3xl border border-line p-4"
+                      className="flex flex-wrap items-center gap-3 border-t border-line py-2.5"
                     >
-                      <div className="flex flex-wrap items-center gap-2 text-xs text-text-muted">
-                        <label className="-m-3 grid size-11 place-items-center">
-                          <input
-                            type="checkbox"
-                            className="size-5"
-                            aria-label={t.batch.select.replace('{body}', item.bodyEn)}
-                            checked={selected.has(item.id)}
-                            onChange={() => toggle(item.id)}
-                          />
-                        </label>
-                        <Badge variant="neutral">{item.kind}</Badge>
-                        <span>{t.states[item.state]}</span>
-                        <span>· {item.source}</span>
-                        {[item.level, item.topicSlug, item.agentSlug].filter(Boolean).map((v) => (
-                          <span key={v}>· {v}</span>
-                        ))}
+                      <Avatar aria-hidden="true" className="size-9">
+                        <AvatarFallback className="bg-accent text-xs uppercase text-on-accent">
+                          {initials(item.agentName)}
+                        </AvatarFallback>
+                      </Avatar>
+                      <div className="min-w-48 flex-1">
+                        <p lang="en">« {item.bodyEn} »</p>
+                        <p className="text-sm text-text-muted">
+                          {[
+                            item.agentName ?? t.allContacts,
+                            item.level,
+                            item.state !== 'DRAFT' &&
+                              (item.views === 1
+                                ? t.viewsOne
+                                : t.views.replace('{n}', String(item.views))),
+                          ]
+                            .filter(Boolean)
+                            .join(' · ')}
+                        </p>
+                        <p className="text-sm text-text-muted">{item.bodyFr}</p>
                       </div>
-                      <p className="font-semibold">{item.headline}</p>
-                      <p lang="en">{item.bodyEn}</p>
-                      <p className="text-text-muted">{item.bodyFr}</p>
-                      <div className="flex flex-wrap gap-2">
+                      <div className="ml-auto flex gap-2">
                         {ACTIONS[item.state].map((a) => (
                           <Button
                             key={a.to}
-                            variant="outline"
+                            variant={a.ghost ? 'ghost' : 'primary'}
                             aria-label={t.actionFor
                               .replace('{action}', a.label)
                               .replace('{headline}', item.bodyEn)}
@@ -332,18 +347,31 @@ export function AdminStatusesScreen() {
                   ))}
                 </ul>
 
-                <nav aria-label={t.title} className="flex items-center justify-between gap-3">
-                  <Button variant="outline" disabled={page <= 1} onClick={() => goTo(page - 1)}>
-                    {t.previous}
-                  </Button>
-                  <span className="text-sm text-text-muted">
-                    {t.page.replace('{page}', String(page)).replace('{pages}', String(pages))}
-                  </span>
-                  <Button variant="outline" disabled={page >= pages} onClick={() => goTo(page + 1)}>
-                    {t.next}
-                  </Button>
-                </nav>
-              </>
+                {pages > 1 && (
+                  <nav
+                    aria-label={t.title}
+                    className="flex items-center justify-between gap-3 border-t border-line pt-3"
+                  >
+                    <Button
+                      variant="outline"
+                      disabled={page <= 1}
+                      onClick={() => setPage(page - 1)}
+                    >
+                      {t.previous}
+                    </Button>
+                    <span className="text-sm text-text-muted">
+                      {t.page.replace('{page}', String(page)).replace('{pages}', String(pages))}
+                    </span>
+                    <Button
+                      variant="outline"
+                      disabled={page >= pages}
+                      onClick={() => setPage(page + 1)}
+                    >
+                      {t.next}
+                    </Button>
+                  </nav>
+                )}
+              </section>
             )}
           </TabsContent>
         </Tabs>

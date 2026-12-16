@@ -15,6 +15,7 @@ const select = {
   bodyFr: true,
   source: true,
   state: true,
+  posts: { select: { _count: { select: { views: true } } } },
 } as const;
 
 @Injectable()
@@ -43,7 +44,22 @@ export class PrismaAdminStatusesStore implements AdminStatusesStore {
       this.db.statusItem.findMany({ where, select, orderBy: { id: 'desc' }, skip, take }),
       this.db.statusItem.count({ where }),
     ]);
-    return { items, total };
+    const slugs = items.flatMap((i) => (i.agentSlug ? [i.agentSlug] : []));
+    const agents = slugs.length
+      ? await this.db.agent.findMany({
+          where: { slug: { in: slugs } },
+          select: { slug: true, name: true },
+        })
+      : [];
+    const names = new Map(agents.map((a) => [a.slug, a.name]));
+    return {
+      items: items.map(({ posts, ...item }) => ({
+        ...item,
+        agentName: (item.agentSlug && names.get(item.agentSlug)) || null,
+        views: posts.reduce((sum, p) => sum + p._count.views, 0),
+      })),
+      total,
+    };
   }
 
   add(items: StatusItemRow[]): Promise<number> {
