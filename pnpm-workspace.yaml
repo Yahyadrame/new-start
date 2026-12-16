@@ -11,3 +11,4 @@ allowBuilds:
 # Next embarque une version de postcss avec des failles connues (audit du 2026-11-21) : on force une version corrigée.
 overrides:
   postcss: '>=8.5.23'
+  'semver@>=7.0.0 <7.8.6': '>=7.8.6 <8'
