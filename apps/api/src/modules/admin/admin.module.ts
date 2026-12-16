@@ -5,14 +5,27 @@ import {
   AdminStatusesService,
   type AdminStatusesStore,
 } from './application/admin-statuses.js';
+import {
+  ADMIN_STATS_STORE,
+  AdminStatsService,
+  type AdminStatsStore,
+} from './application/admin-stats.js';
+import { PrismaAdminStatsStore } from './infrastructure/prisma-admin-stats.store.js';
+import { AdminStatsController } from './interface/admin-stats.controller.js';
 import { AI } from '../../shared/ai/ai.module.js';
 import { StatusGenerator } from './application/status-generator.js';
 import { PrismaAdminStatusesStore } from './infrastructure/prisma-admin-statuses.store.js';
 import { AdminStatusesController } from './interface/admin-statuses.controller.js';
 
 @Module({
-  controllers: [AdminStatusesController],
+  controllers: [AdminStatusesController, AdminStatsController],
   providers: [
+    { provide: ADMIN_STATS_STORE, useClass: PrismaAdminStatsStore },
+    {
+      provide: AdminStatsService,
+      inject: [ADMIN_STATS_STORE],
+      useFactory: (store: AdminStatsStore) => new AdminStatsService(store),
+    },
     { provide: ADMIN_STATUSES_STORE, useClass: PrismaAdminStatusesStore },
     {
       provide: AdminStatusesService,
