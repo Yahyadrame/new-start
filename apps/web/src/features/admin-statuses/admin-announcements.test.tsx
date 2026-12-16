@@ -33,6 +33,11 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe('AdminAnnouncements', () => {
+  it('est une page à part, avec son titre', () => {
+    render(<AdminAnnouncements />);
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(t.title);
+  });
+
   it('liste les annonces avec leur période', async () => {
     render(<AdminAnnouncements />);
     expect(await screen.findByText('Nouvelle série')).toBeTruthy();

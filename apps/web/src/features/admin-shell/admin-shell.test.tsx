@@ -41,6 +41,7 @@ describe('AdminShell', () => {
     expect(screen.getByRole('link', { name: t.nav.home }).getAttribute('aria-current')).toBe(
       'page',
     );
+    expect(screen.getByRole('link', { name: t.nav.announcements })).toBeTruthy();
     expect(screen.getByRole('link', { name: t.nav.statuses }).getAttribute('aria-current')).toBe(
       null,
     );
