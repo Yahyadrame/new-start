@@ -9,6 +9,7 @@ function setup() {
     user: {
       count: vi.fn().mockResolvedValue(12),
       findMany: vi.fn().mockResolvedValue([{ createdAt: from }]),
+      groupBy: vi.fn(),
     },
     dailyActivity: { groupBy: vi.fn() },
     episodeProgress: {
@@ -32,9 +33,9 @@ describe('PrismaAdminStatsStore', () => {
   it('agrège actifs et messages par jour sans lire les messages', async () => {
     const { db, store } = setup();
     db.dailyActivity.groupBy.mockResolvedValue([
-      { day: from, _count: { _all: 3 }, _sum: { messagesSent: null } },
+      { day: from, _count: { _all: 3 }, _sum: { messagesSent: null, gamesPlayed: 2 } },
     ]);
-    expect(await store.activity(from)).toEqual([{ day: from, active: 3, messages: 0 }]);
+    expect(await store.activity(from)).toEqual([{ day: from, active: 3, messages: 0, games: 2 }]);
   });
 
   it('rend les inscrits, leurs dates et les épisodes terminés', async () => {
@@ -45,6 +46,33 @@ describe('PrismaAdminStatsStore', () => {
     expect(db.user.findMany).toHaveBeenCalledWith({
       where: { createdAt: { gte: from } },
       select: { createdAt: true },
+    });
+  });
+
+  it('lit la cohorte sans identifiant ni message', async () => {
+    const { db, store } = setup();
+    db.user.findMany.mockResolvedValue([
+      { createdAt: from, timezone: 'UTC', activities: [{ day: from }] },
+    ]);
+    expect(await store.cohort(from)).toEqual([{ createdAt: from, timezone: 'UTC', days: [from] }]);
+    expect(db.user.findMany).toHaveBeenCalledWith({
+      where: { createdAt: { gte: from } },
+      select: { createdAt: true, timezone: true, activities: { select: { day: true } } },
+    });
+  });
+
+  it('compte les inscrits par niveau, objectif, langue, année et épisode', async () => {
+    const { db, store } = setup();
+    db.user.groupBy.mockImplementation(async ({ by: [field] }: { by: string[] }) => [
+      { [String(field)]: field === 'birthYear' ? null : 'x', _count: { _all: 2 } },
+    ]);
+    db.episodeProgress.groupBy.mockResolvedValue([{ episodeId: 'ep1', _count: { _all: 3 } }]);
+    expect(await store.breakdown()).toEqual({
+      levels: { x: 2 },
+      goals: { x: 2 },
+      locales: { x: 2 },
+      birthYears: { '': 2 },
+      episodes: { ep1: 3 },
     });
   });
 });

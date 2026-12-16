@@ -71,7 +71,9 @@
 | PATCH | `/admin/announcements/:id` | Réservé aux admins. Remplace titre, message et dates (même corps ; sans `startsAt`, le début ne change pas). Une fin passée termine l’annonce ; répond 204 |
 | DELETE | `/admin/announcements/:id` | Réservé aux admins. Supprime l’annonce ; répond 204 |
 | GET | `/admin/stats/overview` | Réservé aux admins. `{ users, activeDay, activeWeek, activeMonth }` : inscrits et personnes actives (au moins une action) aujourd’hui, sur 7 et 30 jours, jours UTC |
-| GET | `/admin/stats/daily?days=30` | Réservé aux admins. Un objet par jour, du plus ancien à aujourd’hui (365 au plus) : `{ day, signups, active, messages, episodes }`. Compteurs seulement, aucun message lu |
+| GET | `/admin/stats/daily?days=30` | Réservé aux admins. Un objet par jour, du plus ancien à aujourd’hui (365 au plus) : `{ day, signups, active, messages, games, episodes }`. Compteurs seulement, aucun message lu |
+| GET | `/admin/stats/retention?days=30` | Réservé aux admins. Inscrits de la période : `{ d1, d7, weeks }`, chaque total en `{ users, returned }` ; `weeks` donne le J7 par semaine d’inscription (lundi). Seuls les jours terminés comptent |
+| GET | `/admin/stats/breakdown` | Réservé aux admins. `{ levels, goals, locales, ages, episodes }` : nombre d’élèves par valeur, l’âge par tranche seulement |
 | GET         | `/admin/statuses` | Réservé aux administrateurs (403 `FORBIDDEN` sinon). Les entrées de la banque, 50 par page, `?state=DRAFT\|APPROVED\|ARCHIVED&q=texte&page=1` : `{ items, total, counts }` |
 | GET         | `/admin/statuses/log` | Réservé aux administrateurs. Les 50 dernières actions de l'équipe : `{ id, admin, action, detail, createdAt }` |
 | POST        | `/admin/statuses/import` | Réservé aux administrateurs. Corps `Content-Type: text/csv` (2 Mo au plus), même format que `data/statuts/`. Tout ou rien : une ligne invalide, et rien n'est ajouté (400 `INVALID_CSV`). Rend `{ read, added }` |

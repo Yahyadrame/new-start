@@ -10,6 +10,8 @@ import { AdminStatsController } from './admin-stats.controller.js';
 const service = {
   overview: vi.fn().mockResolvedValue({ users: 1 }),
   daily: vi.fn().mockResolvedValue([]),
+  retention: vi.fn().mockResolvedValue({ weeks: [] }),
+  breakdown: vi.fn().mockResolvedValue({ levels: {} }),
 };
 const verifier = { verify: async (t: string) => (t.startsWith('tok-') ? t.slice(4) : null) };
 const lookup = { isAdmin: async (id: string) => id === 'boss' };
@@ -32,10 +34,16 @@ beforeAll(async () => {
 afterAll(() => app.close());
 
 describe('/admin/stats', () => {
-  it.each(['/admin/stats/overview', '/admin/stats/daily'])('protège %s', async (url) => {
-    await request(app.getHttpServer()).get(url).expect(401);
-    await request(app.getHttpServer()).get(url).set('Authorization', 'Bearer tok-ami').expect(403);
-  });
+  it.each(['overview', 'daily', 'retention', 'breakdown'].map((name) => `/admin/stats/${name}`))(
+    'protège %s',
+    async (url) => {
+      await request(app.getHttpServer()).get(url).expect(401);
+      await request(app.getHttpServer())
+        .get(url)
+        .set('Authorization', 'Bearer tok-ami')
+        .expect(403);
+    },
+  );
 
   it('rend la vue d’ensemble et les séries, période validée', async () => {
     const http = request(app.getHttpServer());
@@ -43,5 +51,13 @@ describe('/admin/stats', () => {
     await request(app.getHttpServer()).get('/admin/stats/daily?days=14').set(admin).expect(200, []);
     expect(service.daily).toHaveBeenCalledWith(14);
     await request(app.getHttpServer()).get('/admin/stats/daily?days=999').set(admin).expect(400);
+  });
+
+  it('rend la rétention (période validée) et les répartitions', async () => {
+    const http = () => request(app.getHttpServer());
+    await http().get('/admin/stats/retention').set(admin).expect(200, { weeks: [] });
+    expect(service.retention).toHaveBeenCalledWith(30);
+    await http().get('/admin/stats/retention?days=0').set(admin).expect(400);
+    await http().get('/admin/stats/breakdown').set(admin).expect(200, { levels: {} });
   });
 });
