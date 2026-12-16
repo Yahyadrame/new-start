@@ -12,6 +12,8 @@ const router = { replace };
 const usePathname = vi.fn(() => '/chats');
 vi.mock('next/navigation', () => ({ useRouter: () => router, usePathname }));
 vi.mock('../../shared/auth/session', () => ({ ensureSession }));
+const shouldOpenAdmin = vi.fn().mockResolvedValue(false);
+vi.mock('../../shared/auth/admin-home', () => ({ shouldOpenAdmin }));
 vi.mock('./chats-api', () => ({
   listConversations,
   searchMessages,
@@ -66,6 +68,13 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe('ChatsScreen', () => {
+  it('envoie un administrateur à la console sans charger les discussions', async () => {
+    shouldOpenAdmin.mockResolvedValueOnce(true);
+    render(<ChatsScreen />);
+    await waitFor(() => expect(replace).toHaveBeenCalledWith('/admin'));
+    expect(listConversations).not.toHaveBeenCalled();
+  });
+
   it('annonce le rôle de chaque contact à côté de son nom', async () => {
     render(<ChatsScreen />);
     expect(await screen.findByText('Rôle de Jade')).toBeTruthy();

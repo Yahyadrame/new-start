@@ -1,10 +1,11 @@
 'use client';
 
 import { Button, cn, Skeleton } from '@newstart/ui';
-import { ArrowLeft, LayoutDashboard, Menu, Newspaper, X, type LucideIcon } from 'lucide-react';
+import { Eye, LayoutDashboard, Menu, Newspaper, X, type LucideIcon } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
+import { rememberAppVisit } from '../../shared/auth/admin-home';
 import { ensureSession } from '../../shared/auth/session';
 import fr from '../../shared/i18n/fr.json';
 
@@ -77,7 +78,10 @@ export function AdminShell({ children }: { children: ReactNode }) {
     void (async () => {
       const session = await ensureSession();
       if (!session) return router.replace('/');
-      setAccess(await loadAccess(session.accessToken));
+      const next = await loadAccess(session.accessToken);
+      // Sans cela, « Voir l'application » renverrait aussitôt ici.
+      if (next === 'admin') rememberAppVisit(session.user.id);
+      setAccess(next);
     })();
   }, [router]);
 
@@ -124,11 +128,11 @@ export function AdminShell({ children }: { children: ReactNode }) {
         <p className="mb-4 hidden font-display text-lg font-semibold md:block">{t.title}</p>
         <Nav pathname={pathname} onNavigate={() => setOpen(false)} />
         <Link
-          href="/profile"
+          href="/chats"
           className="mt-4 flex min-h-11 items-center gap-3 px-3 text-sm text-text-muted"
         >
-          <ArrowLeft aria-hidden="true" className="size-5" />
-          {t.backToApp}
+          <Eye aria-hidden="true" className="size-5" />
+          {t.viewApp}
         </Link>
       </aside>
       <div className="min-w-0">{children}</div>

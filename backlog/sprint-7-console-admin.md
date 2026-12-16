@@ -22,6 +22,10 @@ Ordre : A, puis B et D (en parallèle possible), puis C, E, F. 28 PR.
 - PR2 : routes, session et garde.
 - PR3 : écrans et commande de réinitialisation.
 
+### NS-714 Arrivée directe dans la console (S)
+- [ ] Un administrateur arrive sur `/admin` à la connexion et à l'ouverture de l'appli ; « Voir l'application » le laisse dans l'appli jusqu'à la prochaine connexion ; un élève ne voit aucun changement.
+- Une PR.
+
 ## B. Statistiques (après NS-701)
 
 ### NS-704 API des statistiques (M)

@@ -347,3 +347,7 @@ Choix du porteur du projet :
 
 - Exemple A retenu : le personnage pose la question dans une bulle. Sur ordinateur, il est aussi affiché à gauche, sur fond noir.
 - Une seule pose du personnage pour l’instant. Le test de niveau reste mené par Jade.
+
+## 2026-12-16 — Arrivée de l'administrateur (NS-714)
+
+Choix du porteur du projet : un compte administrateur arrive directement sur `/admin`, à la connexion comme à l'ouverture de l'appli, et garde un bouton « Voir l'application ». Deux comptes restent conseillés (un pour gérer, un pour utiliser l'appli).

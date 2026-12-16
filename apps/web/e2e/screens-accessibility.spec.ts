@@ -37,7 +37,7 @@ for (const [path, heading] of [
   ['/profile/notifications', 'Notifications et rappels'],
 ] as const) {
   test(`l'écran ${heading} est accessible`, async ({ page }) => {
-    await signedIn(page);
+    await signedIn(page, path.startsWith('/admin') ? 'ADMIN' : 'USER');
     await page.goto(path);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await expectAccessible(page);
