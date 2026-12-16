@@ -3,6 +3,7 @@ import {
   createAnnouncement,
   deleteAnnouncement,
   fetchAdminAnnouncements,
+  updateAnnouncement,
 } from './admin-announcements-api';
 
 afterEach(() => vi.unstubAllGlobals());
@@ -40,10 +41,22 @@ describe('announcements admin api', () => {
     });
   });
 
+  it('modifie par identifiant', async () => {
+    const f = ok();
+    vi.stubGlobal('fetch', f);
+    await updateAnnouncement('tok', 'a1', { title: 'T', body: 'B' });
+    expect(f).toHaveBeenCalledWith('/api/admin/announcements/a1', {
+      method: 'PATCH',
+      headers: { authorization: 'Bearer tok', 'content-type': 'application/json' },
+      body: '{"title":"T","body":"B"}',
+    });
+  });
+
   it('lève une erreur quand l’API refuse', async () => {
     vi.stubGlobal('fetch', ko());
     await expect(fetchAdminAnnouncements('t')).rejects.toThrow();
     await expect(createAnnouncement('t', { title: 'T', body: 'B' })).rejects.toThrow();
     await expect(deleteAnnouncement('t', 'a')).rejects.toThrow();
+    await expect(updateAnnouncement('t', 'a', { title: 'T', body: 'B' })).rejects.toThrow();
   });
 });

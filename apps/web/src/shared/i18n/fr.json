@@ -890,18 +890,40 @@
     },
     "announcements": {
       "title": "Annonces",
-      "hint": "Un message de l'équipe, affiché en haut de l'onglet Statuts.",
+      "tabsLabel": "Annonces par état",
+      "tabs": {
+        "live": "En cours",
+        "planned": "Programmées",
+        "over": "Terminées"
+      },
+      "chips": {
+        "live": "En ligne",
+        "planned": "Prévue",
+        "over": "Terminée"
+      },
+      "empty": {
+        "live": "Aucune annonce en cours.",
+        "planned": "Aucune annonce programmée.",
+        "over": "Aucune annonce terminée."
+      },
+      "create": "Nouvelle annonce",
+      "edit": "Modifier",
+      "editFor": "Modifier l'annonce : {title}",
+      "editTitle": "Modifier l'annonce",
+      "hint": "Un message de l'équipe, affiché dans la discussion New Start et en haut de l'onglet Statuts.",
       "titleLabel": "Titre",
       "bodyLabel": "Message",
+      "startsLabel": "Début d'affichage (vide : tout de suite)",
       "endsLabel": "Fin d'affichage (facultatif)",
       "publish": "Publier l'annonce",
+      "save": "Enregistrer",
       "remove": "Supprimer",
       "removeFor": "Supprimer l'annonce : {title}",
-      "empty": "Aucune annonce pour le moment.",
       "until": "Jusqu'au {date}",
       "noEnd": "Sans date de fin",
-      "ended": "Terminée",
-      "saveError": "L'annonce n'a pas été enregistrée. Vérifie que la fin est dans le futur.",
+      "from": "À partir du {date}",
+      "endedOn": "Terminée le {date}",
+      "saveError": "L'annonce n'a pas été enregistrée. Vérifie que la fin est après le début.",
       "loadError": "Les annonces ne se chargent pas."
     },
     "generate": {

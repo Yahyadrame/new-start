@@ -1,7 +1,22 @@
 'use client';
 
-import type { AnnouncementItem } from '@newstart/shared';
-import { Button, Input } from '@newstart/ui';
+import type { AnnouncementInput, AnnouncementItem } from '@newstart/shared';
+import {
+  Avatar,
+  AvatarFallback,
+  Button,
+  cn,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+  Input,
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from '@newstart/ui';
+import { Plus } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { ensureSession } from '../../shared/auth/session';
 import fr from '../../shared/i18n/fr.json';
@@ -9,19 +24,115 @@ import {
   createAnnouncement,
   deleteAnnouncement,
   fetchAdminAnnouncements,
+  updateAnnouncement,
 } from './admin-announcements-api';
 
 const t = fr.adminStatuses.announcements;
 
-const day = (iso: string) => new Date(iso).toLocaleDateString('fr-FR', { dateStyle: 'medium' });
+const STATES = ['live', 'planned', 'over'] as const;
+type State = (typeof STATES)[number];
 
-/** Les annonces de l'équipe : formulaire de publication et liste, avec suppression. */
+const stateOf = (a: AnnouncementItem, now: number): State => {
+  if (a.endsAt && Date.parse(a.endsAt) <= now) return 'over';
+  return Date.parse(a.startsAt) > now ? 'planned' : 'live';
+};
+
+const day = (iso: string) =>
+  new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
+
+const period = (a: AnnouncementItem, state: State) => {
+  if (state === 'planned') return t.from.replace('{date}', day(a.startsAt));
+  if (!a.endsAt) return t.noEnd;
+  return (state === 'over' ? t.endedOn : t.until).replace('{date}', day(a.endsAt));
+};
+
+/** ISO vers la valeur d'un champ datetime-local (heure de l'appareil) et retour. */
+const toLocal = (iso: string | null) => {
+  if (!iso) return '';
+  const date = new Date(iso);
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
+};
+const toIso = (local: string) => (local ? new Date(local).toISOString() : null);
+
+const tabClass =
+  'whitespace-nowrap rounded-[9px] data-[state=active]:bg-surface-1 data-[state=active]:text-text';
+const btn = 'rounded-[10px] px-3.5';
+
+/** Le formulaire d'une annonce : nouvelle quand `item` est absent. */
+function AnnouncementForm({
+  item,
+  onSave,
+  onRemove,
+}: {
+  item?: AnnouncementItem | undefined;
+  onSave: (input: AnnouncementInput) => void;
+  onRemove: () => void;
+}) {
+  const [title, setTitle] = useState(item?.title ?? '');
+  const [body, setBody] = useState(item?.body ?? '');
+  const [startsAt, setStartsAt] = useState(toLocal(item?.startsAt ?? null));
+  const [endsAt, setEndsAt] = useState(toLocal(item?.endsAt ?? null));
+
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    onSave({ title, body, startsAt: toIso(startsAt), endsAt: toIso(endsAt) });
+  };
+
+  return (
+    <form onSubmit={submit} className="flex flex-col gap-3">
+      <label className="flex flex-col gap-1 text-sm font-medium">
+        {t.titleLabel}
+        <Input value={title} maxLength={80} required onChange={(e) => setTitle(e.target.value)} />
+      </label>
+      <label className="flex flex-col gap-1 text-sm font-medium">
+        {t.bodyLabel}
+        <textarea
+          value={body}
+          maxLength={280}
+          required
+          rows={3}
+          onChange={(e) => setBody(e.target.value)}
+          className="min-h-11 w-full rounded-3xl border border-line bg-surface-1 px-4 py-3 text-base text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-text"
+        />
+      </label>
+      <label className="flex flex-col gap-1 text-sm font-medium">
+        {t.startsLabel}
+        <Input
+          type="datetime-local"
+          value={startsAt}
+          onChange={(e) => setStartsAt(e.target.value)}
+        />
+      </label>
+      <label className="flex flex-col gap-1 text-sm font-medium">
+        {t.endsLabel}
+        <Input type="datetime-local" value={endsAt} onChange={(e) => setEndsAt(e.target.value)} />
+      </label>
+      <div className="flex flex-wrap justify-end gap-2">
+        {item && (
+          <Button
+            variant="ghost"
+            className={cn(btn, 'mr-auto')}
+            aria-label={t.removeFor.replace('{title}', item.title)}
+            onClick={onRemove}
+          >
+            {t.remove}
+          </Button>
+        )}
+        <Button type="submit" variant="primary" className={btn}>
+          {item ? t.save : t.publish}
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+/** Les annonces de l'équipe, en onglets selon leur état ; création et modification en fenêtre. */
 export function AdminAnnouncements() {
   const [items, setItems] = useState<AnnouncementItem[] | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [title, setTitle] = useState('');
-  const [body, setBody] = useState('');
-  const [endsAt, setEndsAt] = useState('');
+  const [tab, setTab] = useState<State>('live');
+  // null : fenêtre fermée ; 'new' : nouvelle annonce.
+  const [editing, setEditing] = useState<AnnouncementItem | 'new' | null>(null);
 
   const withToken = async (run: (token: string) => Promise<void>, message: string) => {
     const session = await ensureSession();
@@ -39,78 +150,105 @@ export function AdminAnnouncements() {
     void withToken(load, t.loadError);
   }, []);
 
-  const submit = (e: FormEvent) => {
-    e.preventDefault();
+  /** Enregistre ou supprime, ferme la fenêtre et recharge. En cas d'échec, la saisie reste. */
+  const change = (run: (token: string) => Promise<unknown>) =>
     void withToken(async (token) => {
-      await createAnnouncement(token, {
-        title,
-        body,
-        endsAt: endsAt ? new Date(endsAt).toISOString() : null,
-      });
-      setTitle('');
-      setBody('');
-      setEndsAt('');
-      await load(token);
-    }, t.saveError);
-  };
-  const remove = (id: string) =>
-    void withToken(async (token) => {
-      await deleteAnnouncement(token, id);
+      await run(token);
+      setEditing(null);
       await load(token);
     }, t.saveError);
 
+  const open = (next: AnnouncementItem | 'new') => {
+    setError(null);
+    setEditing(next);
+  };
+  const item = editing === 'new' ? undefined : (editing ?? undefined);
   const now = Date.now();
+  const shown = items?.filter((a) => stateOf(a, now) === tab);
+
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-col gap-3 px-3.5 pb-12 md:px-6">
-      <p className="text-sm text-text-muted">{t.hint}</p>
-      <form onSubmit={submit} className="flex flex-col gap-3 rounded-3xl border border-line p-4">
-        <label className="flex flex-col gap-1 text-sm font-medium">
-          {t.titleLabel}
-          <Input value={title} maxLength={80} required onChange={(e) => setTitle(e.target.value)} />
-        </label>
-        <label className="flex flex-col gap-1 text-sm font-medium">
-          {t.bodyLabel}
-          <textarea
-            value={body}
-            maxLength={280}
-            required
-            rows={3}
-            onChange={(e) => setBody(e.target.value)}
-            className="min-h-11 w-full rounded-3xl border border-line bg-surface-1 px-4 py-3 text-base text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-text"
+    <main className="flex w-full flex-col gap-5 px-3.5 pb-12 md:px-6">
+      {error && !editing && <p role="alert">{error}</p>}
+      <Tabs value={tab} onValueChange={(v) => setTab(v as State)}>
+        <TabsList
+          aria-label={t.tabsLabel}
+          className="max-w-full overflow-x-auto rounded-xl bg-surface-2"
+        >
+          {STATES.map((state) => (
+            <TabsTrigger key={state} value={state} className={tabClass}>
+              {t.tabs[state]}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+        <TabsContent value={tab}>
+          <section
+            aria-labelledby="admin-announcements"
+            className="rounded-2xl border border-line bg-surface-1 p-4"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-3 pb-3">
+              <h2 id="admin-announcements" className="text-base font-semibold">
+                {t.tabs[tab]}
+              </h2>
+              <Button variant="primary" className={btn} onClick={() => open('new')}>
+                <Plus aria-hidden="true" className="size-4" />
+                {t.create}
+              </Button>
+            </div>
+            {shown?.length === 0 && <p className="text-text-muted">{t.empty[tab]}</p>}
+            <ul>
+              {shown?.map((a) => (
+                <li
+                  key={a.id}
+                  className="flex flex-wrap items-center gap-3 border-t border-line py-2.5"
+                >
+                  <Avatar aria-hidden="true" className="size-9">
+                    <AvatarFallback className="bg-accent text-xs text-on-accent">NS</AvatarFallback>
+                  </Avatar>
+                  <div className="min-w-48 flex-1">
+                    <p>{a.title}</p>
+                    <p className="text-sm text-text-muted">{period(a, tab)}</p>
+                  </div>
+                  <span
+                    className={cn(
+                      'rounded-full px-2.5 py-0.5 text-xs',
+                      tab === 'live' ? 'bg-accent text-on-accent' : 'bg-surface-2',
+                    )}
+                  >
+                    {t.chips[tab]}
+                  </span>
+                  <Button
+                    variant="outline"
+                    className={btn}
+                    aria-label={t.editFor.replace('{title}', a.title)}
+                    onClick={() => open(a)}
+                  >
+                    {t.edit}
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </TabsContent>
+      </Tabs>
+
+      <Dialog open={editing !== null} onOpenChange={(o) => !o && setEditing(null)}>
+        <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto">
+          <DialogTitle className="pr-10 text-base font-semibold">
+            {item ? t.editTitle : t.create}
+          </DialogTitle>
+          <DialogDescription className="mb-3 text-sm text-text-muted">{t.hint}</DialogDescription>
+          {error && <p role="alert">{error}</p>}
+          <AnnouncementForm
+            item={item}
+            onSave={(input) =>
+              change((token) =>
+                item ? updateAnnouncement(token, item.id, input) : createAnnouncement(token, input),
+              )
+            }
+            onRemove={() => item && change((token) => deleteAnnouncement(token, item.id))}
           />
-        </label>
-        <label className="flex flex-col gap-1 text-sm font-medium">
-          {t.endsLabel}
-          <Input type="datetime-local" value={endsAt} onChange={(e) => setEndsAt(e.target.value)} />
-        </label>
-        <Button type="submit" variant="primary">
-          {t.publish}
-        </Button>
-      </form>
-      {error && <p role="alert">{error}</p>}
-      {items?.length === 0 && <p className="text-sm text-text-muted">{t.empty}</p>}
-      <ul className="flex flex-col gap-3">
-        {items?.map((a) => (
-          <li key={a.id} className="flex flex-col gap-2 rounded-3xl border border-line p-4">
-            <p className="font-semibold">{a.title}</p>
-            <p>{a.body}</p>
-            <p className="text-xs text-text-muted">
-              {a.endsAt
-                ? new Date(a.endsAt).getTime() <= now
-                  ? t.ended
-                  : t.until.replace('{date}', day(a.endsAt))
-                : t.noEnd}
-            </p>
-            <Button
-              variant="outline"
-              aria-label={t.removeFor.replace('{title}', a.title)}
-              onClick={() => remove(a.id)}
-            >
-              {t.remove}
-            </Button>
-          </li>
-        ))}
-      </ul>
+        </DialogContent>
+      </Dialog>
     </main>
   );
 }
