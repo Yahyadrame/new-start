@@ -16,7 +16,7 @@ const meReturns = (role: string | null, ok = true) =>
 
 beforeEach(() => {
   pathname = '/admin';
-  ensureSession.mockResolvedValue({ accessToken: 'tok' });
+  ensureSession.mockResolvedValue({ accessToken: 'tok', user: { id: 'u1' } });
 });
 afterEach(() => {
   cleanup();
@@ -30,6 +30,7 @@ describe('AdminShell', () => {
     render(<AdminShell>contenu</AdminShell>);
     expect(await screen.findByText('contenu')).toBeTruthy();
     expect(screen.getByRole('navigation', { name: t.navLabel })).toBeTruthy();
+    expect(screen.getByRole('link', { name: t.viewApp }).getAttribute('href')).toBe('/chats');
     expect(screen.getByRole('link', { name: t.nav.home }).getAttribute('aria-current')).toBe(
       'page',
     );

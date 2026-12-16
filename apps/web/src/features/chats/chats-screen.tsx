@@ -17,6 +17,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { ContactAvatar } from '../../shared/avatar/contact-avatar';
 import { loadContactAvatars } from '../../shared/avatar/contact-avatars';
+import { shouldOpenAdmin } from '../../shared/auth/admin-home';
 import { ensureSession } from '../../shared/auth/session';
 import fr from '../../shared/i18n/fr.json';
 import { BottomNav, NotificationsBell } from '../../shared/navigation';
@@ -63,6 +64,11 @@ export function ChatsScreen() {
       if (!session) {
         // Une fois la personne connue, une session muette (réseau coupé) ne renvoie plus à l'accueil.
         if (!signedIn.current) router.replace('/');
+        return;
+      }
+      // Connexion et ouverture de l'appli arrivent ici : un administrateur repart vers sa console.
+      if (!signedIn.current && pathname === '/chats' && (await shouldOpenAdmin(session))) {
+        router.replace('/admin');
         return;
       }
       setToken(session.accessToken);

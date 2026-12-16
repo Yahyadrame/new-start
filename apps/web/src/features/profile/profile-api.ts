@@ -1,3 +1,4 @@
+import { forgetAppVisit } from '../../shared/auth/admin-home';
 import type { Me, MePatch, NotebookEntryItem } from '@newstart/shared';
 import { PHOTO_DECLINED_KEY } from '../../shared/voice-consent/voice-consent-api';
 
@@ -44,6 +45,7 @@ export async function deleteMe(token: string): Promise<void> {
 
 /** Ferme la session : l'API efface le cookie de rafraîchissement (best effort, la session locale part de toute façon). */
 export async function logout(): Promise<void> {
+  forgetAppVisit();
   // Le prochain compte sur cet appareil sera interrogé à son tour.
   try {
     localStorage.removeItem(PHOTO_DECLINED_KEY);

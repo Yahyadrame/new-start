@@ -14,7 +14,7 @@ const jade = {
 const day = (n: number) => `2026-11-${String(15 + n).padStart(2, '0')}`;
 
 /** Une session simulée et des réponses d'API fixes : on vérifie l'interface, pas le serveur. */
-export async function signedIn(page: Page) {
+export async function signedIn(page: Page, role: 'USER' | 'ADMIN' = 'USER') {
   const json = (body: unknown) => ({ contentType: 'application/json', body: JSON.stringify(body) });
   await page.route('**/api/auth/refresh', (r) =>
     r.fulfill(
@@ -182,7 +182,7 @@ export async function signedIn(page: Page) {
         chatBackground: 'NONE',
         avatar: null,
         pausedUntil: null,
-        role: 'ADMIN',
+        role,
       }),
     ),
   );
