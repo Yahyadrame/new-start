@@ -21,10 +21,13 @@ describe('PrismaAdminStatusesStore.counts', () => {
 
 describe('PrismaAdminStatusesStore.list', () => {
   it('lit la page, plus récentes d’abord, avec le total', async () => {
-    const findMany = vi.fn().mockResolvedValue([{ id: 'i1' }]);
+    const findMany = vi.fn().mockResolvedValue([{ id: 'i1', agentSlug: null, posts: [] }]);
     const count = vi.fn().mockResolvedValue(9);
     const out = await make({ statusItem: { findMany, count } }).list({ skip: 50, take: 50 });
-    expect(out).toEqual({ items: [{ id: 'i1' }], total: 9 });
+    expect(out).toEqual({
+      items: [{ id: 'i1', agentSlug: null, agentName: null, views: 0 }],
+      total: 9,
+    });
     expect(findMany.mock.calls[0]?.[0]).toMatchObject({
       where: {},
       orderBy: { id: 'desc' },
@@ -32,6 +35,25 @@ describe('PrismaAdminStatusesStore.list', () => {
       take: 50,
     });
     expect(count).toHaveBeenCalledWith({ where: {} });
+  });
+
+  it('donne le nom du contact et additionne les vues', async () => {
+    const views = (n: number) => ({ _count: { views: n } });
+    const findMany = vi.fn().mockResolvedValue([
+      { id: 'i1', agentSlug: 'leo', posts: [views(2), views(3)] },
+      { id: 'i2', agentSlug: 'parti', posts: [] },
+    ]);
+    const count = vi.fn().mockResolvedValue(2);
+    const agents = vi.fn().mockResolvedValue([{ slug: 'leo', name: 'Léo' }]);
+    const out = await make({
+      statusItem: { findMany, count },
+      agent: { findMany: agents },
+    }).list({ skip: 0, take: 50 });
+    expect(out.items.map((i) => [i.agentName, i.views])).toEqual([
+      ['Léo', 5],
+      [null, 0],
+    ]);
+    expect(agents.mock.calls[0]?.[0].where).toEqual({ slug: { in: ['leo', 'parti'] } });
   });
 
   it('filtre par état et cherche dans le titre et les deux textes', async () => {

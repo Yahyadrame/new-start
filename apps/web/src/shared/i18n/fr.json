@@ -854,12 +854,6 @@
     },
     "forbidden": "Cette page est réservée à l'équipe.",
     "error": "La banque ne se charge pas pour le moment. Réessaie dans un instant.",
-    "all": "Toutes",
-    "states": {
-      "APPROVED": "Validées",
-      "DRAFT": "Brouillons",
-      "ARCHIVED": "Archivées"
-    },
     "tabs": {
       "DRAFT": "À relire",
       "APPROVED": "Publiés",
@@ -867,36 +861,24 @@
       "add": "Ajouter",
       "log": "Journal"
     },
-    "filtersLabel": "Filtrer par état",
+    "filtersLabel": "Rubriques des statuts",
     "searchLabel": "Chercher dans les textes",
     "searchPlaceholder": "Chercher…",
     "searchButton": "Chercher",
     "empty": "Aucune entrée ne correspond.",
-    "totalOne": "1 entrée",
-    "total": "{total} entrées",
     "page": "Page {page} sur {pages}",
     "previous": "Page précédente",
     "next": "Page suivante",
-    "approve": "Valider",
     "archive": "Archiver",
-    "toDraft": "Remettre en brouillon",
     "actionFor": "{action} : {headline}",
     "saveError": "Le changement n'a pas été enregistré. Réessaie.",
-    "batch": {
-      "selectAll": "Tout sélectionner sur cette page",
-      "select": "Sélectionner : {body}",
-      "countOne": "1 sélectionnée",
-      "count": "{n} sélectionnées",
-      "approve": "Valider la sélection",
-      "archive": "Archiver la sélection",
-      "done": "{updated} entrées mises à jour."
-    },
     "import": {
       "title": "Importer un fichier",
       "hint": "Un fichier CSV, avec les colonnes kind, topic, agent, level, headline, bodyEn, bodyFr. Rien n'est ajouté si une ligne est invalide.",
-      "label": "Choisir un fichier CSV",
+      "label": "Choisir un fichier",
       "done": "{added} ajoutées sur {read} lues.",
-      "error": "L'import a échoué."
+      "error": "L'import a échoué.",
+      "drop": "Déposez votre fichier CSV ici"
     },
     "log": {
       "title": "Journal",
@@ -923,14 +905,14 @@
       "loadError": "Les annonces ne se chargent pas."
     },
     "generate": {
-      "title": "Écrire des brouillons avec l'IA",
+      "title": "Générer avec l'IA",
       "hint": "L'IA écrit, puis relit ses textes. Tout arrive en brouillon : rien n'est publié sans votre validation.",
       "kindLabel": "Type de contenu",
       "topicLabel": "Thème",
       "topicGeneral": "Général (sans thème)",
       "levelLabel": "Niveau",
       "countLabel": "Nombre (20 au plus)",
-      "submit": "Écrire les brouillons",
+      "submit": "Générer",
       "running": "L'IA écrit…",
       "done": "{added} brouillons ajoutés ({kept} retenus sur {asked} demandés).",
       "none": "Aucun brouillon retenu cette fois. Essayez de nouveau.",
@@ -958,7 +940,20 @@
         "nature": "Nature",
         "books": "Livres"
       }
-    }
+    },
+    "cards": {
+      "DRAFT": "En attente",
+      "APPROVED": "En ligne",
+      "ARCHIVED": "Retirés"
+    },
+    "publish": "Publier",
+    "publishAll": "Tout publier",
+    "discard": "Écarter",
+    "restore": "Remettre",
+    "allContacts": "Tous les contacts",
+    "viewsOne": "1 vue",
+    "views": "{n} vues",
+    "done": "{updated} entrées mises à jour."
   },
   "nav": {
     "label": "Navigation principale",
@@ -1181,7 +1176,10 @@
       "importStatuses": "Importer des statuts",
       "generate": "Générer avec l’IA"
     },
-    "me": { "name": "Admin", "role": "Administrateur" },
+    "me": {
+      "name": "Admin",
+      "role": "Administrateur"
+    },
     "openMenu": "Ouvrir le menu",
     "collapseMenu": "Réduire le menu",
     "expandMenu": "Agrandir le menu",

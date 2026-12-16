@@ -34,6 +34,8 @@ const item = (id: string, state: string, bodyEn: string) => ({
   bodyFr: `${bodyEn} en français`,
   source: 'seed',
   state,
+  agentName: 'Jade',
+  views: id === 'i1' ? 212 : 1,
 });
 const page = (items: ReturnType<typeof item>[], total = items.length) => ({
   items,
@@ -83,7 +85,7 @@ afterEach(cleanup);
 
 const open = async () => {
   render(<AdminStatusesScreen />);
-  await screen.findByText('borrow');
+  await screen.findByText('« borrow »');
 };
 const tab = (name: string) => screen.getByRole('tab', { name });
 // Radix change d'onglet à l'appui, pas au clic.
@@ -125,9 +127,9 @@ describe('AdminStatusesScreen, chargement', () => {
   it('ouvre sur les statuts à relire, avec les compteurs', async () => {
     await open();
     expect(tab(`${t.tabs.DRAFT} (2)`).getAttribute('aria-selected')).toBe('true');
-    expect(tab(`${t.tabs.APPROVED} (1790)`)).toBeTruthy();
-    expect(tab(`${t.tabs.ARCHIVED} (100)`)).toBeTruthy();
-    expect(screen.getByText(t.total.replace('{total}', '3'))).toBeTruthy();
+    expect(tab(t.tabs.APPROVED)).toBeTruthy();
+    expect(tab(t.tabs.ARCHIVED)).toBeTruthy();
+    expect(screen.getByRole('region', { name: t.cards.DRAFT })).toBeTruthy();
     expect(screen.getByText('borrow en français')).toBeTruthy();
     expect(screen.queryByRole('region', { name: t.log.title })).toBeNull();
     expect(screen.queryByLabelText(t.import.label)).toBeNull();
@@ -141,13 +143,22 @@ describe('AdminStatusesScreen, chargement', () => {
     expect(within(log).getByText(`${t.log.import} · Awa`)).toBeTruthy();
     expect(within(log).getByText(`${t.log.state} · ${t.log.unknown}`)).toBeTruthy();
     expect(within(log).getByText(`${t.log.generate} · Awa`)).toBeTruthy();
-    expect(screen.queryByText('borrow')).toBeNull();
+    expect(screen.queryByText('« borrow »')).toBeNull();
   });
 
-  it('accorde « entrée » au singulier', async () => {
-    api.fetchAdminStatuses.mockResolvedValue(page([item('i1', 'APPROVED', 'borrow')]));
+  it('donne le contact, le niveau et les vues (pas de vues sur un brouillon)', async () => {
     await open();
-    expect(screen.getByText(t.totalOne)).toBeTruthy();
+    expect(screen.getByText(`Jade · B1 · ${t.views.replace('{n}', '212')}`)).toBeTruthy();
+    expect(screen.getByText('Jade · B1')).toBeTruthy();
+    expect(screen.getByText(`Jade · B1 · ${t.viewsOne}`)).toBeTruthy();
+  });
+
+  it('écrit « Tous les contacts » quand l’entrée n’est à personne', async () => {
+    api.fetchAdminStatuses.mockResolvedValue(
+      page([{ ...item('i2', 'DRAFT', 'borrow'), agentName: null as unknown as string }]),
+    );
+    await open();
+    expect(screen.getByText(`${t.allContacts} · B1`)).toBeTruthy();
   });
 
   it('dit quand rien ne correspond', async () => {
@@ -166,15 +177,16 @@ describe('AdminStatusesScreen, filtres, recherche et pages', () => {
     await open();
     fireEvent.click(screen.getByRole('button', { name: t.next }));
     await waitFor(() => expect(lastCall().page).toBe(2));
-    goToTab(`${t.tabs.APPROVED} (1790)`);
+    goToTab(t.tabs.APPROVED);
     await waitFor(() => expect(lastCall()).toEqual({ state: 'APPROVED', q: '', page: 1 }));
   });
 
   it('cherche dans les textes', async () => {
     await open();
+    goToTab(t.tabs.APPROVED);
     fireEvent.change(screen.getByLabelText(t.searchLabel), { target: { value: '  borrow ' } });
     fireEvent.click(screen.getByRole('button', { name: t.searchButton }));
-    await waitFor(() => expect(lastCall()).toEqual({ state: 'DRAFT', q: 'borrow', page: 1 }));
+    await waitFor(() => expect(lastCall()).toEqual({ state: 'APPROVED', q: 'borrow', page: 1 }));
   });
 
   it('parcourt les pages sans sortir des bornes', async () => {
@@ -188,9 +200,9 @@ describe('AdminStatusesScreen, filtres, recherche et pages', () => {
     await waitFor(() => expect(lastCall().page).toBe(1));
   });
 
-  it('désactive « suivant » sur la dernière page', async () => {
+  it('cache les pages quand tout tient sur une seule', async () => {
     await open();
-    expect(screen.getByRole('button', { name: t.next }).hasAttribute('disabled')).toBe(true);
+    expect(screen.queryByRole('button', { name: t.next })).toBeNull();
   });
 });
 
@@ -200,9 +212,9 @@ describe('AdminStatusesScreen, changement d’état', () => {
     const label = (a: string, body: string) =>
       t.actionFor.replace('{action}', a).replace('{headline}', body);
     expect(screen.getByRole('button', { name: label(t.archive, 'borrow') })).toBeTruthy();
-    expect(screen.getByRole('button', { name: label(t.toDraft, 'borrow') })).toBeTruthy();
-    expect(screen.getByRole('button', { name: label(t.approve, 'lend') })).toBeTruthy();
-    expect(screen.getByRole('button', { name: label(t.approve, 'owe') })).toBeTruthy();
+    expect(screen.getByRole('button', { name: label(t.publish, 'lend') })).toBeTruthy();
+    expect(screen.getByRole('button', { name: label(t.discard, 'lend') })).toBeTruthy();
+    expect(screen.getByRole('button', { name: label(t.restore, 'owe') })).toBeTruthy();
     expect(screen.queryByRole('button', { name: label(t.archive, 'owe') })).toBeNull();
   });
 
@@ -237,6 +249,13 @@ describe('AdminStatusesScreen, import', () => {
     await open();
     goToTab(t.tabs.add);
   };
+  it('accepte un fichier déposé dans la zone', async () => {
+    await openImport();
+    const file = new File(['a,b'], 'statuts.csv', { type: 'text/csv' });
+    fireEvent.drop(screen.getByTestId('drop-zone'), { dataTransfer: { files: [file] } });
+    await waitFor(() => expect(api.importStatuses).toHaveBeenCalledWith('tok', 'a,b'));
+  });
+
   const pick = (content: string) => {
     const input = screen.getByLabelText(t.import.label) as HTMLInputElement;
     const file = new File([content], 'statuts.csv', { type: 'text/csv' });
@@ -276,71 +295,31 @@ describe('AdminStatusesScreen, import', () => {
   });
 });
 
-describe('AdminStatusesScreen, relecture par lots', () => {
-  const box = (body: string) =>
-    screen.getByRole('checkbox', { name: t.batch.select.replace('{body}', body) });
+describe('AdminStatusesScreen, tout publier', () => {
+  const publishAll = () => screen.getByRole('button', { name: t.publishAll });
 
-  it('n’affiche les boutons de lot qu’une fois des entrées cochées', async () => {
-    await open();
-    expect(screen.queryByRole('button', { name: t.batch.approve })).toBeNull();
-    fireEvent.click(box('borrow'));
-    expect(screen.getByText(t.batch.countOne)).toBeTruthy();
-    fireEvent.click(box('lend'));
-    expect(screen.getByText(t.batch.count.replace('{n}', '2'))).toBeTruthy();
-    fireEvent.click(box('lend'));
-    expect(screen.getByText(t.batch.countOne)).toBeTruthy();
-  });
-
-  it('coche et décoche toute la page', async () => {
-    await open();
-    const all = screen.getByRole('checkbox', { name: t.batch.selectAll }) as HTMLInputElement;
-    fireEvent.click(all);
-    expect(screen.getByText(t.batch.count.replace('{n}', '3'))).toBeTruthy();
-    expect(all.checked).toBe(true);
-    fireEvent.click(all);
-    expect(screen.queryByText(t.batch.count.replace('{n}', '3'))).toBeNull();
-    expect((box('borrow') as HTMLInputElement).checked).toBe(false);
-  });
-
-  it('valide la sélection d’un seul appel, puis recharge et vide la sélection', async () => {
+  it('publie toute la page d’un seul appel, puis recharge', async () => {
     await open();
     const before = api.fetchAdminStatuses.mock.calls.length;
-    fireEvent.click(box('lend'));
-    fireEvent.click(box('owe'));
-    fireEvent.click(screen.getByRole('button', { name: t.batch.approve }));
+    fireEvent.click(publishAll());
     await waitFor(() =>
-      expect(api.setStatusItemsState).toHaveBeenCalledWith('tok', ['i2', 'i3'], 'APPROVED'),
+      expect(api.setStatusItemsState).toHaveBeenCalledWith('tok', ['i1', 'i2', 'i3'], 'APPROVED'),
     );
-    expect((await screen.findByRole('status')).textContent).toBe(
-      t.batch.done.replace('{updated}', '2'),
-    );
+    expect((await screen.findByRole('status')).textContent).toBe(t.done.replace('{updated}', '2'));
     await waitFor(() => expect(api.fetchAdminStatuses.mock.calls.length).toBeGreaterThan(before));
-    expect(screen.queryByRole('button', { name: t.batch.approve })).toBeNull();
   });
 
-  it('archive la sélection', async () => {
-    await open();
-    fireEvent.click(box('borrow'));
-    fireEvent.click(screen.getByRole('button', { name: t.batch.archive }));
-    await waitFor(() =>
-      expect(api.setStatusItemsState).toHaveBeenCalledWith('tok', ['i1'], 'ARCHIVED'),
-    );
-  });
-
-  it('garde la sélection et prévient quand le lot n’est pas enregistré', async () => {
+  it('prévient quand la publication n’est pas enregistrée', async () => {
     api.setStatusItemsState.mockRejectedValue(new AdminStatusesError(500));
     await open();
-    fireEvent.click(box('borrow'));
-    fireEvent.click(screen.getByRole('button', { name: t.batch.approve }));
+    fireEvent.click(publishAll());
     expect((await screen.findByRole('alert')).textContent).toBe(t.saveError);
-    expect(screen.getByText(t.batch.countOne)).toBeTruthy();
   });
 
-  it('vide la sélection quand on change de filtre', async () => {
+  it('n’est proposé que sur l’onglet « À relire »', async () => {
     await open();
-    fireEvent.click(box('borrow'));
-    goToTab(`${t.tabs.ARCHIVED} (100)`);
+    goToTab(t.tabs.ARCHIVED);
     await waitFor(() => expect(lastCall().state).toBe('ARCHIVED'));
-    expect(screen.queryByText(t.batch.countOne)).toBeNull();
+    expect(screen.queryByRole('button', { name: t.publishAll })).toBeNull();
   });
 });

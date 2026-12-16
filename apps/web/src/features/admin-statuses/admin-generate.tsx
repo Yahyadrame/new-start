@@ -7,6 +7,7 @@ import {
   type AdminStatusGenerate,
 } from '@newstart/shared';
 import { Button, Input } from '@newstart/ui';
+import { Plus } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { ensureSession } from '../../shared/auth/session';
 import fr from '../../shared/i18n/fr.json';
@@ -63,7 +64,7 @@ export function AdminGenerate({ onDone }: Readonly<{ onDone: () => void }>) {
   return (
     <section
       aria-labelledby="admin-generate"
-      className="flex flex-col gap-3 rounded-3xl border border-line bg-surface-1 p-4"
+      className="flex flex-col gap-3 rounded-2xl border border-line bg-surface-1 p-4"
     >
       <h2 id="admin-generate" className="text-base font-semibold">
         {t.title}
@@ -121,7 +122,8 @@ export function AdminGenerate({ onDone }: Readonly<{ onDone: () => void }>) {
             }
           />
         </label>
-        <Button type="submit" variant="primary" disabled={busy}>
+        <Button type="submit" variant="primary" className="rounded-[10px]" disabled={busy}>
+          {!busy && <Plus aria-hidden="true" className="size-4" />}
           {busy ? t.running : t.submit}
         </Button>
       </form>

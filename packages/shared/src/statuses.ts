@@ -45,6 +45,10 @@ export type AdminStatusItem = StatusItemInput & {
   id: string;
   source: string;
   state: StatusState;
+  /** Nom du contact ; null quand l'entrée vaut pour tous. */
+  agentName: string | null;
+  /** Vues cumulées des statuts publiés à partir de cette entrée. */
+  views: number;
 };
 
 /** Combien d'entrées par page dans l'écran admin. */
