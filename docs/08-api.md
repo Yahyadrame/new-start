@@ -67,6 +67,9 @@
 | POST        | `/statuses/:postId/view` | Jeton d'accès exigé. Note que la personne a vu ce statut ; répond 204, ou 404 `NOT_FOUND` |
 | GET | `/announcements/feed` | Jeton d'accès exigé. Le fil du compte officiel (NS-714) : `{ items, unread }`, les annonces en cours de la plus ancienne à la plus récente ; `unread` compte celles parues depuis la dernière ouverture (ou depuis la création du compte) |
 | POST | `/announcements/read` | Jeton d'accès exigé. Marque le fil comme lu ; répond 204 |
+| GET, POST | `/admin/announcements` | Réservé aux admins. Liste toutes les annonces, ou en publie une : `{ title, body, startsAt?, endsAt? }`. Sans `startsAt`, elle paraît tout de suite ; la fin doit être dans le futur et après le début |
+| PATCH | `/admin/announcements/:id` | Réservé aux admins. Remplace titre, message et dates (même corps ; sans `startsAt`, le début ne change pas). Une fin passée termine l’annonce ; répond 204 |
+| DELETE | `/admin/announcements/:id` | Réservé aux admins. Supprime l’annonce ; répond 204 |
 | GET         | `/admin/statuses` | Réservé aux administrateurs (403 `FORBIDDEN` sinon). Les entrées de la banque, 50 par page, `?state=DRAFT\|APPROVED\|ARCHIVED&q=texte&page=1` : `{ items, total, counts }` |
 | GET         | `/admin/statuses/log` | Réservé aux administrateurs. Les 50 dernières actions de l'équipe : `{ id, admin, action, detail, createdAt }` |
 | POST        | `/admin/statuses/import` | Réservé aux administrateurs. Corps `Content-Type: text/csv` (2 Mo au plus), même format que `data/statuts/`. Tout ou rien : une ligne invalide, et rien n'est ajouté (400 `INVALID_CSV`). Rend `{ read, added }` |

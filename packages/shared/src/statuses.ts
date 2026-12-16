@@ -100,10 +100,11 @@ export type AnnouncementFeed = {
   unread: number;
 };
 
-/** Corps de `POST /admin/announcements`. `endsAt` vide = sans fin. */
+/** Corps de `POST` et `PATCH /admin/announcements`. `startsAt` vide = tout de suite (ou inchangé), `endsAt` vide = sans fin. */
 export const announcementInput = z.object({
   title: text(80),
   body: text(280),
+  startsAt: z.iso.datetime().nullish(),
   endsAt: z.iso.datetime().nullish(),
 });
 export type AnnouncementInput = z.infer<typeof announcementInput>;

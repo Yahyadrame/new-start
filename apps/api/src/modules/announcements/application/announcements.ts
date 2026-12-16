@@ -10,11 +10,19 @@ export interface AnnouncementsStore {
   all(): Promise<AnnouncementItem[]>;
   create(input: AnnouncementInput): Promise<AnnouncementItem>;
   /** Faux si l'annonce n'existe pas. */
+  update(id: string, input: AnnouncementInput): Promise<boolean>;
+  /** Faux si l'annonce n'existe pas. */
   remove(id: string): Promise<boolean>;
   /** Dernière lecture du fil, ou la création du compte s'il n'a jamais été ouvert. */
   readSince(userId: string): Promise<Date>;
   markRead(userId: string, at: Date): Promise<void>;
 }
+
+const invalid = (message: string) => new HttpException({ code: 'VALIDATION_ERROR', message }, 400);
+const notFound = () =>
+  new HttpException({ code: 'NOT_FOUND', message: 'Cette annonce est introuvable.' }, 404);
+const endsBefore = ({ endsAt }: AnnouncementInput, start: Date) =>
+  !!endsAt && new Date(endsAt) <= start;
 
 export class AnnouncementsService {
   constructor(private readonly store: AnnouncementsStore) {}
@@ -44,21 +52,22 @@ export class AnnouncementsService {
   }
 
   async create(input: AnnouncementInput) {
-    if (input.endsAt && new Date(input.endsAt) <= new Date()) {
-      throw new HttpException(
-        { code: 'VALIDATION_ERROR', message: 'La fin doit être dans le futur.' },
-        400,
-      );
+    const now = new Date();
+    const start = input.startsAt ? new Date(input.startsAt) : now;
+    if (endsBefore(input, start > now ? start : now)) {
+      throw invalid('La fin doit être dans le futur, après le début.');
     }
     return this.store.create(input);
   }
 
+  /** Une fin passée est acceptée : c'est la façon de terminer une annonce. */
+  async update(id: string, input: AnnouncementInput): Promise<void> {
+    const start = input.startsAt ? new Date(input.startsAt) : new Date();
+    if (endsBefore(input, start)) throw invalid('La fin doit être après le début.');
+    if (!(await this.store.update(id, input))) throw notFound();
+  }
+
   async remove(id: string): Promise<void> {
-    if (!(await this.store.remove(id))) {
-      throw new HttpException(
-        { code: 'NOT_FOUND', message: 'Cette annonce est introuvable.' },
-        404,
-      );
-    }
+    if (!(await this.store.remove(id))) throw notFound();
   }
 }

@@ -7,6 +7,7 @@ import {
   Inject,
   Param,
   ParseUUIDPipe,
+  Patch,
   Post,
   UseGuards,
 } from '@nestjs/common';
@@ -53,6 +54,12 @@ export class AdminAnnouncementsController {
   @Post()
   create(@Body() body: unknown) {
     return this.announcements.create(parseBody(announcementInput, body));
+  }
+
+  @Patch(':id')
+  @HttpCode(204)
+  async update(@Param('id', ParseUUIDPipe) id: string, @Body() body: unknown): Promise<void> {
+    await this.announcements.update(id, parseBody(announcementInput, body));
   }
 
   @Delete(':id')

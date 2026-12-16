@@ -44,6 +44,21 @@ describe('PrismaAnnouncementsStore', () => {
     expect(create.mock.calls[1]?.[0].data.endsAt).toBeNull();
   });
 
+  it('create et update : écrivent le début quand il est donné', async () => {
+    const create = vi.fn().mockResolvedValue(row);
+    const updateMany = vi.fn().mockResolvedValueOnce({ count: 1 }).mockResolvedValue({ count: 0 });
+    const store = make({ create, updateMany });
+    const startsAt = '2027-01-01T00:00:00Z';
+    await store.create({ title: 'T', body: 'B', startsAt });
+    expect(create.mock.calls[0]?.[0].data.startsAt).toEqual(new Date(startsAt));
+    expect(await store.update('a', { title: 'T2', body: 'B', startsAt })).toBe(true);
+    expect(updateMany).toHaveBeenCalledWith({
+      where: { id: 'a' },
+      data: { title: 'T2', body: 'B', startsAt: new Date(startsAt), endsAt: null },
+    });
+    expect(await store.update('x', { title: 'T', body: 'B' })).toBe(false);
+  });
+
   it('remove : vrai seulement si une ligne a été supprimée', async () => {
     const deleteMany = vi
       .fn()
