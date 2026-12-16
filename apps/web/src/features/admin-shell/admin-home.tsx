@@ -1,9 +1,9 @@
 import { Button } from '@newstart/ui';
 import Link from 'next/link';
-import fr from '../../shared/i18n/fr.json';
 import { QUICK_ACTIONS } from './actions';
+import { AdminKpis } from './admin-kpis';
 
-/** Tableau de bord. Les chiffres et les courbes arrivent avec NS-704 : rien d'inventé d'ici là. */
+/** Tableau de bord : raccourcis puis chiffres réels. La courbe arrive avec NS-705 PR2. */
 export function AdminHome() {
   return (
     <main className="px-3.5 pb-12 md:px-6">
@@ -17,7 +17,9 @@ export function AdminHome() {
           </Button>
         ))}
       </div>
-      <p className="mt-4 text-text-muted">{fr.adminShell.home.intro}</p>
+      <div className="mt-4">
+        <AdminKpis />
+      </div>
     </main>
   );
 }

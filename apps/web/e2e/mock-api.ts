@@ -105,6 +105,23 @@ export async function signedIn(page: Page, role: 'USER' | 'ADMIN' = 'USER') {
       ]),
     ),
   );
+  await page.route('**/api/admin/stats/overview', (r) =>
+    r.fulfill(json({ users: 1248, activeDay: 176, activeWeek: 600, activeMonth: 900 })),
+  );
+  await page.route('**/api/admin/stats/daily?*', (r) =>
+    r.fulfill(
+      json(
+        Array.from({ length: 14 }, (_, i) => ({
+          day: day(i),
+          signups: 5 + (i % 4),
+          active: 120 + i * 4,
+          messages: 500 - i * 3,
+          games: 20,
+          episodes: 8 + i,
+        })),
+      ),
+    ),
+  );
   await page.route('**/api/admin/announcements', (r) =>
     r.fulfill(
       json(
