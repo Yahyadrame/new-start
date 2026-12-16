@@ -15,6 +15,12 @@ const toItem = (r: Row): AnnouncementItem => ({
 
 const select = { id: true, title: true, body: true, startsAt: true, endsAt: true } as const;
 const newest = { startsAt: 'desc' } as const;
+const toData = ({ title, body, startsAt, endsAt }: AnnouncementInput) => ({
+  title,
+  body,
+  ...(startsAt ? { startsAt: new Date(startsAt) } : {}),
+  endsAt: endsAt ? new Date(endsAt) : null,
+});
 
 @Injectable()
 export class PrismaAnnouncementsStore implements AnnouncementsStore {
@@ -33,12 +39,16 @@ export class PrismaAnnouncementsStore implements AnnouncementsStore {
     return (await this.db.announcement.findMany({ orderBy: newest, select })).map(toItem);
   }
 
-  async create({ title, body, endsAt }: AnnouncementInput) {
-    const row = await this.db.announcement.create({
-      data: { title, body, endsAt: endsAt ? new Date(endsAt) : null },
-      select,
+  async create(input: AnnouncementInput) {
+    return toItem(await this.db.announcement.create({ data: toData(input), select }));
+  }
+
+  async update(id: string, input: AnnouncementInput) {
+    const { count } = await this.db.announcement.updateMany({
+      where: { id },
+      data: toData(input),
     });
-    return toItem(row);
+    return count > 0;
   }
 
   async remove(id: string) {

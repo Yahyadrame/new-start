@@ -7,6 +7,7 @@ const store = () =>
     all: vi.fn().mockResolvedValue([{ id: 'a' }, { id: 'b' }]),
     create: vi.fn().mockResolvedValue({ id: 'n' }),
     remove: vi.fn().mockResolvedValue(true),
+    update: vi.fn().mockResolvedValue(true),
     readSince: vi.fn().mockResolvedValue(new Date('2026-12-10T00:00:00Z')),
     markRead: vi.fn().mockResolvedValue(undefined),
   }) satisfies AnnouncementsStore;
@@ -35,6 +36,35 @@ describe('AnnouncementsService', () => {
       new AnnouncementsService(s).create({ title: 'T', body: 'B', endsAt: '2020-01-01T00:00:00Z' }),
     ).rejects.toMatchObject({ status: 400 });
     expect(s.create).not.toHaveBeenCalled();
+  });
+
+  it('programme : la fin doit suivre le début', async () => {
+    const s = store();
+    const svc = new AnnouncementsService(s);
+    const input = { title: 'T', body: 'B', startsAt: '2999-02-01T00:00:00Z' };
+    await expect(svc.create({ ...input, endsAt: '2999-01-01T00:00:00Z' })).rejects.toMatchObject({
+      status: 400,
+    });
+    await svc.create({ ...input, endsAt: '2999-03-01T00:00:00Z' });
+    expect(s.create).toHaveBeenCalledTimes(1);
+  });
+
+  it('modifie, y compris pour terminer ; 404 si elle n’existe pas, 400 si fin avant début', async () => {
+    const s = store();
+    s.update.mockResolvedValueOnce(true).mockResolvedValue(false);
+    const svc = new AnnouncementsService(s);
+    const input = {
+      title: 'T',
+      body: 'B',
+      startsAt: '2020-01-01T00:00:00Z',
+      endsAt: '2020-02-01T00:00:00Z',
+    };
+    await svc.update('a', input);
+    expect(s.update).toHaveBeenCalledWith('a', input);
+    await expect(svc.update('b', input)).rejects.toMatchObject({ status: 404 });
+    await expect(
+      svc.update('a', { ...input, endsAt: '2019-01-01T00:00:00Z' }),
+    ).rejects.toMatchObject({ status: 400 });
   });
 
   it('supprime, ou répond 404 si elle n’existe pas', async () => {

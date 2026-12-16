@@ -15,6 +15,7 @@ const service = {
   all: vi.fn().mockResolvedValue([{ id: 'a' }, { id: 'b' }]),
   create: vi.fn().mockResolvedValue({ id: 'n' }),
   remove: vi.fn().mockResolvedValue(undefined),
+  update: vi.fn().mockResolvedValue(undefined),
 };
 Object.assign(service, {
   feed: vi.fn().mockResolvedValue({ items: [], unread: 0 }),
@@ -76,6 +77,7 @@ describe('/admin/announcements', () => {
     ['get', '/admin/announcements'],
     ['post', '/admin/announcements'],
     ['delete', `/admin/announcements/${id}`],
+    ['patch', `/admin/announcements/${id}`],
   ] as const)('%s %s : 403 pour un compte ordinaire', async (method, url) => {
     const res = await request(app.getHttpServer())[method](url).set(awa);
     expect(res.status).toBe(403);
@@ -101,6 +103,14 @@ describe('/admin/announcements', () => {
       (await request(app.getHttpServer()).delete(`/admin/announcements/${id}`).set(boss)).status,
     ).toBe(204);
     expect(service.remove).toHaveBeenCalledWith(id);
+  });
+
+  it('modifie pour un administrateur, 400 si le corps est invalide', async () => {
+    const body = { title: 'Salut', body: 'Corrigée', startsAt: '2999-01-01T00:00:00Z' };
+    const url = `/admin/announcements/${id}`;
+    expect((await request(app.getHttpServer()).patch(url).set(boss).send(body)).status).toBe(204);
+    expect(service.update).toHaveBeenCalledWith(id, body);
+    expect((await request(app.getHttpServer()).patch(url).set(boss).send({})).status).toBe(400);
   });
 
   it('400 si le titre est vide, 400 si l’id n’est pas un uuid', async () => {
