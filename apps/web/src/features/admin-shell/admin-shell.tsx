@@ -1,23 +1,46 @@
 'use client';
 
-import { Button, cn, Skeleton } from '@newstart/ui';
-import { Eye, LayoutDashboard, Menu, Newspaper, X, type LucideIcon } from 'lucide-react';
+import { Button, cn, Sheet, SheetContent, SheetTitle, SheetTrigger, Skeleton } from '@newstart/ui';
+import {
+  Eye,
+  LayoutDashboard,
+  Menu,
+  Newspaper,
+  PanelLeft,
+  SunMoon,
+  type LucideIcon,
+} from 'lucide-react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
 import { rememberAppVisit } from '../../shared/auth/admin-home';
 import { ensureSession } from '../../shared/auth/session';
 import fr from '../../shared/i18n/fr.json';
+import { applyTheme, storeTheme } from '../../shared/theme';
 
 const t = fr.adminShell;
 
 type NavItem = { href: string; label: string; Icon: LucideIcon };
 
 /** Les entrées s'ajoutent ici au fil des tickets du sprint 7. */
-const NAV: NavItem[] = [
-  { href: '/admin', label: t.nav.home, Icon: LayoutDashboard },
-  { href: '/admin/statuses', label: t.nav.statuses, Icon: Newspaper },
+const NAV: { group: string; items: NavItem[] }[] = [
+  { group: t.groups.pilot, items: [{ href: '/admin', label: t.nav.home, Icon: LayoutDashboard }] },
+  {
+    group: t.groups.content,
+    items: [{ href: '/admin/statuses', label: t.nav.statuses, Icon: Newspaper }],
+  },
 ];
+
+const MENU_KEY = 'ns-admin-menu';
+
+const readMini = () => {
+  try {
+    return window.localStorage.getItem(MENU_KEY) === 'mini';
+  } catch {
+    return false;
+  }
+};
 
 type Access = 'loading' | 'admin' | 'denied';
 
@@ -35,36 +58,101 @@ async function loadAccess(token: string): Promise<Access> {
 const isCurrent = (pathname: string, href: string) =>
   href === '/admin' ? pathname === href : pathname.startsWith(href);
 
-function Nav({ pathname, onNavigate }: { pathname: string; onNavigate: () => void }) {
+function SideMenu({
+  pathname,
+  mini,
+  onNavigate,
+  onToggle,
+}: {
+  pathname: string;
+  mini: boolean;
+  onNavigate?: () => void;
+  onToggle?: () => void;
+}) {
+  const row = cn(
+    'flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium',
+    mini && 'justify-center px-0',
+  );
   return (
-    <nav aria-label={t.navLabel}>
-      <ul className="flex flex-col gap-1">
-        {NAV.map(({ href, label, Icon }) => {
-          const current = isCurrent(pathname, href);
-          return (
-            <li key={href}>
-              <Link
-                href={href}
-                onClick={onNavigate}
-                aria-current={current ? 'page' : undefined}
-                className={cn(
-                  'flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium',
-                  current ? 'bg-accent text-on-accent' : 'text-text-muted',
-                )}
-              >
-                <Icon aria-hidden="true" className="size-5" />
-                {label}
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-    </nav>
+    <div className="flex h-full min-h-0 flex-col gap-2">
+      <div className={cn('flex items-center gap-3', mini && 'justify-center')}>
+        {!mini && (
+          <>
+            <Image src="/logo-icon.svg" alt="" width={36} height={36} loading="eager" />
+            <p className="font-display text-lg leading-tight font-semibold">
+              {t.brand}
+              <span className="block font-sans text-xs text-text-muted">{t.subtitle}</span>
+            </p>
+          </>
+        )}
+        {onToggle && (
+          <Button
+            variant="ghost"
+            size="icon"
+            className={cn(!mini && 'ml-auto')}
+            aria-label={mini ? t.expandMenu : t.collapseMenu}
+            title={`${mini ? t.expandMenu : t.collapseMenu} (Ctrl+B)`}
+            onClick={onToggle}
+          >
+            <PanelLeft aria-hidden="true" />
+          </Button>
+        )}
+      </div>
+      <nav
+        aria-label={t.navLabel}
+        className="min-h-0 flex-1 overflow-y-auto [scrollbar-color:var(--color-line)_var(--color-surface-1)] [scrollbar-width:thin]"
+      >
+        {NAV.map(({ group, items }) => (
+          <div key={group}>
+            <p className={cn('px-3 pt-4 pb-1 text-xs text-text-muted', mini && 'sr-only')}>
+              {group}
+            </p>
+            <ul className={cn('flex flex-col gap-1', mini && 'mt-3')}>
+              {items.map(({ href, label, Icon }) => {
+                const current = isCurrent(pathname, href);
+                return (
+                  <li key={href}>
+                    <Link
+                      href={href}
+                      onClick={() => onNavigate?.()}
+                      title={mini ? label : undefined}
+                      aria-current={current ? 'page' : undefined}
+                      className={cn(row, current ? 'bg-accent text-on-accent' : 'text-text-muted')}
+                    >
+                      <Icon aria-hidden="true" className="size-5" />
+                      <span className={cn(mini && 'sr-only')}>{label}</span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ))}
+      </nav>
+      <Link
+        href="/chats"
+        title={t.viewApp}
+        className={cn(row, 'border-t border-line text-text-muted')}
+      >
+        <Eye aria-hidden="true" className="size-5" />
+        <span className={cn(mini && 'sr-only')}>{t.viewApp}</span>
+      </Link>
+    </div>
   );
 }
 
+function toggleTheme() {
+  const forced = document.documentElement.getAttribute('data-theme');
+  const dark = forced
+    ? forced === 'dark'
+    : window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const next = dark ? 'light' : 'dark';
+  applyTheme(next);
+  storeTheme(next, window.localStorage);
+}
+
 /**
- * Cadre de la console d'administration : barre latérale sur ordinateur, menu repliable sur mobile,
+ * Cadre de la console d'administration : barre latérale réductible sur ordinateur, tiroir sur mobile,
  * pas de barre du bas. La vraie barrière reste l'API (garde admin) ; ici on évite d'afficher la
  * console à un compte qui n'en a pas le droit.
  */
@@ -73,6 +161,28 @@ export function AdminShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const [access, setAccess] = useState<Access>('loading');
   const [open, setOpen] = useState(false);
+  // Le serveur n'affiche que le squelette : lire le stockage ici ne gêne pas l'hydratation.
+  const [mini, setMini] = useState(() => typeof window !== 'undefined' && readMini());
+
+  const toggleMini = () =>
+    setMini((value) => {
+      try {
+        window.localStorage.setItem(MENU_KEY, value ? 'full' : 'mini');
+      } catch {
+        // Stockage indisponible : le choix vaut pour cette visite.
+      }
+      return !value;
+    });
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== 'b') return;
+      event.preventDefault();
+      toggleMini();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
 
   useEffect(() => {
     void (async () => {
@@ -104,38 +214,43 @@ export function AdminShell({ children }: { children: ReactNode }) {
   }
 
   return (
-    <div className="min-h-dvh md:grid md:grid-cols-[16rem_1fr]">
-      <header className="flex items-center justify-between border-b border-line p-3 md:hidden">
-        <span className="font-display text-lg font-semibold">{t.title}</span>
-        <Button
-          variant="ghost"
-          size="icon"
-          aria-expanded={open}
-          aria-controls="admin-menu"
-          aria-label={open ? t.closeMenu : t.openMenu}
-          onClick={() => setOpen((o) => !o)}
-        >
-          {open ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
-        </Button>
-      </header>
+    <div className="min-h-dvh md:flex">
       <aside
-        id="admin-menu"
         className={cn(
-          'border-b border-line p-3 md:block md:min-h-dvh md:border-r md:border-b-0 md:p-4',
-          open ? 'block' : 'hidden',
+          'sticky top-0 hidden h-dvh shrink-0 border-r border-line bg-surface-1 p-3 transition-[width] motion-reduce:transition-none md:block',
+          mini ? 'w-[4.5rem]' : 'w-64',
         )}
       >
-        <p className="mb-4 hidden font-display text-lg font-semibold md:block">{t.title}</p>
-        <Nav pathname={pathname} onNavigate={() => setOpen(false)} />
-        <Link
-          href="/chats"
-          className="mt-4 flex min-h-11 items-center gap-3 px-3 text-sm text-text-muted"
-        >
-          <Eye aria-hidden="true" className="size-5" />
-          {t.viewApp}
-        </Link>
+        <SideMenu pathname={pathname} mini={mini} onToggle={toggleMini} />
       </aside>
-      <div className="min-w-0">{children}</div>
+      <div className="min-w-0 flex-1">
+        <header className="sticky top-0 z-30 flex items-center gap-2 border-b border-line bg-bg px-3 py-2">
+          <Sheet direction="left" open={open} onOpenChange={setOpen}>
+            <SheetTrigger asChild>
+              <Button variant="ghost" size="icon" className="md:hidden" aria-label={t.openMenu}>
+                <Menu aria-hidden="true" />
+              </Button>
+            </SheetTrigger>
+            <SheetContent
+              aria-describedby={undefined}
+              className="inset-y-0 right-auto w-72 max-w-[85vw] rounded-none p-3 [&>[aria-hidden]:first-child]:hidden"
+            >
+              <SheetTitle className="sr-only">{t.navLabel}</SheetTitle>
+              <SideMenu pathname={pathname} mini={false} onNavigate={() => setOpen(false)} />
+            </SheetContent>
+          </Sheet>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="ml-auto"
+            aria-label={t.theme}
+            onClick={toggleTheme}
+          >
+            <SunMoon aria-hidden="true" />
+          </Button>
+        </header>
+        {children}
+      </div>
     </div>
   );
 }

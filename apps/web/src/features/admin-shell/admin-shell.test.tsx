@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import fr from '../../shared/i18n/fr.json';
 
@@ -15,6 +15,12 @@ const meReturns = (role: string | null, ok = true) =>
   vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok, json: async () => ({ role }) }));
 
 beforeEach(() => {
+  localStorage.clear();
+  vi.stubGlobal('matchMedia', () => ({
+    matches: false,
+    addEventListener() {},
+    removeEventListener() {},
+  }));
   pathname = '/admin';
   ensureSession.mockResolvedValue({ accessToken: 'tok', user: { id: 'u1' } });
 });
@@ -22,6 +28,7 @@ afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
   vi.clearAllMocks();
+  document.documentElement.removeAttribute('data-theme');
 });
 
 describe('AdminShell', () => {
@@ -72,16 +79,41 @@ describe('AdminShell', () => {
     await waitFor(() => expect(replace).toHaveBeenCalledWith('/'));
   });
 
-  it('ouvre et ferme le menu sur mobile', async () => {
+  it('ouvre le tiroir sur mobile et le ferme après un choix', async () => {
     meReturns('ADMIN');
     render(<AdminShell>x</AdminShell>);
-    const toggle = await screen.findByRole('button', { name: t.openMenu });
-    expect(toggle.getAttribute('aria-expanded')).toBe('false');
-    fireEvent.click(toggle);
-    expect(screen.getByRole('button', { name: t.closeMenu }).getAttribute('aria-expanded')).toBe(
-      'true',
-    );
-    fireEvent.click(screen.getByRole('link', { name: t.nav.statuses }));
-    expect(screen.getByRole('button', { name: t.openMenu })).toBeTruthy();
+    fireEvent.click(await screen.findByRole('button', { name: t.openMenu }));
+    const drawer = await screen.findByRole('dialog');
+    fireEvent.click(within(drawer).getByRole('link', { name: t.nav.statuses }));
+    await waitFor(() => expect(drawer.getAttribute('data-state')).toBe('closed'));
+  });
+
+  it('réduit le menu, garde les noms des entrées et retient le choix', async () => {
+    meReturns('ADMIN');
+    render(<AdminShell>x</AdminShell>);
+    fireEvent.click(await screen.findByRole('button', { name: t.collapseMenu }));
+    expect(screen.getByRole('button', { name: t.expandMenu })).toBeTruthy();
+    expect(screen.getByRole('link', { name: t.nav.statuses })).toBeTruthy();
+    expect(localStorage.getItem('ns-admin-menu')).toBe('mini');
+  });
+
+  it('retrouve le menu réduit et le rouvre avec Ctrl+B', async () => {
+    localStorage.setItem('ns-admin-menu', 'mini');
+    meReturns('ADMIN');
+    render(<AdminShell>x</AdminShell>);
+    await screen.findByRole('button', { name: t.expandMenu });
+    fireEvent.keyDown(window, { key: 'b', ctrlKey: true });
+    expect(screen.getByRole('button', { name: t.collapseMenu })).toBeTruthy();
+    expect(localStorage.getItem('ns-admin-menu')).toBe('full');
+  });
+
+  it('bascule entre thème clair et sombre', async () => {
+    meReturns('ADMIN');
+    document.documentElement.setAttribute('data-theme', 'light');
+    render(<AdminShell>x</AdminShell>);
+    fireEvent.click(await screen.findByRole('button', { name: t.theme }));
+    expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
+    fireEvent.click(screen.getByRole('button', { name: t.theme }));
+    expect(document.documentElement.getAttribute('data-theme')).toBe('light');
   });
 });

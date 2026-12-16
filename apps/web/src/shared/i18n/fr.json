@@ -1151,12 +1151,20 @@
   "adminShell": {
     "title": "Console New Start",
     "navLabel": "Navigation de la console",
+    "brand": "New Start",
+    "subtitle": "Administration",
+    "groups": {
+      "pilot": "Pilotage",
+      "content": "Contenus"
+    },
     "nav": {
       "home": "Accueil",
       "statuses": "Statuts"
     },
     "openMenu": "Ouvrir le menu",
-    "closeMenu": "Fermer le menu",
+    "collapseMenu": "Réduire le menu",
+    "expandMenu": "Agrandir le menu",
+    "theme": "Changer de thème",
     "denied": "Réservé à l'équipe.",
     "viewApp": "Voir l’application",
     "backToApp": "Retour à l'appli",
