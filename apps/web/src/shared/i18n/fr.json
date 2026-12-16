@@ -1210,7 +1210,13 @@
     "viewApp": "Voir l’application",
     "backToApp": "Retour à l'appli",
     "home": {
-      "intro": "Les chiffres et les courbes arrivent bientôt."
+      "users": "Inscrits",
+      "activeToday": "Actifs aujourd’hui",
+      "messages": "Messages envoyés",
+      "episodes": "Épisodes terminés",
+      "since": "sur 7 jours",
+      "error": "Les chiffres ne sont pas arrivés.",
+      "retry": "Réessayer"
     }
   }
 }

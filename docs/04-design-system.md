@@ -23,6 +23,8 @@ Palette de base : `#CCFF00`, `#000000`, `#999999`, `#F2F2F2`. Les nuances de sur
 | `--color-accent-text`  | `#CCFF00` | `#000000` | Liens et mots mis en valeur                                                      |
 | `--color-danger`       | `#E5484D` | `#C8363B` | Texte d'erreur, bordure d'un champ en erreur (4,5:1 sur le fond de chaque thème) |
 | `--color-danger-solid` | `#C8363B` | `#C8363B` | Fond des boutons « Raccrocher » et suppressions, texte blanc dessus (5,19:1)     |
+| `--color-viz`          | `#CCFF00` | `#5B7A00` | Courbes et graphiques de la console                                              |
+| `--color-ok`           | `#8FE36B` | `#2F7A1F` | Hausse d’un chiffre                                                              |
 
 Règles :
 

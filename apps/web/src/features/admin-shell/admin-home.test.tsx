@@ -1,7 +1,9 @@
 import { cleanup, render, screen } from '@testing-library/react';
-import { afterEach, expect, it } from 'vitest';
+import { afterEach, expect, it, vi } from 'vitest';
 import fr from '../../shared/i18n/fr.json';
-import { AdminHome } from './admin-home';
+
+vi.mock('./admin-kpis', () => ({ AdminKpis: () => null }));
+const { AdminHome } = await import('./admin-home');
 
 afterEach(cleanup);
 
