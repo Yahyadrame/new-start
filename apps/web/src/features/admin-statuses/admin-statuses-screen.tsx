@@ -8,8 +8,6 @@ import {
   type StatusState,
 } from '@newstart/shared';
 import { Badge, Button, cn, Input, Skeleton } from '@newstart/ui';
-import { ArrowLeft } from 'lucide-react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
 import { ensureSession } from '../../shared/auth/session';
@@ -151,19 +149,10 @@ export function AdminStatusesScreen() {
   ];
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-5 px-4 pt-12 pb-28 lg:max-w-3xl lg:pb-10">
-      <header className="flex items-center gap-3">
-        <Link
-          href="/profile"
-          aria-label={t.back}
-          className="grid size-11 shrink-0 place-items-center rounded-full border border-line bg-surface-1 focus-visible:outline-2 focus-visible:outline-accent-text"
-        >
-          <ArrowLeft aria-hidden="true" className="size-5" />
-        </Link>
-        <h1 className="font-display text-[24px] leading-tight font-bold tracking-[-0.02em]">
-          {t.title}
-        </h1>
-      </header>
+    <main className="mx-auto flex w-full max-w-3xl flex-col gap-5 px-4 py-6 md:py-8">
+      <h1 className="font-display text-[24px] leading-tight font-bold tracking-[-0.02em]">
+        {t.title}
+      </h1>
 
       {notice && (
         <p

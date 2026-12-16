@@ -88,6 +88,12 @@ const open = async () => {
 };
 
 describe('AdminStatusesScreen, chargement', () => {
+  it('laisse la navigation au cadre de la console : un titre, pas de retour', () => {
+    render(<AdminStatusesScreen />);
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(t.title);
+    expect(screen.queryByRole('link')).toBeNull();
+  });
+
   it('renvoie à l’accueil sans session', async () => {
     ensureSession.mockResolvedValue(null);
     render(<AdminStatusesScreen />);

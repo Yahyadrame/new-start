@@ -848,7 +848,6 @@
   },
   "adminStatuses": {
     "title": "Banque de statuts",
-    "back": "Retour au profil",
     "profileRow": {
       "title": "Administration",
       "hint": "Banque de statuts, import et journal"
