@@ -90,10 +90,17 @@ const tab = (name: string) => screen.getByRole('tab', { name });
 const goToTab = (name: string) => fireEvent.mouseDown(tab(name), { button: 0 });
 
 describe('AdminStatusesScreen, chargement', () => {
-  it('laisse la navigation au cadre de la console : un titre, pas de retour', () => {
+  it('laisse le titre et la navigation au cadre de la console', () => {
     render(<AdminStatusesScreen />);
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(t.title);
+    expect(screen.queryByRole('heading', { level: 1 })).toBeNull();
     expect(screen.queryByRole('link')).toBeNull();
+  });
+
+  it('ouvre l’onglet « Ajouter » depuis un raccourci', async () => {
+    window.history.replaceState(null, '', '?tab=add');
+    render(<AdminStatusesScreen />);
+    expect(await screen.findByLabelText(t.import.label)).toBeTruthy();
+    window.history.replaceState(null, '', '/');
   });
 
   it('renvoie à l’accueil sans session', async () => {

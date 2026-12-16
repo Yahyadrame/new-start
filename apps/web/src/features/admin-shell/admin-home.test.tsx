@@ -5,10 +5,13 @@ import { AdminHome } from './admin-home';
 
 afterEach(cleanup);
 
-it("affiche l'accueil avec un lien vers les statuts", () => {
+it('propose les trois raccourcis de la maquette', () => {
   render(<AdminHome />);
-  expect(screen.getByRole('heading', { name: fr.adminShell.home.title })).toBeTruthy();
-  expect(screen.getByRole('link', { name: fr.adminShell.home.statuses }).getAttribute('href')).toBe(
-    '/admin/statuses',
+  const t = fr.adminShell.actions;
+  expect(screen.getByRole('link', { name: t.newAnnouncement }).getAttribute('href')).toBe(
+    '/admin/announcements',
   );
+  for (const name of [t.importStatuses, t.generate]) {
+    expect(screen.getByRole('link', { name }).getAttribute('href')).toBe('/admin/statuses?tab=add');
+  }
 });

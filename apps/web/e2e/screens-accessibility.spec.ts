@@ -18,8 +18,8 @@ async function expectAccessible(page: Page) {
 for (const [path, heading] of [
   ['/chats', 'Discussions'],
   ['/statuses', 'Statuts'],
-  ['/admin', 'Console'],
-  ['/admin/statuses', 'Banque de statuts'],
+  ['/admin', 'Tableau de bord'],
+  ['/admin/statuses', 'Statuts'],
   ['/admin/announcements', 'Annonces'],
   ['/explore', 'Explorer'],
   ['/progress', 'Progrès'],
@@ -37,7 +37,7 @@ for (const [path, heading] of [
   ['/profile/level', 'Touche la bonne image'],
   ['/profile/notifications', 'Notifications et rappels'],
 ] as const) {
-  test(`l'écran ${heading} est accessible`, async ({ page }) => {
+  test(`l'écran ${heading} (${path}) est accessible`, async ({ page }) => {
     await signedIn(page, path.startsWith('/admin') ? 'ADMIN' : 'USER');
     await page.goto(path);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();

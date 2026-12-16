@@ -1158,17 +1158,30 @@
   "adminShell": {
     "title": "Console New Start",
     "navLabel": "Navigation de la console",
-    "brand": "New Start",
+    "brand": "new start",
     "subtitle": "Administration",
     "groups": {
       "pilot": "Pilotage",
       "content": "Contenus"
     },
     "nav": {
-      "home": "Accueil",
+      "home": "Tableau de bord",
       "statuses": "Statuts",
       "announcements": "Annonces"
     },
+    "create": "Créer",
+    "search": {
+      "button": "Rechercher",
+      "label": "Recherche rapide",
+      "placeholder": "Aller à une page ou créer",
+      "empty": "Aucun résultat."
+    },
+    "actions": {
+      "newAnnouncement": "Nouvelle annonce",
+      "importStatuses": "Importer des statuts",
+      "generate": "Générer avec l’IA"
+    },
+    "me": { "name": "Admin", "role": "Administrateur" },
     "openMenu": "Ouvrir le menu",
     "collapseMenu": "Réduire le menu",
     "expandMenu": "Agrandir le menu",
@@ -1177,9 +1190,7 @@
     "viewApp": "Voir l’application",
     "backToApp": "Retour à l'appli",
     "home": {
-      "title": "Console",
-      "intro": "Les tableaux de bord arrivent bientôt. Pour l'instant, tu peux gérer la banque de statuts.",
-      "statuses": "Gérer les statuts"
+      "intro": "Les chiffres et les courbes arrivent bientôt."
     }
   }
 }

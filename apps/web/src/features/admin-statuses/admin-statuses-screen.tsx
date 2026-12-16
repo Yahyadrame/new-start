@@ -58,7 +58,10 @@ type Notice = { ok: boolean; text: string };
 /** Gestion de la banque de statuts, en onglets : listes par état, ajout, journal. Réservée à l'équipe. */
 export function AdminStatusesScreen() {
   const router = useRouter();
-  const [tab, setTab] = useState<Tab>('DRAFT');
+  // Les raccourcis de la console arrivent avec « ?tab=add ».
+  const [tab, setTab] = useState<Tab>(() =>
+    typeof window !== 'undefined' && window.location.search === '?tab=add' ? 'add' : 'DRAFT',
+  );
   const [filter, setFilter] = useState<StatusState>('DRAFT');
   const [input, setInput] = useState('');
   const [q, setQ] = useState('');
@@ -161,11 +164,7 @@ export function AdminStatusesScreen() {
 
   const pages = data ? Math.max(1, Math.ceil(data.total / ADMIN_PAGE_SIZE)) : 1;
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-col gap-5 px-4 py-6 md:py-8">
-      <h1 className="font-display text-[24px] leading-tight font-bold tracking-[-0.02em]">
-        {t.title}
-      </h1>
-
+    <main className="mx-auto flex w-full max-w-3xl flex-col gap-5 px-3.5 pb-12 md:px-6">
       {notice && (
         <p
           role={notice.ok ? 'status' : 'alert'}

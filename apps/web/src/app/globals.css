@@ -54,3 +54,26 @@ body {
     padding-left: 72px !important;
   }
 }
+
+/* Console d'administration : les fonds de la maquette (fond gris, cartes blanches).
+   « :has » couvre aussi les fenêtres affichées hors du cadre (recherche, tiroir). */
+:root:has(.admin-console) {
+  --color-bg: #f6f6f4;
+  --color-surface-1: #ffffff;
+  --color-surface-2: #ececea;
+  --color-line: #e3e3e0;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']):has(.admin-console) {
+    --color-bg: #000000;
+    --color-surface-1: #111111;
+    --color-surface-2: #1f1f1f;
+    --color-line: #262626;
+  }
+}
+:root[data-theme='dark']:has(.admin-console) {
+  --color-bg: #000000;
+  --color-surface-1: #111111;
+  --color-surface-2: #1f1f1f;
+  --color-line: #262626;
+}
