@@ -97,7 +97,9 @@ export class AdminStatsService {
     return {
       d1,
       d7,
-      weeks: [...weeks].sort().map(([week, totals]) => ({ week, ...totals })),
+      weeks: [...weeks]
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([week, totals]) => ({ week, ...totals })),
     };
   }
 
