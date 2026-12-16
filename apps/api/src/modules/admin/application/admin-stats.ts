@@ -1,4 +1,9 @@
-import type { AdminStatsDay, AdminStatsOverview } from '@newstart/shared';
+import type {
+  AdminStatsBreakdown,
+  AdminStatsDay,
+  AdminStatsOverview,
+  AdminStatsRetention,
+} from '@newstart/shared';
 import { localDay } from '../../../shared/progress/streak.js';
 
 export const ADMIN_STATS_STORE = Symbol('ADMIN_STATS_STORE');
@@ -8,7 +13,10 @@ export interface AdminStatsStore {
   totalUsers(): Promise<number>;
   activeSince(from: Date): Promise<number>;
   signups(from: Date): Promise<Date[]>;
-  activity(from: Date): Promise<{ day: Date; active: number; messages: number }[]>;
+  activity(from: Date): Promise<{ day: Date; active: number; messages: number; games: number }[]>;
+  /** Les inscrits depuis `from` et leurs jours d'activité, sans rien qui les identifie. */
+  cohort(from: Date): Promise<{ createdAt: Date; timezone: string; days: Date[] }[]>;
+  breakdown(): Promise<Omit<AdminStatsBreakdown, 'ages'> & { birthYears: Record<string, number> }>;
   episodes(from: Date): Promise<{ day: Date; count: number }[]>;
 }
 
@@ -42,20 +50,73 @@ export class AdminStatsService {
     const series = new Map<string, AdminStatsDay>();
     for (let i = 0; i < days; i++) {
       const day = key(new Date(from.getTime() + i * 86_400_000));
-      series.set(day, { day, signups: 0, active: 0, messages: 0, episodes: 0 });
+      series.set(day, { day, signups: 0, active: 0, messages: 0, games: 0, episodes: 0 });
     }
     for (const createdAt of signups) {
       const row = series.get(key(createdAt));
       if (row) row.signups++;
     }
-    for (const { day, active, messages } of activity) {
+    for (const { day, ...counts } of activity) {
       const row = series.get(key(day));
-      if (row) Object.assign(row, { active, messages });
+      if (row) Object.assign(row, counts);
     }
     for (const { day, count } of episodes) {
       const row = series.get(key(day));
       if (row) row.episodes = count;
     }
     return [...series.values()];
+  }
+
+  /**
+   * Retour à J1 et J7 : une action exactement N jours après le jour d'inscription.
+   * Seuls les jours terminés (UTC) comptent, sinon le taux du jour serait toujours bas.
+   */
+  async retention(days: number, now = new Date()): Promise<AdminStatsRetention> {
+    const people = await this.store.cohort(firstDay(days, now));
+    const today = key(now);
+    const d1 = { users: 0, returned: 0 };
+    const d7 = { users: 0, returned: 0 };
+    const weeks = new Map<string, { users: number; returned: number }>();
+    for (const { createdAt, timezone, days: activeDays } of people) {
+      const signup = Date.parse(`${localDay(createdAt, timezone)}T00:00:00Z`);
+      const active = new Set(activeDays.map(key));
+      const count = (n: number, ...totals: { users: number; returned: number }[]) => {
+        const target = key(new Date(signup + n * 86_400_000));
+        if (target >= today) return;
+        for (const total of totals) {
+          total.users++;
+          if (active.has(target)) total.returned++;
+        }
+      };
+      count(1, d1);
+      const monday = key(new Date(signup - ((new Date(signup).getUTCDay() + 6) % 7) * 86_400_000));
+      const week = weeks.get(monday) ?? { users: 0, returned: 0 };
+      count(7, d7, week);
+      if (week.users) weeks.set(monday, week);
+    }
+    return {
+      d1,
+      d7,
+      weeks: [...weeks].sort().map(([week, totals]) => ({ week, ...totals })),
+    };
+  }
+
+  async breakdown(now = new Date()): Promise<AdminStatsBreakdown> {
+    const { birthYears, ...rest } = await this.store.breakdown();
+    const ages = { '18-': 0, '19-25': 0, '26-35': 0, '36+': 0, unknown: 0 };
+    for (const [year, count] of Object.entries(birthYears)) {
+      const age = now.getUTCFullYear() - Number(year);
+      const range = !year
+        ? 'unknown'
+        : age <= 18
+          ? '18-'
+          : age <= 25
+            ? '19-25'
+            : age <= 35
+              ? '26-35'
+              : '36+';
+      ages[range] += count;
+    }
+    return { ...rest, ages };
   }
 }

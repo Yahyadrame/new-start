@@ -20,4 +20,14 @@ export class AdminStatsController {
   daily(@Query() query: unknown) {
     return this.stats.daily(parseBody(adminStatsQuery, query).days);
   }
+
+  @Get('retention')
+  retention(@Query() query: unknown) {
+    return this.stats.retention(parseBody(adminStatsQuery, query).days);
+  }
+
+  @Get('breakdown')
+  breakdown() {
+    return this.stats.breakdown();
+  }
 }
