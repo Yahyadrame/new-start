@@ -96,6 +96,8 @@ model User {
   episodes          EpisodeProgress[]
   statusViews       StatusView[]
   adminLogs         AdminLog[]
+
+  @@index([createdAt])
 }
 
 model AuthIdentity {
@@ -365,6 +367,7 @@ model DailyActivity {
   user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, day])
+  @@index([day])
 }
 
 /// Épisode de la série terminé ; `completedDay` (jour local) décide de l'ouverture du suivant.
@@ -378,6 +381,7 @@ model EpisodeProgress {
   user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, episodeId])
+  @@index([completedDay])
 }
 
 /// Journal des notifications : un rappel par personne et par jour au plus (clé unique), et liste de l'écran Notifications.
