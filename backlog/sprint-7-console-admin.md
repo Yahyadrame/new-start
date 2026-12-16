@@ -82,3 +82,12 @@ Ordre : A, puis B et D (en parallèle possible), puis C, E, F. 28 PR.
 ### NS-713 Revenus (M)
 - [ ] Offres en lecture avec « Paiement désactivé », puis chiffre d'affaires par devise, abonnés, échecs, remboursements.
 - PR1 : offres. PR2 : chiffre d'affaires, après NS-508.
+
+## G. Rangement et tableau de bord (demande du 16/12)
+
+### NS-715 Une console rangée, comme un vrai tableau de bord (L)
+Maquette validée par le porteur le 16/12 (menu repliable, cartes, courbes, onglets).
+- [ ] Cadre : logo, menu par groupes, réductible (Ctrl+B) et retenu ; tiroir sur mobile ; thème clair ou sombre.
+- [ ] Statuts en onglets, annonces sur leur page.
+- [ ] Tableau de bord avec les vrais chiffres et les courbes (Recharts), après NS-704.
+- PR1 : cadre. PR2 : statuts et annonces. PR3 : tableau de bord.
