@@ -4,7 +4,8 @@ import fr from '../../shared/i18n/fr.json';
 
 const replace = vi.fn();
 const ensureSession = vi.fn();
-const router = { replace };
+const push = vi.fn();
+const router = { replace, push };
 let pathname = '/admin';
 vi.mock('next/navigation', () => ({ useRouter: () => router, usePathname: () => pathname }));
 vi.mock('../../shared/auth/session', () => ({ ensureSession }));
@@ -116,5 +117,53 @@ describe('AdminShell', () => {
     expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
     fireEvent.click(screen.getByRole('button', { name: t.theme }));
     expect(document.documentElement.getAttribute('data-theme')).toBe('light');
+  });
+
+  it('porte le titre de la page et le nombre de statuts à relire', async () => {
+    pathname = '/admin/statuses';
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) => ({
+        ok: true,
+        json: async () => (url === '/api/me' ? { role: 'ADMIN' } : { counts: { DRAFT: 12 } }),
+      })),
+    );
+    render(<AdminShell>x</AdminShell>);
+    expect((await screen.findByRole('heading', { level: 1 })).textContent).toBe(t.nav.statuses);
+    expect(await screen.findByText('12')).toBeTruthy();
+  });
+
+  it('ouvre la recherche rapide avec Ctrl K et mène à la page choisie', async () => {
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      },
+    );
+    Element.prototype.scrollIntoView = vi.fn();
+    meReturns('ADMIN');
+    render(<AdminShell>x</AdminShell>);
+    await screen.findByText('x');
+    fireEvent.keyDown(window, { key: 'k', ctrlKey: true });
+    const dialog = await screen.findByRole('dialog');
+    fireEvent.click(within(dialog).getByText(t.actions.newAnnouncement));
+    expect(push).toHaveBeenCalledWith('/admin/announcements');
+  });
+
+  it('ouvre la recherche avec « Créer »', async () => {
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      },
+    );
+    meReturns('ADMIN');
+    render(<AdminShell>x</AdminShell>);
+    fireEvent.click(await screen.findByRole('button', { name: t.create }));
+    expect(await screen.findByRole('dialog')).toBeTruthy();
   });
 });

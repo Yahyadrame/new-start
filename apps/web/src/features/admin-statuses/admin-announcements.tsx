@@ -61,10 +61,7 @@ export function AdminAnnouncements() {
 
   const now = Date.now();
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-col gap-3 px-4 py-6 md:py-8">
-      <h1 className="font-display text-[24px] leading-tight font-bold tracking-[-0.02em]">
-        {t.title}
-      </h1>
+    <main className="mx-auto flex w-full max-w-3xl flex-col gap-3 px-3.5 pb-12 md:px-6">
       <p className="text-sm text-text-muted">{t.hint}</p>
       <form onSubmit={submit} className="flex flex-col gap-3 rounded-3xl border border-line p-4">
         <label className="flex flex-col gap-1 text-sm font-medium">

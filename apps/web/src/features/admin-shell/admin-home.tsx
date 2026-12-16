@@ -1,17 +1,23 @@
+import { Button } from '@newstart/ui';
 import Link from 'next/link';
 import fr from '../../shared/i18n/fr.json';
+import { QUICK_ACTIONS } from './actions';
 
-const t = fr.adminShell.home;
-
-/** Accueil de la console. Les tableaux de bord arrivent avec NS-705 : rien d'inventé d'ici là. */
+/** Tableau de bord. Les chiffres et les courbes arrivent avec NS-704 : rien d'inventé d'ici là. */
 export function AdminHome() {
   return (
-    <main className="p-6">
-      <h1 className="font-display text-2xl font-semibold">{t.title}</h1>
-      <p className="mt-2 text-text-muted">{t.intro}</p>
-      <Link href="/admin/statuses" className="mt-4 inline-flex min-h-11 items-center underline">
-        {t.statuses}
-      </Link>
+    <main className="px-3.5 pb-12 md:px-6">
+      <div className="flex flex-wrap gap-2.5">
+        {QUICK_ACTIONS.map(({ href, label, Icon }, i) => (
+          <Button key={label} asChild variant={i === 0 ? 'primary' : 'outline'}>
+            <Link href={href} className="gap-2">
+              <Icon aria-hidden="true" className="size-5" />
+              {label}
+            </Link>
+          </Button>
+        ))}
+      </div>
+      <p className="mt-4 text-text-muted">{fr.adminShell.home.intro}</p>
     </main>
   );
 }
