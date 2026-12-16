@@ -22,6 +22,19 @@ export async function createAnnouncement(
   return (await res.json()) as AnnouncementItem;
 }
 
+export async function updateAnnouncement(
+  token: string,
+  id: string,
+  input: AnnouncementInput,
+): Promise<void> {
+  const res = await fetch(`/api/admin/announcements/${id}`, {
+    method: 'PATCH',
+    headers: { ...auth(token), ...json },
+    body: JSON.stringify(input),
+  });
+  if (!res.ok) throw new Error(`announcements ${res.status}`);
+}
+
 export async function deleteAnnouncement(token: string, id: string): Promise<void> {
   const res = await fetch(`/api/admin/announcements/${id}`, {
     method: 'DELETE',

@@ -7,6 +7,7 @@ const api = {
   fetchAdminAnnouncements: vi.fn(),
   createAnnouncement: vi.fn(),
   deleteAnnouncement: vi.fn(),
+  updateAnnouncement: vi.fn(),
 };
 vi.mock('../../shared/auth/session', () => ({ ensureSession }));
 vi.mock('./admin-announcements-api', () => api);
@@ -21,83 +22,102 @@ const live = {
   endsAt: null,
 };
 const dated = { ...live, id: 'a2', title: 'Soldes', endsAt: '2999-01-01T00:00:00Z' };
+const later = { ...live, id: 'a4', title: 'Bonne année', startsAt: '2999-01-01T12:00:00Z' };
 const over = { ...live, id: 'a3', title: 'Ancienne', endsAt: '2020-01-01T00:00:00Z' };
 
 beforeEach(() => {
   vi.clearAllMocks();
   ensureSession.mockResolvedValue({ accessToken: 'tok' });
-  api.fetchAdminAnnouncements.mockResolvedValue([live, dated, over]);
+  api.fetchAdminAnnouncements.mockResolvedValue([live, dated, later, over]);
+  api.updateAnnouncement.mockResolvedValue(undefined);
   api.createAnnouncement.mockResolvedValue(live);
   api.deleteAnnouncement.mockResolvedValue(undefined);
 });
 afterEach(cleanup);
 
+const click = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
+const fill = (label: string, value: string) =>
+  fireEvent.change(screen.getByLabelText(label), { target: { value } });
+const tab = (name: string) => fireEvent.mouseDown(screen.getByRole('tab', { name }), { button: 0 });
+const mount = async () => {
+  render(<AdminAnnouncements />);
+  await screen.findByText('Nouvelle série');
+};
+
 describe('AdminAnnouncements', () => {
-  it('liste les annonces avec leur période', async () => {
-    render(<AdminAnnouncements />);
-    expect(await screen.findByText('Nouvelle série')).toBeTruthy();
+  it('range les annonces en cours, programmées et terminées', async () => {
+    await mount();
     expect(screen.getByText(t.noEnd)).toBeTruthy();
-    expect(screen.getByText(t.ended)).toBeTruthy();
-    expect(screen.getByText(/Jusqu'au/)).toBeTruthy();
+    expect(screen.getByText(/Jusqu'au 1(er)? janvier/)).toBeTruthy();
+    expect(screen.queryByText('Ancienne')).toBeNull();
+    tab(t.tabs.planned);
+    expect(screen.getByText(/À partir du 1(er)? janvier/)).toBeTruthy();
+    expect(screen.getByText(t.chips.planned)).toBeTruthy();
+    tab(t.tabs.over);
+    expect(screen.getByText(/Terminée le 1(er)? janvier/)).toBeTruthy();
   });
 
-  it('indique quand il n’y en a aucune', async () => {
+  it('indique quand un onglet est vide', async () => {
     api.fetchAdminAnnouncements.mockResolvedValue([]);
     render(<AdminAnnouncements />);
-    expect(await screen.findByText(t.empty)).toBeTruthy();
+    expect(await screen.findByText(t.empty.live)).toBeTruthy();
   });
 
-  it('publie, vide le formulaire et recharge', async () => {
-    render(<AdminAnnouncements />);
-    await screen.findByText('Nouvelle série');
-    fireEvent.change(screen.getByLabelText(t.titleLabel), { target: { value: 'Salut' } });
-    fireEvent.change(screen.getByLabelText(t.bodyLabel), { target: { value: 'Un message' } });
-    fireEvent.change(screen.getByLabelText(t.endsLabel), { target: { value: '2999-01-01T10:00' } });
-    fireEvent.click(screen.getByRole('button', { name: t.publish }));
-    await waitFor(() => expect(api.createAnnouncement).toHaveBeenCalled());
-    const [token, input] = api.createAnnouncement.mock.calls[0] as [
-      string,
-      Record<string, unknown>,
-    ];
-    expect(token).toBe('tok');
-    expect(input).toMatchObject({ title: 'Salut', body: 'Un message' });
-    expect(String(input.endsAt)).toMatch(/^2999-01-01T/);
-    await waitFor(() => expect(api.fetchAdminAnnouncements).toHaveBeenCalledTimes(2));
-    expect((screen.getByLabelText(t.titleLabel) as HTMLInputElement).value).toBe('');
-  });
-
-  it('envoie une fin nulle quand le champ est vide', async () => {
-    render(<AdminAnnouncements />);
-    await screen.findByText('Nouvelle série');
-    fireEvent.change(screen.getByLabelText(t.titleLabel), { target: { value: 'A' } });
-    fireEvent.change(screen.getByLabelText(t.bodyLabel), { target: { value: 'B' } });
-    fireEvent.click(screen.getByRole('button', { name: t.publish }));
+  it('publie tout de suite, ferme la fenêtre et recharge', async () => {
+    await mount();
+    click(t.create);
+    fill(t.titleLabel, 'Salut');
+    fill(t.bodyLabel, 'Un message');
+    click(t.publish);
     await waitFor(() =>
       expect(api.createAnnouncement).toHaveBeenCalledWith('tok', {
-        title: 'A',
-        body: 'B',
+        title: 'Salut',
+        body: 'Un message',
+        startsAt: null,
         endsAt: null,
       }),
     );
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(api.fetchAdminAnnouncements).toHaveBeenCalledTimes(2);
   });
 
-  it('supprime une annonce puis recharge', async () => {
-    render(<AdminAnnouncements />);
-    await screen.findByText('Soldes');
-    fireEvent.click(screen.getByRole('button', { name: t.removeFor.replace('{title}', 'Soldes') }));
+  it('modifie une annonce avec ses valeurs déjà remplies', async () => {
+    await mount();
+    click(t.editFor.replace('{title}', 'Soldes'));
+    expect((screen.getByLabelText(t.titleLabel) as HTMLInputElement).value).toBe('Soldes');
+    fill(t.endsLabel, '2999-02-01T10:00');
+    click(t.save);
+    await waitFor(() => expect(api.updateAnnouncement).toHaveBeenCalled());
+    const [token, id, input] = api.updateAnnouncement.mock.calls[0] as [
+      string,
+      string,
+      Record<string, string>,
+    ];
+    expect([token, id]).toEqual(['tok', 'a2']);
+    expect(input.startsAt).toBe('2026-12-01T00:00:00.000Z');
+    expect(input.endsAt).toMatch(/^2999-02-01T/);
+  });
+
+  it('supprime depuis la fenêtre de modification', async () => {
+    await mount();
+    click(t.editFor.replace('{title}', 'Soldes'));
+    click(t.removeFor.replace('{title}', 'Soldes'));
     await waitFor(() => expect(api.deleteAnnouncement).toHaveBeenCalledWith('tok', 'a2'));
-    await waitFor(() => expect(api.fetchAdminAnnouncements).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   });
 
-  it('montre une erreur quand l’enregistrement échoue, ou quand le chargement échoue', async () => {
+  it('garde la saisie et montre l’erreur quand l’enregistrement échoue', async () => {
     api.createAnnouncement.mockRejectedValue(new Error('400'));
-    render(<AdminAnnouncements />);
-    await screen.findByText('Nouvelle série');
-    fireEvent.change(screen.getByLabelText(t.titleLabel), { target: { value: 'A' } });
-    fireEvent.change(screen.getByLabelText(t.bodyLabel), { target: { value: 'B' } });
-    fireEvent.click(screen.getByRole('button', { name: t.publish }));
+    await mount();
+    click(t.create);
+    fill(t.titleLabel, 'A');
+    fill(t.bodyLabel, 'B');
+    click(t.publish);
     expect((await screen.findByRole('alert')).textContent).toBe(t.saveError);
-    cleanup();
+    expect((screen.getByLabelText(t.titleLabel) as HTMLInputElement).value).toBe('A');
+  });
+
+  it('montre une erreur quand le chargement échoue', async () => {
     api.fetchAdminAnnouncements.mockRejectedValue(new Error('500'));
     render(<AdminAnnouncements />);
     expect((await screen.findByRole('alert')).textContent).toBe(t.loadError);
