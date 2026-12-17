@@ -32,6 +32,8 @@ it("montre la page de pause quand l'API l'annonce", async () => {
   await settle();
   expect(screen.queryByText('contenu')).toBeNull();
   expect(screen.getByText(fr.maintenance.title)).toBeTruthy();
+  expect(screen.getByText(fr.maintenance.hint)).toBeTruthy();
+  expect(screen.getByAltText(fr.maintenance.logoAlt)).toBeTruthy();
 });
 
 it('laisse la console ouverte pendant la pause', async () => {
