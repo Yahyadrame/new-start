@@ -3,6 +3,7 @@
 import { cn } from '@newstart/ui';
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
+import { AnnouncementBanner } from '../../features/announcement-banner';
 import { ChatsScreen } from '../../features/chats';
 
 /**
@@ -20,6 +21,7 @@ export default function ChatsLayout({ children }: { children: ReactNode }) {
           inConversation && 'hidden',
         )}
       >
+        <AnnouncementBanner />
         <ChatsScreen />
       </div>
       <div className={cn(!inConversation && 'hidden lg:block')}>{children}</div>

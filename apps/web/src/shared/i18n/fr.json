@@ -1006,6 +1006,10 @@
     "bellUnreadOne": "Notifications, 1 non lue",
     "bellUnreadMany": "Notifications, {count} non lues"
   },
+  "announcementBanner": {
+    "label": "Annonce de l'équipe",
+    "close": "Fermer l'annonce"
+  },
   "offline": {
     "title": "Pas de connexion.",
     "hint": "Certaines pages ne se chargeront pas.",
