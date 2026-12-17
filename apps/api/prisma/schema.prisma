@@ -510,6 +510,7 @@ model Announcement {
   channels    String[]           @default(["status"]) // status, banner, notification (NS-710)
   buttonLabel String? // bouton facultatif : libellé
   buttonPath  String? // et chemin interne, toujours avec / au début
+  notifiedAt  DateTime? // envoi des notifications fait (une seule fois), voir NS-710
   createdAt   DateTime           @default(now())
   updatedAt   DateTime           @updatedAt
   views       AnnouncementView[]

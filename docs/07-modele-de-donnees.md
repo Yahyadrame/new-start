@@ -269,4 +269,4 @@ model UsageCounter {
 - `StatusPost` : le contenu choisi pour un contact, un jour et un niveau (un seul par triplet).
 - `StatusView` : les statuts déjà vus par une personne, effacés avec son compte.
 - `Announcement` : nos annonces, avec leur période. Elles forment aussi le fil du compte officiel (NS-714) ; `User.announcementsReadAt` garde la dernière ouverture du fil.
-- `AnnouncementView` : une ligne par personne et par annonce vue (clé unique), pour compter les vues sans doublon (NS-710). `Announcement.channels` dit où elle paraît (`status`, `banner`, `notification`) ; `buttonLabel` et `buttonPath` forment le bouton facultatif, vers une page de l’appli.
+- `AnnouncementView` : une ligne par personne et par annonce vue (clé unique), pour compter les vues sans doublon (NS-710). `Announcement.channels` dit où elle paraît (`status`, `banner`, `notification`) ; `buttonLabel` et `buttonPath` forment le bouton facultatif, vers une page de l’appli. `notifiedAt` marque l'envoi des notifications, fait une seule fois par le minuteur des rappels ; chaque envoi écrit une ligne `NotificationLog` de type `announcement` (clé unique par personne et par annonce).
