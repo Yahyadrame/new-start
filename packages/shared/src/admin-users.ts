@@ -21,4 +21,18 @@ export type AdminUserItem = {
   createdAt: string;
 };
 
+/** `GET /admin/users/:id` : le profil et l'activité des 30 derniers jours, sans aucun contenu de message. */
+export type AdminUserProfile = AdminUserItem & {
+  goal: string;
+  locale: string;
+  countryCode: string | null;
+  ageBracket: '18-' | '19-25' | '26-35' | '36+' | 'unknown';
+  xp: number;
+  streakDays: number;
+  consents: { voice: boolean; photo: boolean; sms: boolean };
+  paused: boolean;
+  /** Un objet par jour d'activité, du plus ancien au plus récent. */
+  days: { day: string; messages: number; games: number; spokenSeconds: number }[];
+};
+
 export type AdminUsersPage = { items: AdminUserItem[]; nextCursor: string | null; total: number };

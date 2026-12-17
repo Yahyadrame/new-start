@@ -32,6 +32,30 @@ export class PrismaAdminUsersStore implements AdminUsersStore {
     });
   }
 
+  profile(id: string, since: Date) {
+    return this.db.user.findUnique({
+      where: { id },
+      select: {
+        ...select,
+        goal: true,
+        locale: true,
+        countryCode: true,
+        birthYear: true,
+        xp: true,
+        streakDays: true,
+        voiceConsentAt: true,
+        photoConsentAt: true,
+        smsOptIn: true,
+        pausedUntil: true,
+        activities: {
+          where: { day: { gte: since } },
+          orderBy: { day: 'asc' },
+          select: { day: true, messagesSent: true, gamesPlayed: true, spokenSeconds: true },
+        },
+      },
+    });
+  }
+
   count() {
     return this.db.user.count();
   }

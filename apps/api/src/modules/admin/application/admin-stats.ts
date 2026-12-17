@@ -4,6 +4,7 @@ import type {
   AdminStatsOverview,
   AdminStatsRetention,
 } from '@newstart/shared';
+import { ageBracket } from './age-bracket.js';
 import { localDay } from '../../../shared/progress/streak.js';
 
 export const ADMIN_STATS_STORE = Symbol('ADMIN_STATS_STORE');
@@ -105,19 +106,15 @@ export class AdminStatsService {
 
   async breakdown(now = new Date()): Promise<AdminStatsBreakdown> {
     const { birthYears, ...rest } = await this.store.breakdown();
-    const ages = { '18-': 0, '19-25': 0, '26-35': 0, '36+': 0, unknown: 0 };
+    const ages: AdminStatsBreakdown['ages'] = {
+      '18-': 0,
+      '19-25': 0,
+      '26-35': 0,
+      '36+': 0,
+      unknown: 0,
+    };
     for (const [year, count] of Object.entries(birthYears)) {
-      const age = now.getUTCFullYear() - Number(year);
-      const range = !year
-        ? 'unknown'
-        : age <= 18
-          ? '18-'
-          : age <= 25
-            ? '19-25'
-            : age <= 35
-              ? '26-35'
-              : '36+';
-      ages[range] += count;
+      ages[ageBracket(year ? Number(year) : null, now)] += count;
     }
     return { ...rest, ages };
   }

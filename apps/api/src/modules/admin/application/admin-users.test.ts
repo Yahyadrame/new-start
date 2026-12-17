@@ -14,6 +14,7 @@ const make = (rows: UserRow[]) => {
     list: vi.fn().mockResolvedValue(rows),
     find: vi.fn().mockResolvedValue(rows),
     count: vi.fn().mockResolvedValue(99),
+    profile: vi.fn().mockResolvedValue(null),
   } satisfies AdminUsersStore;
   return { store, service: new AdminUsersService(store) };
 };
@@ -60,5 +61,46 @@ describe('AdminUsersService', () => {
     await service.list({ q: '+221 77 123 45 67' });
     expect(store.find.mock.calls).toEqual([['awa@example.test'], ['+221771234567']]);
     expect(store.list).not.toHaveBeenCalled();
+  });
+});
+
+describe('AdminUsersService.profile', () => {
+  const full = {
+    ...row('u1', [{ provider: 'email', subject: 'awa@example.test' }]),
+    goal: 'WORK',
+    locale: 'fr',
+    countryCode: 'SN',
+    birthYear: 2001,
+    xp: 120,
+    streakDays: 3,
+    voiceConsentAt: new Date('2026-12-02T00:00:00Z'),
+    photoConsentAt: null,
+    smsOptIn: false,
+    pausedUntil: new Date('2026-12-20T00:00:00Z'),
+    activities: [
+      { day: new Date('2026-12-16T00:00:00Z'), messagesSent: 4, gamesPlayed: 1, spokenSeconds: 30 },
+    ],
+  };
+
+  it('rend le profil masqué, l’âge par tranche et l’activité', async () => {
+    const { service, store } = make([]);
+    store.profile.mockResolvedValue(full);
+    const now = new Date('2026-12-17T10:00:00Z');
+    const profile = await service.profile('u1', now);
+    expect(profile).toMatchObject({
+      contact: 'a•••@example.test',
+      ageBracket: '19-25',
+      consents: { voice: true, photo: false, sms: false },
+      paused: true,
+      days: [{ day: '2026-12-16', messages: 4, games: 1, spokenSeconds: 30 }],
+    });
+    expect(store.profile).toHaveBeenCalledWith('u1', new Date('2026-11-17T10:00:00Z'));
+    const text = JSON.stringify(profile);
+    expect(text).not.toContain('awa@example.test');
+    expect(text).not.toContain('2001');
+  });
+
+  it('404 pour un compte inconnu', async () => {
+    await expect(make([]).service.profile('x')).rejects.toMatchObject({ status: 404 });
   });
 });
