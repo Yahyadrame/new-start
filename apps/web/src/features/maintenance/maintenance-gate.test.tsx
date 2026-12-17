@@ -4,12 +4,17 @@ import fr from '../../shared/i18n/fr.json';
 import { MaintenanceGate } from './maintenance-gate';
 
 let path = '/chats';
-vi.mock('next/navigation', () => ({ usePathname: () => path }));
+const replace = vi.fn();
+vi.mock('next/navigation', () => ({ usePathname: () => path, useRouter: () => ({ replace }) }));
+const ensureSession = vi.fn();
+vi.mock('../../shared/auth/session', () => ({ ensureSession: () => ensureSession() }));
 
 const answer = (enabled: boolean) => vi.fn().mockResolvedValue(Response.json({ enabled }));
 const settle = () => act(() => vi.advanceTimersByTimeAsync(0));
 
 beforeEach(() => {
+  replace.mockClear();
+  ensureSession.mockReset().mockResolvedValue(null);
   vi.useFakeTimers();
   path = '/chats';
 });
@@ -66,4 +71,41 @@ it('relit l’état toutes les 30 s et lève la page quand la pause se termine',
   expect(screen.queryByText('contenu')).toBeNull();
   await act(() => vi.advanceTimersByTimeAsync(30_000));
   expect(screen.getByText('contenu')).toBeTruthy();
+});
+
+it('propose de se connecter depuis la page de maintenance', async () => {
+  vi.stubGlobal('fetch', answer(true));
+  render(<MaintenanceGate>contenu</MaintenanceGate>);
+  await settle();
+  const link = screen.getByRole('link', { name: fr.maintenance.login });
+  expect(link.getAttribute('href')).toBe('/login');
+});
+
+it('envoie un administrateur connecté vers la console', async () => {
+  ensureSession.mockResolvedValue({ accessToken: 'jeton' });
+  vi.stubGlobal(
+    'fetch',
+    vi.fn((url: string) =>
+      Promise.resolve(Response.json(url === '/api/me' ? { role: 'ADMIN' } : { enabled: true })),
+    ),
+  );
+  render(<MaintenanceGate>contenu</MaintenanceGate>);
+  await settle();
+  await settle();
+  expect(replace).toHaveBeenCalledWith('/admin');
+});
+
+it('laisse un élève connecté sur la page de maintenance', async () => {
+  ensureSession.mockResolvedValue({ accessToken: 'jeton' });
+  vi.stubGlobal(
+    'fetch',
+    vi.fn((url: string) =>
+      Promise.resolve(Response.json(url === '/api/me' ? { role: 'USER' } : { enabled: true })),
+    ),
+  );
+  render(<MaintenanceGate>contenu</MaintenanceGate>);
+  await settle();
+  await settle();
+  expect(replace).not.toHaveBeenCalled();
+  expect(screen.queryByText('contenu')).toBeNull();
 });
