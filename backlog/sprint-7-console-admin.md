@@ -96,3 +96,7 @@ Maquette validée par le porteur le 16/12 (menu repliable, cartes, courbes, ongl
 - [x] Onglet Limites : messages, vocaux, photos et transcriptions par jour, vocaux activés ou non, tels que le serveur les applique. Onglet Administrateurs : liste (contact masqué, double authentification active ou non). Aucun bouton d'écriture.
 - Maintenance : volontairement non faite (un réglage modifiable à chaud peut couper tout le monde ; choix du porteur attendu).
 - PR1 : API. PR2 : onglets.
+
+### NS-717 Fiabiliser le test « fiche en échec » de admin-users (S)
+- [x] Le test attend le message d'erreur au lieu de lire la boîte de dialogue dès son ouverture (échec vu en CI sous charge, PR #545).
+- Une PR.
