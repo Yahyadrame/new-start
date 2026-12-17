@@ -56,3 +56,31 @@ it('propose de réessayer quand les chiffres ne viennent pas', async () => {
   fireEvent.click(retry);
   expect(await screen.findByText(t.messages)).toBeTruthy();
 });
+
+it('compare 14 jours aux 14 précédents quand la période change', () => {
+  const [, , messages] = toKpis(overview, days, 14);
+  // 14 jours disponibles : rien avant, donc pas de pourcentage inventé.
+  expect(messages).toMatchObject({ value: 210, delta: null });
+});
+
+it('recharge les chiffres sur la période choisie', async () => {
+  const fetchMock = api();
+  vi.stubGlobal('fetch', fetchMock);
+  render(<AdminKpis />);
+  await screen.findByText(t.users);
+  expect(fetchMock).toHaveBeenCalledWith(
+    expect.stringContaining('daily?days=14'),
+    expect.anything(),
+  );
+  fireEvent.click(screen.getByRole('button', { name: t.periodDays.replace('{n}', '30') }));
+  await screen.findByText(t.users);
+  expect(fetchMock).toHaveBeenCalledWith(
+    expect.stringContaining('daily?days=60'),
+    expect.anything(),
+  );
+  expect(
+    screen
+      .getByRole('button', { name: t.periodDays.replace('{n}', '30') })
+      .getAttribute('aria-pressed'),
+  ).toBe('true');
+});
