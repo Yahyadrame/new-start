@@ -5,6 +5,10 @@ const localFont = vi.hoisted(() =>
   vi.fn((o: { src: string; variable: string }) => ({ variable: `class${o.variable}` })),
 );
 vi.mock('next/font/local', () => ({ default: localFont }));
+vi.mock('next/navigation', () => ({
+  usePathname: () => '/',
+  useRouter: () => ({ replace: vi.fn() }),
+}));
 const { default: RootLayout, metadata, viewport } = await import('./layout');
 // Les polices se déclarent au chargement du module : on garde les appels avant tout nettoyage de mocks.
 const fontCalls = [...localFont.mock.calls];
