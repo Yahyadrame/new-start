@@ -1,4 +1,4 @@
-import { Controller, Get, Inject, Query, UseGuards } from '@nestjs/common';
+import { Controller, Get, Inject, Param, ParseUUIDPipe, Query, UseGuards } from '@nestjs/common';
 import { adminUsersQuery } from '@newstart/shared';
 import { AccessGuard } from '../../../shared/auth/access.guard.js';
 import { AdminGuard, RequireTwoFactor } from '../../../shared/auth/admin.guard.js';
@@ -11,6 +11,11 @@ import { AdminUsersService } from '../application/admin-users.js';
 @RequireTwoFactor()
 export class AdminUsersController {
   constructor(@Inject(AdminUsersService) private readonly users: AdminUsersService) {}
+
+  @Get(':id')
+  profile(@Param('id', ParseUUIDPipe) id: string) {
+    return this.users.profile(id);
+  }
 
   @Get()
   list(@Query() query: unknown) {

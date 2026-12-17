@@ -3,7 +3,11 @@ import type { PrismaService } from '../../../shared/prisma/prisma.service.js';
 import { PrismaAdminUsersStore } from './prisma-admin-users.store.js';
 
 const make = () => {
-  const user = { findMany: vi.fn().mockResolvedValue([]), count: vi.fn().mockResolvedValue(3) };
+  const user = {
+    findMany: vi.fn().mockResolvedValue([]),
+    findUnique: vi.fn().mockResolvedValue(null),
+    count: vi.fn().mockResolvedValue(3),
+  };
   return { user, store: new PrismaAdminUsersStore({ user } as unknown as PrismaService) };
 };
 
@@ -31,5 +35,41 @@ describe('PrismaAdminUsersStore', () => {
       where: { identities: { some: { subject: 'a@b.c' } } },
     });
     expect(await store.count()).toBe(3);
+  });
+
+  it('ne lit que des champs du compte et ses compteurs : aucun contenu', async () => {
+    const { user, store } = make();
+    const since = new Date('2026-11-17T00:00:00Z');
+    await store.profile('u1', since);
+    const args = user.findUnique.mock.calls[0]?.[0];
+    expect(args.where).toEqual({ id: 'u1' });
+    expect(Object.keys(args.select).sort()).toEqual([
+      'activities',
+      'birthYear',
+      'countryCode',
+      'createdAt',
+      'goal',
+      'id',
+      'identities',
+      'lastActiveDay',
+      'level',
+      'locale',
+      'pausedUntil',
+      'photoConsentAt',
+      'smsOptIn',
+      'streakDays',
+      'voiceConsentAt',
+      'xp',
+    ]);
+    for (const forbidden of [
+      'conversations',
+      'notebook',
+      'reviewCards',
+      'levelAnswers',
+      'avatar',
+    ]) {
+      expect(args.select).not.toHaveProperty(forbidden);
+    }
+    expect(args.select.activities.where).toEqual({ day: { gte: since } });
   });
 });

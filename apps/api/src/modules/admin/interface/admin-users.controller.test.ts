@@ -10,4 +10,10 @@ describe('AdminUsersController', () => {
     expect(list).toHaveBeenCalledWith({ q: 'awa@example.test' });
     expect(() => controller.list({ cursor: 'x' })).toThrow();
   });
+
+  it('rend le profil d’un compte', async () => {
+    const profile = vi.fn().mockResolvedValue({ id: 'u1' });
+    const controller = new AdminUsersController({ profile } as unknown as AdminUsersService);
+    expect(await controller.profile('0197c5a0-0000-7000-8000-000000000001')).toEqual({ id: 'u1' });
+  });
 });
