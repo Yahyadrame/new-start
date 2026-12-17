@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chaque jour · planches New Start</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="scene.css">
+<style>
+.wrap { max-width: 1400px; padding-inline: 24px; }
+.phones { display: flex; gap: 24px; flex-wrap: wrap; justify-content: center; margin-top: 22px; align-items: flex-start; }
+.states { display: flex; justify-content: center; margin-top: 22px; }
+.home { padding: 4px 16px 24px; display: flex; flex-direction: column; gap: 14px; }
+.hrow { display: flex; align-items: center; gap: 10px; }
+.hrow h2 { font-size: 24px; }
+.hrow p { margin: 0; font-size: 13px; color: var(--mu); }
+.flame { margin-left: auto; display: inline-flex; align-items: center; gap: 5px; height: 34px; padding: 0 12px 0 9px; border-radius: 999px; background: var(--s1); border: 1px solid var(--line); font: 700 15px Inter; }
+.flame svg { width: 18px; height: 18px; color: var(--ink); }
+.flame.lit { background: #ccff00; border-color: #ccff00; color: #000; }
+.flame.lit svg { color: #000; }
+.flame.bump { animation: bump 0.45s ease-out; }
+.week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
+.week span { font-size: 11.5px; color: var(--mu); font-weight: 600; }
+.week i { margin: 4px auto 0; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--s2); color: var(--mu); }
+.week i svg { width: 16px; height: 16px; }
+.week i.done { background: var(--ink); color: var(--bg); }
+.week i.today { background: none; box-shadow: inset 0 0 0 2px var(--ink); color: var(--ink); }
+.week i.rest { background: var(--s2); color: var(--ink); }
+.week i.pop { animation: bump 0.45s ease-out; }
+.coach { display: flex; align-items: flex-end; gap: 6px; }
+.coach .who { width: 112px; height: 134px; flex: none; }
+.coach .bub { margin-bottom: 50px; background: var(--s1); border: 1px solid var(--line); border-radius: 18px 18px 18px 6px; padding: 9px 13px; font: 700 16px/1.3 'Space Grotesk'; animation: popin 0.22s ease-out; }
+.coach .bub small { display: block; font: 500 12.5px/1.35 Inter; color: var(--mu); margin-top: 3px; }
+.cardx { border: 1px solid var(--line); background: var(--s1); border-radius: 20px; overflow: hidden; }
+.cardx .meta { padding: 10px 14px 12px; display: flex; align-items: center; gap: 10px; }
+.cardx .meta div { flex: 1; }
+.cardx .meta b { display: block; font: 700 16px 'Space Grotesk'; }
+.cardx .meta span { font-size: 13px; color: var(--mu); }
+.cardx .k { font: 700 11.5px Inter; text-transform: uppercase; letter-spacing: 0.05em; color: var(--mu); padding: 12px 14px 0; display: block; }
+.thumb { position: relative; }
+.thumb .go { position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%; border: 0; background: #000; color: #fff; box-shadow: 0 0 0 3px rgba(255,255,255,.85); display: grid; place-items: center; cursor: pointer; z-index: 2; }
+.thumb .go svg { width: 24px; height: 24px; margin-left: 3px; }
+.thumb .seen { position: absolute; inset: 0; z-index: 2; background: rgba(0, 0, 0, 0.55); color: #fff; display: grid; place-items: center; font: 700 16px 'Space Grotesk'; }
+.thumb .seen[hidden] { display: none; }
+.round { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: #ccff00; color: #000; flex: none; }
+.round svg { width: 22px; height: 22px; }
+.round.off { background: var(--s2); color: var(--ink); }
+.flip { perspective: 800px; cursor: pointer; border: 0; padding: 0; background: none; width: 100%; text-align: left; color: inherit; }
+.flip .in { position: relative; height: 112px; transition: transform 0.5s cubic-bezier(0.3, 0.7, 0.3, 1); transform-style: preserve-3d; }
+.flip.on .in { transform: rotateY(180deg); }
+.flip .face { position: absolute; inset: 0; backface-visibility: hidden; border-radius: 20px; padding: 14px; display: flex; flex-direction: column; justify-content: center; }
+.flip .front { background: #ccff00; color: #000; }
+.flip .back { background: var(--s1); border: 1px solid var(--line); transform: rotateY(180deg); }
+.flip .face small { font: 700 11.5px Inter; text-transform: uppercase; letter-spacing: 0.05em; opacity: 0.75; }
+.flip .face b { font: 700 24px 'Space Grotesk'; }
+.flip .face span { font-size: 13.5px; }
+.flip:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 20px; }
+.new { animation: popin 0.35s ease-out both; }
+.lock { background: #0b0d14; color: #fff; flex: 1; display: flex; flex-direction: column; align-items: center; padding-top: 50px; background-image: radial-gradient(circle at 30% 20%, #26305a, transparent 60%), radial-gradient(circle at 80% 80%, #2b2238, transparent 55%); }
+.lock .time { font: 600 76px/1 Inter; letter-spacing: -0.03em; }
+.lock .date { font-size: 16px; opacity: 0.8; margin-top: 4px; }
+.notif { margin-top: 36px; width: calc(100% - 24px); background: rgba(255, 255, 255, 0.14); border-radius: 22px; padding: 12px 14px; display: flex; gap: 10px; animation: drop 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.1) 0.6s both; }
+@keyframes drop { from { opacity: 0; transform: translateY(-30px) scale(0.96); } }
+.notif .app { width: 38px; height: 38px; border-radius: 10px; background: #ccff00; color: #000; display: grid; place-items: center; font: 700 18px 'Space Grotesk'; flex: none; }
+.notif b { font-size: 14.5px; }
+.notif p { margin: 2px 0 0; font-size: 14.5px; line-height: 1.35; }
+.notif small { margin-left: auto; opacity: 0.7; font-size: 12.5px; }
+.cal { padding: 6px 16px 20px; display: flex; flex-direction: column; gap: 14px; }
+.month { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; text-align: center; }
+.month span { font-size: 11px; color: var(--mu); font-weight: 600; }
+.month i { aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; font: 600 13px Inter; font-style: normal; background: var(--s2); color: var(--mu); animation: popin 0.25s ease-out both; }
+.month i.d { background: #ccff00; color: #000; }
+.month i.r { background: none; box-shadow: inset 0 0 0 1.5px var(--line); color: var(--ink); }
+.month i.r svg { width: 14px; height: 14px; }
+.month i.t { box-shadow: inset 0 0 0 2px var(--ink); color: var(--ink); background: none; }
+.mile { border: 1px solid var(--line); border-radius: 18px; padding: 12px 14px; background: var(--s1); }
+.mile .bar2 { height: 10px; border-radius: 5px; background: var(--s2); margin: 8px 0 6px; overflow: hidden; }
+.mile .bar2 i { display: block; height: 100%; width: 43%; background: var(--ink); border-radius: 5px; animation: grow 1s ease-out 0.4s both; transform-origin: left; }
+[data-theme='dark'] .mile .bar2 i { background: #ccff00; }
+@keyframes grow { from { transform: scaleX(0); } }
+.rules { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); margin-top: 16px; }
+.rules div { border-left: 3px solid var(--ink); padding-left: 12px; }
+.rules p { margin: 4px 0 0; color: var(--mu); font-size: 14.5px; }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="in">
+  <a class="brand" href="index.html"><i>N</i>Appli vivante</a>
+  <nav class="nav" aria-label="Planches"><a href="index.html">Directions</a><a href="serie.html">Série</a><a href="jeux.html">Jeux</a><a href="quotidien.html" aria-current="page">Chaque jour</a></nav>
+  <span class="spacer"></span>
+  <span class="seg-label">Direction</span>
+  <div class="seg" role="group" aria-label="Direction graphique"><button data-set-dir="A">A</button><button data-set-dir="B">B</button><button data-set-dir="C">C</button></div>
+  <div class="seg" role="group" aria-label="Thème"><button data-set-theme="light">Clair</button><button data-set-theme="dark">Sombre</button></div>
+  <div class="seg"><button data-toggle-mute>Sons</button></div>
+</div></header>
+
+<main class="wrap">
+  <h1>Une raison de revenir chaque jour</h1>
+  <p class="lead">Un écran « Aujourd'hui » court : un personnage t'accueille, l'épisode du jour se joue déjà en miniature, un défi de 2 minutes. Quand c'est fait, une petite surprise s'ouvre. Les jours de repos comptent dans la série. Personne n'est triste si tu ne viens pas.</p>
+  <div class="states"><div class="seg" role="group" aria-label="Moment de la journée" id="states">
+    <button data-s="morning" aria-pressed="true">Le matin</button><button data-s="challenge" aria-pressed="false">Défi fait</button><button data-s="done" aria-pressed="false">Tout est fait</button><button data-s="rest" aria-pressed="false">Jour de repos</button>
+  </div></div>
+
+  <div class="phones">
+    <div>
+      <div class="phone"><div class="sb"><span>9:41</span><i></i><span>100 %</span></div><div class="scroll"><div class="home" id="home"></div></div></div>
+      <p class="cap"><b>Aujourd'hui.</b> Change de moment avec les boutons au-dessus. Touche la carte verte quand elle apparaît.</p>
+    </div>
+    <div>
+      <div class="phone" style="background:#0b0d14"><div class="sb" style="color:#fff"><span></span><i></i><span>100 %</span></div><div class="lock">
+        <div class="time">18:30</div><div class="date">jeudi 17 décembre</div>
+        <div class="notif"><div class="app">N</div><div><div style="display:flex;gap:8px"><b>New Start</b><small>maintenant</small></div><p>L'épisode 3 est prêt : Jade a fait ses fameuses pâtes. 4 min.</p></div></div>
+      </div></div>
+      <p class="cap"><b>Le rappel doux.</b> Une curiosité, jamais une menace. Un seul par jour, à l'heure choisie, et aucun si tu as déjà joué.</p>
+    </div>
+    <div>
+      <div class="phone"><div class="sb"><span>9:41</span><i></i><span>100 %</span></div><div class="scroll"><div class="cal" id="cal"></div></div></div>
+      <p class="cap"><b>La série de jours.</b> Deux jours de repos par semaine, offerts et automatiques. Les paliers ouvrent des scènes bonus.</p>
+    </div>
+  </div>
+
+  <section class="part">
+    <h2>Les règles pour que ça reste agréable</h2>
+    <div class="rules">
+      <div><h3>Repos compris</h3><p>Deux jours sans jouer par semaine ne cassent pas la série. Ils s'affichent avec une lune, pas en rouge. Rien à acheter pour « geler » sa série.</p></div>
+      <div><h3>Un rappel, une curiosité</h3><p>Le texte parle de l'histoire (« Jade a fait ses fameuses pâtes »), jamais de ce que tu vas perdre. Pas de « Jade t'attend », pas de compte à rebours.</p></div>
+      <div><h3>Une surprise après l'effort</h3><p>L'expression du jour ou une scène bonus s'ouvrent après le défi, pas avant. Elles se gardent dans le carnet.</p></div>
+      <div><h3>Des chiffres vrais</h3><p>Jours, XP et expressions viennent des données de l'élève. Ici, ce sont des exemples.</p></div>
+    </div>
+    <h2 style="margin-top:40px">Où ne rien animer</h2>
+    <div class="rules">
+      <div><h3>Les discussions</h3><p>Sobres comme WhatsApp : seulement l'arrivée des bulles et la correction qui glisse.</p></div>
+      <div><h3>Micro ouvert</h3><p>Ni son, ni voix, ni personnage qui bouge pendant que l'élève parle (le micro capterait le son).</p></div>
+      <div><h3>Connexion, réglages, profil, paiement, console</h3><p>Rien de plus qu'aujourd'hui.</p></div>
+      <div><h3>Contre-la-montre et test de niveau</h3><p>Retour très court ou aucun retour : on ne ralentit pas l'élève.</p></div>
+    </div>
+  </section>
+</main>
+
+<script src="kit.js"></script>
+<script src="scene.js"></script>
+<script>
+(() => {
+  const home = document.getElementById('home');
+  const DAYS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
+  const STATES = {
+    morning: { streak: 3, lit: false, coach: 'wave', en: 'Hey Awa!', fr: 'Aujourd\'hui, ta première commande chez Sam.', ep: false, ch: false },
+    challenge: { streak: 4, lit: true, coach: 'cheer', en: 'Four days!', fr: 'Défi fait. Une surprise s\'est ouverte.', ep: false, ch: true, bonus: true },
+    done: { streak: 4, lit: true, coach: 'proud', en: 'See you tomorrow!', fr: 'Demain chez Sam, un garçon double toute la file…', ep: true, ch: true, bonus: true },
+    rest: { streak: 3, lit: false, coach: 'sleepy', en: 'Rest day.', fr: 'Ta série de 3 jours reste là. Reviens quand tu veux.', ep: false, ch: false, rest: true },
+  };
+  let coach = null, thumb = null, prev = null;
+  NS.tick((t, dt) => coach && coach.update(t, dt));
+
+  function week(s) {
+    // Lundi à jeudi : lundi fait, mardi repos, mercredi fait, jeudi = aujourd'hui
+    return DAYS.map((d, i) => {
+      let c = '', ic = '';
+      if (i === 0 || i === 2) { c = 'done'; ic = NS.icon('check'); }
+      if (i === 1) { c = 'rest'; ic = NS.icon('moon'); }
+      if (i === 3) { c = s.ch ? 'done pop' : s.rest ? 'rest' : 'today'; ic = s.ch ? NS.icon('check') : s.rest ? NS.icon('moon') : ''; }
+      return `<div><span>${d}</span><i class="${c}">${ic}</i></div>`;
+    }).join('');
+  }
+
+  function render(key) {
+    const s = STATES[key];
+    home.innerHTML = `
+      <div class="hrow"><div><h2>Aujourd'hui</h2><p>jeudi 17 décembre</p></div>
+        <span class="flame ${s.lit ? 'lit' : ''} ${prev && prev !== key && s.lit && !STATES[prev].lit ? 'bump' : ''}">${NS.icon(s.rest ? 'moon' : 'flame')}${s.streak} jours</span></div>
+      <div class="week" role="img" aria-label="Semaine en cours">${week(s)}</div>
+      <div class="coach"><div class="who"></div><div class="bub"><span lang="en">${s.en}</span><small>${s.fr}</small></div></div>
+      ${s.rest ? `
+      <div class="cardx"><span class="k">Jour de repos</span><div class="meta"><span class="round off">${NS.icon('moon')}</span><div><b>Rien à faire aujourd'hui</b><span>2 jours de repos par semaine, ta série continue.</span></div></div></div>
+      <button class="btn block">Juste une expression, 30 s</button>` : `
+      <div class="cardx"><span class="k">L'épisode du jour</span>
+        <div class="thumb"><div class="tp"></div>${s.ep ? '' : `<button class="go" aria-label="Regarder l'épisode 2">${NS.icon('play')}</button>`}<div class="seen" ${s.ep ? '' : 'hidden'}>Vu · 2 répliques dites à voix haute</div></div>
+        <div class="meta"><div><b>Jour 2 · Le café</b><span>4 min · Sam, toi</span></div></div></div>
+      <div class="cardx"><span class="k">Défi du jour</span><div class="meta">
+        <span class="round ${s.ch ? '' : 'off'}">${NS.icon(s.ch ? 'check' : 'clock')}</span>
+        <div><b>${s.ch ? 'Fait. +20 XP' : '10 questions, 2 min'}</b><span>${s.ch ? 'Le prochain arrive demain.' : 'Les mêmes pour tout le monde. Bonus de 20 XP.'}</span></div>
+        ${s.ch ? '' : '<a class="btn primary" href="jeux.html">Jouer</a>'}</div></div>
+      ${s.bonus ? `
+      <button class="flip new" aria-label="Retourner l'expression du jour"><div class="in">
+        <div class="face front"><small>Débloqué · Expression du jour</small><b lang="en">to be broke</b><span>Touche pour voir le sens</span></div>
+        <div class="face back"><small>Expression du jour</small><b>être fauché</b><span lang="en">Sam : « Sorry, I'm broke until Friday. »</span></div>
+      </div></button>
+      <div class="cardx new" style="animation-delay:.15s"><div class="meta"><span class="round">${NS.icon('gift')}</span><div><b>Scène bonus ouverte</b><span>Leo double toute la file chez Sam. 40 s.</span></div><span class="ic" aria-hidden="true">${NS.icon('chev')}</span></div></div>` : ''}`}`;
+    coach = new NS.Char('toi', NS.styleOf(NS.prefs.dir));
+    coach.look = { yaw: 0.3, x: 0.5, y: 0.1 };
+    coach.setState(s.coach);
+    home.querySelector('.who').appendChild(coach.el);
+    const tp = home.querySelector('.tp');
+    if (tp) thumb = new NS.Player(tp, { scene: 'cafe', mini: true, captions: false });
+    const f = home.querySelector('.flip');
+    if (f) f.onclick = () => { f.classList.toggle('on'); NS.play('flip'); };
+    if (prev && prev !== key) NS.play(s.ch && !STATES[prev].ch ? 'streak' : 'pop');
+    prev = key;
+    document.querySelectorAll('#states [data-s]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.s === key)));
+  }
+  document.getElementById('states').addEventListener('click', (e) => { const b = e.target.closest('[data-s]'); if (b) render(b.dataset.s); });
+  NS.onPrefs(() => prev && render(prev));
+  render(new URLSearchParams(location.search).get('state') || 'morning');
+
+  // Série de jours : décembre 2026 (le 1er est un mardi)
+  const cal = document.getElementById('cal');
+  const DONE = [2, 3, 5, 9, 10, 14, 16], REST = [4, 15];
+  let cells = DAYS.map((d) => `<span>${d}</span>`).join('') + '<b></b>';
+  for (let d = 1; d <= 31; d++) {
+    const c = DONE.includes(d) ? 'd' : REST.includes(d) ? 'r' : d === 17 ? 't' : '';
+    cells += `<i class="${c}" style="animation-delay:${(d * 0.025).toFixed(3)}s">${c === 'r' ? NS.icon('moon') : d}</i>`;
+  }
+  cal.innerHTML = `
+    <div class="hrow"><div><h2>Ta série</h2><p>décembre</p></div><span class="flame">${NS.icon('flame')}3 jours</span></div>
+    <div class="month" role="img" aria-label="Calendrier de décembre">${cells}</div>
+    <p class="note" style="margin:0"><b>Lune</b> : jour de repos, compté dans la série. Il t'en reste 1 cette semaine.</p>
+    <div class="mile"><b>Prochain palier : 7 jours</b><div class="bar2"><i></i></div><span class="note">Encore 4 jours pour ouvrir la scène bonus « Le premier cours de Leo ».</span></div>
+    <div class="mile"><b>Ce que tu as fait ce mois-ci</b><span class="note" style="display:block;margin-top:4px">2 épisodes, 34 phrases dites à voix haute, 18 expressions revues.</span></div>`;
+})();
+</script>
+</body>
+</html>

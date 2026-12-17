@@ -355,3 +355,14 @@ Choix du porteur du projet : un compte administrateur arrive directement sur `/a
 ## 2026-12-17 : nuit en autonomie sur la console d'administration
 
 - Le porteur autorise, pour la console, les commits, les envois, les PR et les fusions quand la CI est verte, sans le consulter. Restent exclus : pousser sur `main` sans PR, dépenser, créer un compte, poser un secret.
+
+## 2026-12-17 : une appli plus vivante (NS-800)
+
+Choix du porteur du projet, sur les recommandations du plan `docs/plan-animations.md` :
+- Direction B (studio 3D doux, personnages en SVG animés), avec le style C (cinéma de nuit) pour le plein écran de la série. Pas de vraie 3D (Three.js) : trop lourde, contraire à la décision du 28/11.
+- Dans la série, « toi » est joué par le personnage de l'accueil. L'avatar créé par l'élève viendra plus tard.
+- Les réactions des personnages dans les jeux sont en anglais.
+- Série de jours : 2 jours de repos par semaine, sans culpabilité.
+- Le prénom du personnage reste à choisir (3 propositions à faire).
+- Tout est codé (SVG, CSS, Motion), sans vidéo ni image lourde. Rien de payant. Les paiements restent hors périmètre.
+- Les voix de la série ne changent pas avant d'avoir écouté 3 répliques Kokoro.

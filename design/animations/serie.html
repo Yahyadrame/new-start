@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>La série en vidéo · planches New Start</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="scene.css">
+<style>
+.ep-head { display: flex; align-items: center; gap: 8px; padding: 2px 10px 8px; }
+.ep-head h2 { font-size: 17px; }
+.ep-head p { margin: 0; font-size: 12.5px; color: var(--mu); }
+.steps { display: flex; gap: 4px; padding: 0 16px 10px; }
+.steps span { flex: 1; text-align: center; font-size: 11.5px; font-weight: 600; color: var(--mu); padding-top: 6px; border-top: 3px solid var(--s2); }
+.steps span.on { color: var(--ink); border-top-color: #ccff00; }
+.below h3 { font-size: 14px; color: var(--mu); text-transform: uppercase; letter-spacing: 0.05em; font-family: Inter; padding: 14px 16px 6px; }
+.deskmain { position: relative; display: grid; grid-template-columns: minmax(0, 2.1fr) minmax(0, 1fr); align-items: start; }
+.deskmain .side { border-left: 1px solid var(--line); overflow: auto; height: 520px; }
+.deskmain .side h3 { padding: 16px 16px 6px; font-size: 15px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px 16px 16px; }
+.chips span { font-size: 13px; font-weight: 600; padding: 6px 10px; border-radius: 999px; background: var(--s2); }
+.deskhead { display: flex; align-items: center; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+.deskhead .steps { flex: 1; padding: 0; max-width: 520px; margin-left: auto; }
+.how { display: grid; gap: 22px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); margin-top: 18px; }
+.how div { border-top: 3px solid var(--ink); padding-top: 10px; }
+.how p { margin: 6px 0 0; color: var(--mu); font-size: 14.5px; }
+.phones { display: flex; gap: 40px; flex-wrap: wrap; justify-content: center; margin-top: 26px; }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="in">
+  <a class="brand" href="index.html"><i>N</i>Appli vivante</a>
+  <nav class="nav" aria-label="Planches">
+    <a href="index.html">Directions</a><a href="serie.html" aria-current="page">Série</a><a href="jeux.html">Jeux</a><a href="quotidien.html">Chaque jour</a>
+  </nav>
+  <span class="spacer"></span>
+  <span class="seg-label">Direction</span>
+  <div class="seg" role="group" aria-label="Direction graphique"><button data-set-dir="A">A</button><button data-set-dir="B">B</button><button data-set-dir="C">C</button></div>
+  <div class="seg" role="group" aria-label="Thème"><button data-set-theme="light">Clair</button><button data-set-theme="dark">Sombre</button></div>
+  <div class="seg"><button data-toggle-mute>Sons</button></div>
+</div></header>
+
+<main class="wrap">
+  <h1>La série, comme une petite vidéo</h1>
+  <p class="lead">L'épisode se regarde dans un lecteur au format YouTube. Les personnages parlent, leur bouche suit la voix, celui qui parle s'avance, l'autre écoute et réagit. Les paroles passent en sous-titres et le mot dit s'allume. Quand vient ta réplique, la vidéo s'arrête et c'est à toi.</p>
+  <p class="note" style="margin-top:10px">À essayer : touche un segment de la barre pour sauter à une réplique, change la vitesse, les sous-titres, passe en plein écran. Le bouton haut-parleur fait lire les répliques par la voix anglaise du navigateur. Le micro est simulé : le premier essai se trompe exprès, le deuxième réussit.</p>
+
+  <div class="phones">
+    <div>
+      <div class="phone" data-fs-host>
+        <div class="sb"><span>9:41</span><i></i><span>100 %</span></div>
+        <div class="scroll">
+          <div class="ep-head"><button class="ic" aria-label="Retour"></button><div><h2>Le café</h2><p>Jour 2 · 4 min</p></div></div>
+          <div class="steps"><span class="on">Regarder</span><span>Décortiquer</span><span>Répéter</span><span>Jouer</span></div>
+          <div id="p1"></div>
+          <div class="below"><h3>Dans cet épisode</h3><ul class="tr" id="t1"></ul></div>
+        </div>
+      </div>
+      <p class="cap"><b>Le café, en journée.</b> Sam sert, toi tu commandes. Ta réplique : « I'd like a coffee, please ».</p>
+    </div>
+    <div>
+      <div class="phone" data-fs-host>
+        <div class="sb"><span>9:41</span><i></i><span>100 %</span></div>
+        <div class="scroll">
+          <div class="ep-head"><button class="ic" aria-label="Retour"></button><div><h2>Le sac perdu</h2><p>Jour 6 · 5 min</p></div></div>
+          <div class="steps"><span class="on">Regarder</span><span>Décortiquer</span><span>Répéter</span><span>Jouer</span></div>
+          <div id="p2"></div>
+          <div class="below"><h3>Dans cet épisode</h3><ul class="tr" id="t2"></ul></div>
+        </div>
+      </div>
+      <p class="cap"><b>La rue, la nuit.</b> Même lecteur, mêmes personnages, autre décor et autre lumière. Rien n'est refait à la main.</p>
+    </div>
+  </div>
+
+  <section class="part">
+    <h2>Sur ordinateur</h2>
+    <p class="lead">Le lecteur prend la place principale, la transcription reste à droite. Le moment « À toi » se pose sur l'image.</p>
+    <div class="desk" style="margin-top:20px">
+      <div class="chrome"><i></i><i></i><i></i><span>app.newstart / série / jour-2</span></div>
+      <div class="deskhead"><h3>Épisode 2 · Le café</h3><div class="steps"><span class="on">Regarder</span><span>Décortiquer</span><span>Répéter</span><span>Jouer</span><span>Libre</span></div></div>
+      <div class="deskmain" data-fs-host>
+        <div><div id="p3"></div></div>
+        <aside class="side">
+          <h3>Transcription</h3><ul class="tr" id="t3"></ul>
+          <h3>Expressions de l'épisode</h3>
+          <div class="chips" lang="en"><span>Can I help you?</span><span>I'd like…</span><span>Of course</span><span>Anything else?</span><span>How much?</span><span>Here you go</span></div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="part">
+    <h2>Comment c'est fait</h2>
+    <div class="how">
+      <div><h3>Un personnage, des pièces</h3><p>Un SVG par personnage : tête, yeux, paupières, sourcils, bouche, cheveux, main. On ne change que quelques attributs à chaque image. Le même code sert à Sam, Jade, Leo et à toi.</p></div>
+      <div><h3>La bouche suit la voix</h3><p>Deux nombres par instant : ouverture et arrondi. Ici, ils sont devinés lettre par lettre. Dans l'appli, ils viennent des sons de la voix enregistrée, calculés une fois à la fabrication (moins de 5 Ko par épisode).</p></div>
+      <div><h3>La caméra</h3><p>Trois couches (fond, personnages, premier plan) qui glissent à des vitesses différentes. Gros plan sur celui qui parle, plan large de temps en temps. Seuls <code>transform</code> et l'opacité bougent.</p></div>
+      <div><h3>Une scène = des données</h3><p>Un décor, une distribution, des répliques avec humeur et geste. Le moment « À toi » se déclenche sur les répliques marquées, et la réaction vient de ce que l'élève a vraiment dit.</p></div>
+    </div>
+  </section>
+</main>
+
+<script src="kit.js"></script>
+<script src="scene.js"></script>
+<script>
+  document.querySelectorAll('.ep-head .ic').forEach((b) => (b.innerHTML = NS.icon('back')));
+  window.P1 = new NS.Player(document.getElementById('p1'), { scene: 'cafe', transcript: document.getElementById('t1') });
+  window.P2 = new NS.Player(document.getElementById('p2'), { scene: 'rue', transcript: document.getElementById('t2') });
+  const p3 = new NS.Player(document.getElementById('p3'), { scene: 'cafe', transcript: document.getElementById('t3') });
+  // Pour les captures : ?shot=prompt|heard|retry|ok
+  const shot = new URLSearchParams(location.search).get('shot');
+  if (shot) setTimeout(() => { for (const p of [window.P1, window.P2, p3]) p && p.task(p.lines.findIndex((l) => l.practice), shot); }, 300);
+</script>
+</body>
+</html>

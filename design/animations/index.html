@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Une appli vivante · planches New Start</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="scene.css">
+<style>
+.dirs { display: grid; gap: 22px; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); margin-top: 26px; }
+.dcard { border: 1px solid var(--line); border-radius: 22px; overflow: hidden; background: var(--s1); display: flex; flex-direction: column; }
+.dcard.mine { box-shadow: 0 0 0 3px #ccff00; border-color: #ccff00; }
+.dcard .body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+.dcard h3 { font-size: 21px; display: flex; align-items: center; gap: 10px; }
+.dcard h3 span { width: 30px; height: 30px; border-radius: 9px; background: var(--ink); color: var(--bg); display: grid; place-items: center; font-size: 16px; flex: none; }
+.dcard p { margin: 0; color: var(--mu); font-size: 14.5px; }
+.dcard ul { margin: 0; padding-left: 18px; font-size: 14px; }
+.dcard .foot { display: flex; align-items: center; gap: 8px; margin-top: auto; padding-top: 8px; flex-wrap: wrap; }
+.reco { margin-top: 24px; border-radius: 22px; padding: 20px 22px; background: var(--ink); color: var(--bg); }
+.reco h2 { color: inherit; }
+.reco p, .reco li { color: inherit; opacity: 0.88; }
+.reco .hl { opacity: 1; }
+.boards { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); margin-top: 18px; }
+.boards a { display: flex; flex-direction: column; gap: 6px; padding: 16px; border: 1px solid var(--line); border-radius: 18px; background: var(--s1); text-decoration: none; min-height: 120px; }
+.boards a b { font: 700 19px 'Space Grotesk'; display: flex; align-items: center; justify-content: space-between; }
+.boards a b svg { width: 22px; height: 22px; }
+.boards a span { color: var(--mu); font-size: 14.5px; }
+.boards a:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.qs { margin: 12px 0 0; padding-left: 20px; }
+.qs li { margin: 8px 0; }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="in">
+  <a class="brand" href="index.html"><i>N</i>Appli vivante</a>
+  <nav class="nav" aria-label="Planches"><a href="index.html" aria-current="page">Directions</a><a href="serie.html">Série</a><a href="jeux.html">Jeux</a><a href="quotidien.html">Chaque jour</a></nav>
+  <span class="spacer"></span>
+  <div class="seg" role="group" aria-label="Thème"><button data-set-theme="light">Clair</button><button data-set-theme="dark">Sombre</button></div>
+  <div class="seg"><button data-toggle-mute>Sons</button></div>
+</div></header>
+
+<main class="wrap">
+  <h1>Une appli vivante : choisis une direction</h1>
+  <p class="lead">Les mêmes personnages, le même moteur, trois façons de les montrer. Les trois aperçus ci-dessous jouent la même scène en direct. Choisis celle qui te plaît : toutes les planches (série, jeux, chaque jour) passent dans cette direction. Tu peux aussi changer en haut de chaque planche.</p>
+
+  <div class="dirs">
+    <article class="dcard" data-card="A">
+      <div class="pv" data-pv="A"></div>
+      <div class="body">
+        <h3><span>A</span>Dessin animé net</h3>
+        <p>Aplats de couleur et contour noir, comme nos stickers. Caméra fixe, coupes franches entre les plans.</p>
+        <ul><li>Le plus léger et le plus lisible en petit</li><li>Proche des stickers déjà validés</li><li>Moins de profondeur, moins « cinéma »</li></ul>
+        <div class="foot"><span class="tag">Effort moyen</span><span class="tag">Très fluide</span><button class="btn primary" data-set-dir="A" style="margin-left:auto">Choisir A</button></div>
+      </div>
+    </article>
+    <article class="dcard" data-card="B">
+      <div class="pv" data-pv="B"></div>
+      <div class="body">
+        <h3><span>B</span>Studio 3D doux</h3>
+        <p>Volumes en dégradés doux, comme le héros de l'accueil et les portraits essais. La caméra glisse d'un personnage à l'autre, le décor bouge moins vite que les personnages.</p>
+        <ul><li>Dans la continuité de l'inscription et de l'accueil</li><li>Impression de profondeur sans vraie 3D</li><li>Reste fluide sur un petit téléphone</li></ul>
+        <div class="foot"><span class="tag lime">Recommandée</span><span class="tag">Effort moyen</span><button class="btn primary" data-set-dir="B" style="margin-left:auto">Choisir B</button></div>
+      </div>
+    </article>
+    <article class="dcard" data-card="C">
+      <div class="pv" data-pv="C"></div>
+      <div class="body">
+        <h3><span>C</span>Cinéma de nuit</h3>
+        <p>Bandes noires, lumière chaude sur le côté des visages, décors sombres, caméra lente. Les sous-titres sont posés dans la bande du bas.</p>
+        <ul><li>Le plus « série », idéal en plein écran</li><li>Se marie avec le thème sombre</li><li>Moins gai pour les jeux, à garder pour la série</li></ul>
+        <div class="foot"><span class="tag">Effort moyen +</span><span class="tag">Fluide</span><button class="btn primary" data-set-dir="C" style="margin-left:auto">Choisir C</button></div>
+      </div>
+    </article>
+  </div>
+
+  <div class="reco">
+    <h2>Ma recommandation : B, avec C en plein écran</h2>
+    <p style="margin-top:10px">B garde le style 3D doux de la page d'inscription et de l'accueil, donc l'appli reste d'un seul tenant. Le mode C peut servir plus tard comme « mode cinéma » quand on tourne le téléphone, sans rien refaire : c'est le même moteur.</p>
+    <p style="margin-top:12px"><b class="hl">Pour commencer, trois choses</b></p>
+    <ol style="margin:8px 0 0;padding-left:20px">
+      <li><b>Le personnage qui parle</b> (un composant SVG réutilisable) et la piste de bouche fabriquée avec les voix. Sans lui, rien d'autre ne vit.</li>
+      <li><b>L'épisode en format vidéo</b> : lecteur 16:9, sous-titres karaoké, un moment « À toi » avec « J'ai entendu… ». C'est ce qui fera revenir chaque jour.</li>
+      <li><b>Les réactions dans les jeux</b> : personnage qui répond, jauge, série de bonnes réponses, bandeau du bas, fin de partie qui montre ce qui a été revu. Un seul composant change six jeux.</li>
+    </ol>
+  </div>
+
+  <section class="part">
+    <h2>Les planches</h2>
+    <div class="boards">
+      <a href="serie.html"><b>La série en vidéo</b><span>Deux scènes (le café, la rue la nuit), téléphone et ordinateur, plein écran, « À toi ».</span></a>
+      <a href="jeux.html"><b>Les jeux vivants</b><span>Vrai ou faux, Mot manquant, Écoute et choisis, jusqu'à la fin de partie.</span></a>
+      <a href="quotidien.html"><b>Chaque jour</b><span>Écran « Aujourd'hui », rappel doux, série de jours avec repos, surprise après le défi.</span></a>
+    </div>
+  </section>
+
+  <section class="part">
+    <h2>Poids et fluidité</h2>
+    <p class="lead">Mesuré sur ces planches : code non minifié, compressé comme le ferait le serveur. Rien n'est téléchargé en plus : ni image, ni son, ni vidéo, ni bibliothèque.</p>
+    <table class="t">
+      <thead><tr><th>Élément</th><th>A</th><th>B</th><th>C</th></tr></thead>
+      <tbody>
+        <tr><td>Code commun (personnage, voix, sons)</td><td colspan="3">9 Ko compressé, une fois pour toute l'appli</td></tr>
+        <tr><td>Lecteur de la série</td><td colspan="3">9 Ko compressé</td></tr>
+        <tr><td>Un personnage</td><td colspan="3">moins de 1 Ko de plus (couleurs et coiffure)</td></tr>
+        <tr><td>Un épisode (heures des mots, piste de bouche)</td><td colspan="3">moins de 5 Ko, à côté des voix déjà enregistrées</td></tr>
+        <tr><td>Ce qui bouge à chaque image</td><td>bouche, yeux, tête</td><td>+ 3 couches de décor</td><td>+ 3 couches, lumière fixe</td></tr>
+        <tr><td>Petit téléphone Android (60 images/s)</td><td>oui</td><td>oui, à vérifier sur un vrai appareil</td><td>oui, à vérifier sur un vrai appareil</td></tr>
+        <tr><td>Connexion lente</td><td colspan="3">aucun effet : tout est dessiné sur le téléphone</td></tr>
+        <tr><td>Mouvement réduit</td><td colspan="3">décor fixe, caméra fixe, plus de glissements ; la bouche bouge encore (elle aide à suivre la voix), les mots s'allument sans transition</td></tr>
+        <tr><td>Hors écran ou onglet caché</td><td colspan="3">la boucle d'images s'arrête</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="part">
+    <h2>Et une vraie 3D ?</h2>
+    <p class="lead">Possible avec Three.js (gratuit), mais la bibliothèque pèse environ 150 Ko compressés et chaque personnage modélisé 300 Ko à 1 Mo. Il faudrait aussi modéliser et animer chaque personnage (Blender, gratuit mais long) ou payer un générateur de modèles 3D. Sur un petit téléphone et une connexion lente, c'est le contraire de ce qu'on cherche. La décision du 28/11 dit « sans 3D lourde » : je ne l'ai pas maquettée.</p>
+  </section>
+
+  <section class="part">
+    <h2>Questions</h2>
+    <ol class="qs">
+      <li>Quelle direction : A, B ou C (ou B avec C en plein écran) ?</li>
+      <li>Dans la série, « toi » est joué par le personnage de l'accueil (casque vert, sweat N). On garde ça, ou on met plus tard l'avatar que l'élève se crée ?</li>
+      <li>Ce même personnage anime aussi l'écran « Aujourd'hui » et un jeu. On lui donne un prénom ?</li>
+      <li>Les réactions courtes des personnages dans les jeux sont en anglais (« Nice! », « Almost! »). D'accord ?</li>
+      <li>Deux jours de repos par semaine dans la série de jours : ça te va, ou un seul ?</li>
+    </ol>
+  </section>
+</main>
+
+<script src="kit.js"></script>
+<script src="scene.js"></script>
+<script>
+  document.querySelectorAll('[data-pv]').forEach((el) => new NS.Player(el, { scene: 'cafe', mini: true, dir: el.dataset.pv }));
+  document.querySelectorAll('.boards a b').forEach((b) => b.insertAdjacentHTML('beforeend', NS.icon('chev')));
+  NS.onPrefs((p) => document.querySelectorAll('[data-card]').forEach((c) => c.classList.toggle('mine', c.dataset.card === p.dir)));
+</script>
+</body>
+</html>

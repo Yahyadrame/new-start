@@ -1,0 +1,95 @@
+/* Lecteur de la série (format vidéo 16:9) */
+.pl { position: relative; display: flex; flex-direction: column; }
+.pl .vid { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #0d0d0d; }
+.pl .stage, .pl .stage svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.pl .lbox i { display: none; position: absolute; left: 0; right: 0; height: 9%; background: #000; }
+.pl .lbox i:first-child { top: 0; }
+.pl .lbox i:last-child { bottom: 0; }
+.pl .vign { position: absolute; inset: 0; pointer-events: none; }
+.pl[data-dir='C'] .lbox i { display: block; }
+.pl[data-dir='C'] .vign { background: radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(0, 0, 0, 0.55)); }
+
+/* Sous-titres karaoké */
+.pl .capt { position: absolute; left: 50%; bottom: 7px; transform: translateX(-50%); width: max-content; max-width: 94%; text-align: center; background: rgba(0, 0, 0, 0.66); color: #fff; border-radius: 10px; padding: 5px 10px 6px; }
+.pl .capt[hidden] { display: none; }
+.pl .capt .who { display: block; font: 700 10.5px Inter, sans-serif; letter-spacing: 0.06em; text-transform: uppercase; color: #ccff00; }
+.pl .capt .en { word-spacing: 0.16em; margin: 1px 0 0; font: 700 15px/1.3 'Space Grotesk', sans-serif; color: rgba(255, 255, 255, 0.62); }
+.pl .capt .en span { border-radius: 4px; transition: background-color 0.12s, color 0.12s, box-shadow 0.12s; }
+.pl .capt .en span.said { color: #fff; }
+.pl .capt .en span.now { background: #ccff00; color: #000; box-shadow: 0 0 0 2px #ccff00; }
+.pl .capt .fr { margin: 2px 0 0; font-size: 12.5px; color: rgba(255, 255, 255, 0.8); }
+.pl .capt .fr[hidden] { display: none; }
+.pl[data-dir='A'] .capt { border-radius: 4px; background: #000; }
+.pl[data-dir='C'] .capt { background: none; bottom: 0.4%; padding: 0; text-shadow: 0 1px 3px #000; }
+.pl[data-dir='C'] .capt .who { display: none; }
+.pl[data-dir='C'] .capt .en { font-size: 14px; }
+.pl.mini .capt .en { font-size: 12px; }
+.pl.mini .capt { padding: 3px 8px 4px; }
+
+/* Barre des répliques : un segment par réplique, cible de 44 px */
+.pl .bar { display: flex; gap: 3px; padding: 0 10px; height: 40px; background: var(--bg); }
+.pl .bar button { all: unset; position: relative; display: flex; align-items: center; cursor: pointer; min-width: 10px; }
+.pl .bar button::before { content: ''; position: absolute; left: 0; right: 0; height: 5px; border-radius: 3px; background: var(--s2); }
+.pl .bar button i { position: relative; display: block; width: 100%; height: 5px; border-radius: 3px; background: var(--ink); transform-origin: left; transform: scaleX(0); }
+.pl .bar button.pr::after { content: ''; position: absolute; left: 50%; top: 4px; width: 7px; height: 7px; margin-left: -3.5px; border-radius: 50%; background: var(--ink); }
+.pl .bar button.won i { background: #ccff00; }
+.pl .bar button.won::after { background: #ccff00; box-shadow: 0 0 0 2px var(--ink); animation: bump 0.4s ease-out; }
+.pl .bar button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 4px; }
+.pl .ctl { display: flex; align-items: center; gap: 2px; padding: 2px 6px 6px; background: var(--bg); }
+.pl .ctl .sp { flex: 1; }
+.pl .ctl .pos { font-size: 13px; color: var(--mu); font-variant-numeric: tabular-nums; margin-left: 4px; }
+.pl .pill { min-height: 44px; min-width: 44px; padding: 0 10px; border: 0; background: transparent; border-radius: 999px; font: 700 13px Inter, sans-serif; display: inline-flex; align-items: center; justify-content: center; gap: 5px; cursor: pointer; color: var(--ink); }
+.pl .pill svg { width: 20px; height: 20px; }
+.pl .ic[aria-pressed='true'] { color: #000; background: #ccff00; }
+
+/* Le moment « À toi » */
+.pl .task { padding: 0 14px; }
+.pl .task:empty { display: none; }
+.pl .card { background: var(--s1); border: 1px solid var(--line); border-radius: 20px; padding: 12px 14px 14px; margin: 6px 0 4px; animation: popin 0.25s ease-out; }
+.pl .card .k { margin: 0; font: 700 12px Inter, sans-serif; text-transform: uppercase; letter-spacing: 0.05em; color: var(--mu); display: flex; align-items: center; gap: 6px; }
+.pl .card .k svg { width: 16px; height: 16px; }
+.pl .card.ok .k { color: var(--ink); }
+.pl .card.ok .k svg { background: #ccff00; color: #000; border-radius: 50%; padding: 2px; width: 20px; height: 20px; }
+.pl .card .big { margin: 6px 0 12px; font: 700 20px/1.3 'Space Grotesk', sans-serif; }
+.pl .card .row { display: flex; align-items: center; gap: 12px; }
+.pl mark.bad { background: none; color: var(--bad); text-decoration: underline wavy; text-underline-offset: 5px; }
+.pl mark.good { background: #ccff00; color: #000; border-radius: 5px; padding: 0 3px; }
+.pl .mic { width: 64px; height: 64px; border-radius: 50%; border: 0; background: #ccff00; color: #000; display: grid; place-items: center; cursor: pointer; animation: ring 1.8s ease-out infinite; }
+.pl .mic svg { width: 28px; height: 28px; }
+.pl .mic:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+@keyframes ring { 0% { box-shadow: 0 0 0 0 rgba(204, 255, 0, 0.55); } 70%, 100% { box-shadow: 0 0 0 14px rgba(204, 255, 0, 0); } }
+.pl .wave { display: flex; align-items: center; gap: 4px; height: 44px; margin: 6px 0 10px; }
+.pl .wave i { width: 5px; height: 10px; border-radius: 3px; background: var(--ink); animation: wv 0.5s ease-in-out infinite alternate; }
+.pl .wave i:nth-child(2n) { animation-delay: -0.2s; animation-duration: 0.42s; }
+.pl .wave i:nth-child(3n) { animation-delay: -0.35s; animation-duration: 0.6s; }
+.pl .wave i:nth-child(5n) { animation-delay: -0.1s; animation-duration: 0.36s; }
+@keyframes wv { to { height: 38px; } }
+
+/* Plein écran (téléphone en paysage) et bureau : le moment « À toi » se pose sur l'image */
+[data-fs-host] { transition: width 0.3s ease, height 0.3s ease; }
+.phone.fs { width: 844px; height: 410px; }
+.phone.fs .sb { display: none; }
+.phone.fs .pl, .deskmain.fs .pl { position: absolute; inset: 0; z-index: 5; background: #000; }
+.fs .pl .vid { height: 100%; aspect-ratio: auto; }
+.fs .pl .bar, .fs .pl .ctl { position: absolute; left: 0; right: 0; background: none; color: #fff; --ink: #fff; --s2: rgba(255, 255, 255, 0.3); --mu: rgba(255, 255, 255, 0.8); }
+.fs .pl .ctl { bottom: 0; background: linear-gradient(transparent, rgba(0, 0, 0, 0.75)); padding-top: 18px; }
+.fs .pl .bar { bottom: 50px; }
+.fs .pl .capt { bottom: 96px; }
+.fs .pl .capt .en { font-size: 20px; }
+.fs .pl .task, .desk .pl .task { position: absolute; top: 12px; right: 12px; width: min(330px, 48%); padding: 0; z-index: 3; }
+.fs .pl .card, .desk .pl .card { margin: 0; }
+.desk .pl .capt .en { font-size: 21px; }
+.desk .pl .capt .fr { font-size: 14px; }
+.desk .pl .capt { bottom: 14px; }
+.pl[data-dir='C'] .capt { bottom: 0.6%; }
+.fs .pl[data-dir='C'] .capt { bottom: 96px; }
+
+/* Transcription sous le lecteur */
+ul.tr { list-style: none; margin: 0; padding: 0; }
+ul.tr button { all: unset; box-sizing: border-box; display: grid; gap: 1px; width: 100%; padding: 9px 16px 9px 13px; min-height: 44px; cursor: pointer; border-left: 3px solid transparent; }
+ul.tr b { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--mu); }
+ul.tr span { font-weight: 600; font-size: 15px; }
+ul.tr small { font-size: 13px; color: var(--mu); }
+ul.tr em { justify-self: start; margin-top: 4px; font-style: normal; font-size: 11.5px; font-weight: 700; background: var(--ink); color: var(--bg); border-radius: 999px; padding: 1px 8px; }
+ul.tr li.on button { background: var(--s2); border-left-color: #ccff00; }
+ul.tr button:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }

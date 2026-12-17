@@ -1,0 +1,39 @@
+# Sprint 8 : une appli plus vivante
+
+Conception : `docs/plan-animations.md`. Maquettes à ouvrir dans le navigateur : `design/animations/index.html`. Décisions du 17/12 dans `docs/decisions.md`. Une PR fait moins de 400 lignes, avec ses tests unitaires. Tout est codé, sans vidéo ni image lourde, et chaque animation a sa version calme pour `prefers-reduced-motion`.
+
+Ordre : NS-801, puis NS-802 et NS-803, puis NS-804 et NS-805, puis NS-806, NS-807, NS-808 et NS-809.
+
+## NS-801 Socle sonore et mouvement (S)
+- [ ] Un seul contexte audio, une seule façon de faire parler la voix du téléphone, et la fanfare de fin respecte le son coupé.
+- [ ] Un petit module de mouvement partagé (durées, courbes, version calme).
+
+## NS-802 Juste ou raté vivant dans les jeux (M)
+- [ ] `QuizRoundView` affiche un bandeau « Juste » ou « Presque » avec un mouvement sur la bonne réponse et un son court ; six jeux changent d'un coup.
+- [ ] Jauge de la série de bonnes réponses.
+
+## NS-803 Personnage qui parle (M)
+- [ ] Composant `TalkingCharacter` : bouche à deux nombres, clignement, sourcils, humeurs (écoute, content, rire, oups, réflexion).
+- [ ] Repris du personnage de l'accueil et des pièces de stickers, clair et sombre.
+
+## NS-804 Mots qui s'allument (M)
+- [ ] Les mots de la réplique s'allument quand ils sont dits (fond vert, texte noir), dans « Regarder » et « Écouter ».
+- [ ] Les heures des mots viennent de Groq Whisper, déjà utilisé.
+
+## NS-805 Piste de bouche fabriquée avec les voix (M)
+- [ ] `gen-audio.ts` produit, pour chaque réplique, les ouvertures de bouche et les heures des mots, moins de 5 Ko par épisode.
+
+## NS-806 Lecteur de série au format vidéo (L)
+- [ ] Lecteur 16:9, décor en trois couches, caméra douce, personnage qui parle et autre qui écoute, sous-titres, vitesse, répéter la réplique, plein écran paysage.
+- PR1 : lecteur et décor du café. PR2 : caméra et plein écran. PR3 : deuxième décor.
+
+## NS-807 Moment « À toi » (M)
+- [ ] Après la réplique, l'élève répète ; l'écran affiche « J'ai entendu… » et le personnage réagit (rit gentiment, corrige).
+
+## NS-808 Fin de partie vivante (S)
+- [ ] Le personnage réagit, les progrès réels s'affichent (XP, ce qui a été revu), sans faux chiffres.
+
+## NS-809 Écran « Aujourd'hui » (L)
+- [ ] Accueil du jour avec le personnage, épisode du jour, défi de 2 minutes, série de jours avec 2 jours de repos par semaine.
+- [ ] Surprise après le défi : expression du jour et scène bonus.
+- [ ] Rappel doux, jamais de message qui culpabilise.
