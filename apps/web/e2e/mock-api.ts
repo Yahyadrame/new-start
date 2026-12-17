@@ -211,7 +211,16 @@ export async function signedIn(page: Page, role: 'USER' | 'ADMIN' = 'USER') {
           ['n1', 'Nouveau jeu disponible', '2026-12-01T00:00:00Z', '2999-12-20T12:00:00Z'],
           ['n2', 'Bonne année', '2999-01-01T12:00:00Z', null],
           ['n3', 'Bienvenue', '2020-01-01T00:00:00Z', '2020-12-02T12:00:00Z'],
-        ].map(([id, title, startsAt, endsAt]) => ({ id, title, body: title, startsAt, endsAt })),
+        ].map(([id, title, startsAt, endsAt]) => ({
+          id,
+          title,
+          body: title,
+          startsAt,
+          endsAt,
+          channels: ['status', 'banner'],
+          button: null,
+          views: 12,
+        })),
       ),
     ),
   );

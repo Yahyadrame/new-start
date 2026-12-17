@@ -1,6 +1,12 @@
 'use client';
 
-import type { AnnouncementInput, AnnouncementItem } from '@newstart/shared';
+import {
+  ANNOUNCEMENT_CHANNELS,
+  type AdminAnnouncementItem,
+  type AnnouncementChannel,
+  type AnnouncementInput,
+  type AnnouncementItem,
+} from '@newstart/shared';
 import {
   Avatar,
   AvatarFallback,
@@ -32,7 +38,7 @@ const t = fr.adminStatuses.announcements;
 const STATES = ['live', 'planned', 'over'] as const;
 type State = (typeof STATES)[number];
 
-const stateOf = (a: AnnouncementItem, now: number): State => {
+const stateOf = (a: AdminAnnouncementItem, now: number): State => {
   if (a.endsAt && Date.parse(a.endsAt) <= now) return 'over';
   return Date.parse(a.startsAt) > now ? 'planned' : 'live';
 };
@@ -40,7 +46,7 @@ const stateOf = (a: AnnouncementItem, now: number): State => {
 const day = (iso: string) =>
   new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
 
-const period = (a: AnnouncementItem, state: State) => {
+const period = (a: AdminAnnouncementItem, state: State) => {
   if (state === 'planned') return t.from.replace('{date}', day(a.startsAt));
   if (!a.endsAt) return t.noEnd;
   return (state === 'over' ? t.endedOn : t.until).replace('{date}', day(a.endsAt));
@@ -58,6 +64,43 @@ const tabClass =
   'whitespace-nowrap rounded-[9px] data-[state=active]:bg-surface-1 data-[state=active]:text-text';
 const btn = 'rounded-[10px] px-3.5';
 
+/** Ce que verront les élèves, pour chaque canal choisi. */
+function Preview({
+  title,
+  body,
+  channels,
+  button,
+}: {
+  title: string;
+  body: string;
+  channels: AnnouncementChannel[];
+  button: string | null;
+}) {
+  if (!channels.length) return <p className="text-sm text-text-muted">{t.noChannel}</p>;
+  const shownTitle = title || t.previewTitle;
+  const shownBody = body || t.previewBody;
+  return (
+    <section
+      aria-label={t.previewLabel}
+      className="flex flex-col gap-2 rounded-2xl bg-surface-2 p-3"
+    >
+      <h3 className="text-sm font-medium">{t.previewLabel}</h3>
+      {channels.map((channel) => (
+        <div key={channel} className="rounded-xl border border-line bg-surface-1 p-3 text-sm">
+          <p className="mb-1 text-xs text-text-muted">{t.channels[channel].label}</p>
+          <p className="font-medium">{shownTitle}</p>
+          {channel !== 'notification' && <p className="text-text-muted">{shownBody}</p>}
+          {channel === 'banner' && button && (
+            <span className="mt-2 inline-block rounded-full bg-accent px-3 py-1 text-xs text-on-accent">
+              {button}
+            </span>
+          )}
+        </div>
+      ))}
+    </section>
+  );
+}
+
 /** Le formulaire d'une annonce : nouvelle quand `item` est absent. */
 function AnnouncementForm({
   item,
@@ -72,10 +115,27 @@ function AnnouncementForm({
   const [body, setBody] = useState(item?.body ?? '');
   const [startsAt, setStartsAt] = useState(toLocal(item?.startsAt ?? null));
   const [endsAt, setEndsAt] = useState(toLocal(item?.endsAt ?? null));
+  const [channels, setChannels] = useState<AnnouncementChannel[]>(item?.channels ?? ['status']);
+  const [buttonLabel, setButtonLabel] = useState(item?.button?.label ?? '');
+  const [buttonPath, setButtonPath] = useState(item?.button?.path ?? '');
+  const hasButton = buttonLabel.trim() !== '' && buttonPath.trim() !== '';
+  const halfButton = !hasButton && (buttonLabel.trim() !== '' || buttonPath.trim() !== '');
+
+  const toggle = (channel: AnnouncementChannel) =>
+    setChannels((now) =>
+      now.includes(channel) ? now.filter((c) => c !== channel) : [...now, channel],
+    );
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    onSave({ title, body, startsAt: toIso(startsAt), endsAt: toIso(endsAt) });
+    onSave({
+      title,
+      body,
+      startsAt: toIso(startsAt),
+      endsAt: toIso(endsAt),
+      channels,
+      button: hasButton ? { label: buttonLabel.trim(), path: buttonPath.trim() } : null,
+    });
   };
 
   return (
@@ -107,6 +167,54 @@ function AnnouncementForm({
         {t.endsLabel}
         <Input type="datetime-local" value={endsAt} onChange={(e) => setEndsAt(e.target.value)} />
       </label>
+      <fieldset className="flex flex-col gap-1.5">
+        <legend className="mb-1 text-sm font-medium">{t.channelsLabel}</legend>
+        {ANNOUNCEMENT_CHANNELS.map((channel) => (
+          <label key={channel} className="flex min-h-11 items-center gap-3 text-sm">
+            <input
+              type="checkbox"
+              className="size-5 accent-[var(--color-accent)]"
+              checked={channels.includes(channel)}
+              onChange={() => toggle(channel)}
+            />
+            <span>
+              {t.channels[channel].label}
+              <span className="block text-text-muted">{t.channels[channel].hint}</span>
+            </span>
+          </label>
+        ))}
+      </fieldset>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <label className="flex flex-col gap-1 text-sm font-medium">
+          {t.buttonLabel}
+          <Input
+            value={buttonLabel}
+            maxLength={24}
+            onChange={(e) => setButtonLabel(e.target.value)}
+          />
+        </label>
+        <label className="flex flex-col gap-1 text-sm font-medium">
+          {t.buttonPath}
+          <Input
+            value={buttonPath}
+            maxLength={120}
+            placeholder="/games"
+            pattern="/(?!/)[\w\-/?=&#.]*"
+            onChange={(e) => setButtonPath(e.target.value)}
+          />
+        </label>
+      </div>
+      {halfButton && (
+        <p role="status" className="text-sm text-text-muted">
+          {t.buttonBoth}
+        </p>
+      )}
+      <Preview
+        title={title}
+        body={body}
+        channels={channels}
+        button={hasButton ? buttonLabel.trim() : null}
+      />
       <div className="flex flex-wrap justify-end gap-2">
         {item && (
           <Button
@@ -118,7 +226,12 @@ function AnnouncementForm({
             {t.remove}
           </Button>
         )}
-        <Button type="submit" variant="primary" className={btn}>
+        <Button
+          type="submit"
+          variant="primary"
+          className={btn}
+          disabled={channels.length === 0 || halfButton}
+        >
           {item ? t.save : t.publish}
         </Button>
       </div>
@@ -128,7 +241,7 @@ function AnnouncementForm({
 
 /** Les annonces de l'équipe, en onglets selon leur état ; création et modification en fenêtre. */
 export function AdminAnnouncements() {
-  const [items, setItems] = useState<AnnouncementItem[] | null>(null);
+  const [items, setItems] = useState<AdminAnnouncementItem[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [tab, setTab] = useState<State>('live');
   // null : fenêtre fermée ; 'new' : nouvelle annonce.
@@ -206,7 +319,10 @@ export function AdminAnnouncements() {
                   </Avatar>
                   <div className="min-w-48 flex-1">
                     <p>{a.title}</p>
-                    <p className="text-sm text-text-muted">{period(a, tab)}</p>
+                    <p className="text-sm text-text-muted">
+                      {period(a, tab)} · {a.channels.map((c) => t.channels[c].label).join(', ')} ·{' '}
+                      {a.views === 1 ? t.viewOne : t.views.replace('{n}', String(a.views))}
+                    </p>
                   </div>
                   <span
                     className={cn(
