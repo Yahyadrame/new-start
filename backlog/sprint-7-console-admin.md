@@ -47,15 +47,15 @@ Ordre : A, puis B et D (en parallèle possible), puis C, E, F. 28 PR.
 ## C. Inscrits (après NS-702 et NS-703)
 
 ### NS-707 Liste des inscrits (M)
-- [ ] Liste paginée, identifiants masqués, recherche par e-mail ou numéro exact.
+- [x] Liste paginée, identifiants masqués, recherche par e-mail ou numéro exact.
 - PR1 : API. PR2 : écran.
 
 ### NS-708 Fiche d'un inscrit (M)
-- [ ] Profil, consentements, activité sur 30 jours, sans aucun contenu de message (test dédié).
+- [x] Profil, consentements, activité sur 30 jours, sans aucun contenu de message (test dédié).
 - PR1 : API. PR2 : écran.
 
 ### NS-709 Suspendre un compte (S, selon décision 3)
-- [ ] Sessions coupées, connexion refusée, réversible, noté au journal.
+- [x] Sessions coupées, connexion refusée, réversible, noté au journal.
 - PR1 : API. PR2 : boutons et confirmation.
 
 ## D. Annonces (après NS-701)

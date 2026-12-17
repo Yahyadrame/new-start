@@ -14,6 +14,7 @@ import {
   Plus,
   Search,
   Settings,
+  Users,
   Sun,
   type LucideIcon,
 } from 'lucide-react';
@@ -48,6 +49,10 @@ const NAV: { group: string; items: NavItem[] }[] = [
       { href: '/admin/statuses', label: t.nav.statuses, Icon: Newspaper },
       { href: '/admin/announcements', label: t.nav.announcements, Icon: Megaphone },
     ],
+  },
+  {
+    group: t.groups.students,
+    items: [{ href: '/admin/users', label: t.nav.users, Icon: Users }],
   },
   {
     group: t.groups.manage,

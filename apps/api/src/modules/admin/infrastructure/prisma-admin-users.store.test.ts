@@ -43,6 +43,8 @@ describe('PrismaAdminUsersStore', () => {
       where: { identities: { some: { subject: 'a@b.c' } } },
     });
     expect(await store.count()).toBe(3);
+    await store.countSuspended();
+    expect(user.count).toHaveBeenLastCalledWith({ where: { suspendedAt: { not: null } } });
   });
 
   it('ne lit que des champs du compte et ses compteurs : aucun contenu', async () => {
