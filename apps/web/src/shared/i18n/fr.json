@@ -1208,6 +1208,7 @@
       "users": "Inscrits",
       "agents": "Contacts IA",
       "content": "Contenus",
+      "revenue": "Revenus",
       "journal": "Journal",
       "settings": "Réglages",
       "statuses": "Statuts",
@@ -1300,6 +1301,22 @@
       "adult": "18 ans et plus",
       "changeFailed": "{name} n’a pas pu être modifié.",
       "error": "Les contacts ne se sont pas chargés."
+    },
+    "revenue": {
+      "title": "Revenus",
+      "disabled": "Paiement désactivé",
+      "disabledHint": "Les paiements ne sont pas encore ouverts. Le chiffre d'affaires, les abonnés, les échecs et les remboursements s'afficheront ici dès l'ouverture.",
+      "plans": "Offres",
+      "none": "Aucune offre enregistrée.",
+      "error": "Les offres ne se sont pas chargées.",
+      "name": "Offre",
+      "period": "Durée",
+      "renewal": "Reconduction",
+      "prices": "Prix",
+      "renews": "Automatique",
+      "oneOff": "Achat unique",
+      "months": "{n} mois",
+      "days": "{n} jours"
     },
     "aiUsage": {
       "calls": "Appels réussis",

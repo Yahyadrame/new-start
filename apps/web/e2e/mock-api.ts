@@ -145,6 +145,22 @@ export async function signedIn(page: Page, role: 'USER' | 'ADMIN' = 'USER') {
   await page.route('**/api/admin/content/episodes', (r) =>
     r.fulfill(json([{ id: 's1e01', title: 'Premier jour', completed: 30, rate: 0.3 }])),
   );
+  await page.route('**/api/admin/plans', (r) =>
+    r.fulfill(
+      json([
+        {
+          code: 'monthly',
+          nameFr: 'Mensuel',
+          periodDays: 30,
+          renews: true,
+          prices: [
+            { currency: 'USD', amountMinor: 499 },
+            { currency: 'XOF', amountMinor: 2500 },
+          ],
+        },
+      ]),
+    ),
+  );
   await page.route('**/api/admin/agents', (r) =>
     r.fulfill(
       json({

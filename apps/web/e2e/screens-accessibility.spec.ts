@@ -23,6 +23,7 @@ for (const [path, heading] of [
   ['/admin/users', 'Inscrits'],
   ['/admin/agents', 'Contacts IA'],
   ['/admin/content', 'Contenus'],
+  ['/admin/revenue', 'Revenus'],
   ['/admin/log', 'Journal'],
   ['/admin/settings', 'Réglages'],
   ['/admin/statuses', 'Statuts'],

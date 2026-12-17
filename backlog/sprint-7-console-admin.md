@@ -80,7 +80,7 @@ Ordre : A, puis B et D (en parallèle possible), puis C, E, F. 28 PR.
 ## F. Revenus (bloqué par NS-504 à NS-508)
 
 ### NS-713 Revenus (M)
-- [ ] Offres en lecture avec « Paiement désactivé », puis chiffre d'affaires par devise, abonnés, échecs, remboursements.
+- [ ] Offres en lecture avec « Paiement désactivé » (fait, PR1), puis chiffre d'affaires par devise, abonnés, échecs, remboursements (PR2, après NS-508 : volontairement non fait).
 - PR1 : offres. PR2 : chiffre d'affaires, après NS-508.
 
 ## G. Rangement et tableau de bord (demande du 16/12)

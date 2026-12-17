@@ -26,5 +26,6 @@ export * from './admin-log.js';
 export * from './admin-security.js';
 export * from './admin-users.js';
 export * from './admin-agents.js';
+export * from './admin-plans.js';
 export * from './admin-ai-usage.js';
 export * from './admin-content.js';

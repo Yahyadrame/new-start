@@ -14,6 +14,7 @@ import {
   Plus,
   BookOpen,
   Bot,
+  CreditCard,
   Search,
   Settings,
   Users,
@@ -61,6 +62,7 @@ const NAV: { group: string; items: NavItem[] }[] = [
   {
     group: t.groups.manage,
     items: [
+      { href: '/admin/revenue', label: t.nav.revenue, Icon: CreditCard },
       { href: '/admin/log', label: t.nav.journal, Icon: History },
       { href: '/admin/settings', label: t.nav.settings, Icon: Settings },
     ],
