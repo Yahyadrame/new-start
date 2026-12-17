@@ -52,6 +52,13 @@ import {
 } from './application/admin-plans.js';
 import { PrismaAdminPlansStore } from './infrastructure/prisma-admin-plans.store.js';
 import { AdminPlansController } from './interface/admin-plans.controller.js';
+import {
+  ADMIN_TODO_STORE,
+  AdminTodoService,
+  type AdminTodoStore,
+} from './application/admin-todo.js';
+import { PrismaAdminTodoStore } from './infrastructure/prisma-admin-todo.store.js';
+import { AdminTodoController } from './interface/admin-todo.controller.js';
 import { AdminSecurityController } from './interface/admin-security.controller.js';
 import { AdminLogController } from './interface/admin-log.controller.js';
 import { AdminStatsController } from './interface/admin-stats.controller.js';
@@ -71,8 +78,15 @@ import { AdminStatusesController } from './interface/admin-statuses.controller.j
     AdminContentController,
     AdminAiUsageController,
     AdminPlansController,
+    AdminTodoController,
   ],
   providers: [
+    { provide: ADMIN_TODO_STORE, useClass: PrismaAdminTodoStore },
+    {
+      provide: AdminTodoService,
+      inject: [ADMIN_TODO_STORE],
+      useFactory: (store: AdminTodoStore) => new AdminTodoService(store),
+    },
     { provide: ADMIN_PLANS_STORE, useClass: PrismaAdminPlansStore },
     {
       provide: AdminPlansService,
