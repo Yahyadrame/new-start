@@ -2,6 +2,7 @@ import { Button } from '@newstart/ui';
 import Link from 'next/link';
 import { QUICK_ACTIONS } from './actions';
 import { AdminKpis } from './admin-kpis';
+import { AdminOverview } from './admin-overview';
 
 /** Tableau de bord : raccourcis puis chiffres réels. La courbe arrive avec NS-705 PR2. */
 export function AdminHome() {
@@ -20,6 +21,7 @@ export function AdminHome() {
       <div className="mt-4">
         <AdminKpis />
       </div>
+      <AdminOverview />
     </main>
   );
 }

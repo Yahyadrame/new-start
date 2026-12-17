@@ -145,6 +145,18 @@ export async function signedIn(page: Page, role: 'USER' | 'ADMIN' = 'USER') {
   await page.route('**/api/admin/content/episodes', (r) =>
     r.fulfill(json([{ id: 's1e01', title: 'Premier jour', completed: 30, rate: 0.3 }])),
   );
+  await page.route('**/api/admin/todo', (r) =>
+    r.fulfill(json({ draftStatuses: 3, plannedAnnouncements: 1 })),
+  );
+  await page.route('**/api/health/ready', (r) =>
+    r.fulfill(
+      json({
+        status: 'ok',
+        checks: { database: 'up' },
+        ai: { llm: 'real', stt: 'fake', tts: 'fake', vision: 'fake' },
+      }),
+    ),
+  );
   await page.route('**/api/admin/plans', (r) =>
     r.fulfill(
       json([

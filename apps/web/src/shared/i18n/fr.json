@@ -1302,6 +1302,32 @@
       "changeFailed": "{name} n’a pas pu être modifié.",
       "error": "Les contacts ne se sont pas chargés."
     },
+    "overview": {
+      "todo": "À faire",
+      "nothing": "Rien ne vous attend.",
+      "drafts": "{n} statuts à relire",
+      "planned": "{n} annonces programmées",
+      "servicesTitle": "État des services",
+      "up": "En marche",
+      "down": "Ne répond pas",
+      "real": "Réel",
+      "simulated": "Simulé",
+      "services": {
+        "database": "Base de données",
+        "redis": "Redis"
+      },
+      "ai": {
+        "llm": "IA texte",
+        "stt": "IA voix vers texte",
+        "tts": "IA texte vers voix",
+        "vision": "IA image"
+      },
+      "recent": "Activité récente",
+      "noActivity": "Aucune action enregistrée.",
+      "someone": "Un compte supprimé",
+      "seeAll": "Tout voir dans le journal",
+      "error": "Cette carte ne s'est pas chargée."
+    },
     "revenue": {
       "title": "Revenus",
       "disabled": "Paiement désactivé",
