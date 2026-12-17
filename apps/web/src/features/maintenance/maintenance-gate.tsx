@@ -1,7 +1,9 @@
 'use client';
 
-import { usePathname } from 'next/navigation';
+import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
 import { type ReactNode, useEffect, useState } from 'react';
+import { ensureSession } from '../../shared/auth/session';
 import fr from '../../shared/i18n/fr.json';
 import styles from './maintenance.module.css';
 
@@ -13,7 +15,26 @@ const OPEN = ['/admin', '/login', '/signup', '/terms', '/privacy'];
 /** Pendant la pause, les élèves voient une page d'attente ; une réponse illisible laisse passer. */
 export function MaintenanceGate({ children }: { children: ReactNode }) {
   const pathname = usePathname() ?? '';
+  const router = useRouter();
   const [paused, setPaused] = useState(false);
+
+  const open = pathname === '/' || OPEN.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+  const blocked = paused && !open;
+
+  // Un administrateur connecté repart vers sa console : c'est de là qu'il coupe la maintenance.
+  useEffect(() => {
+    if (!blocked) return;
+    void ensureSession().then(async (session) => {
+      if (!session) return;
+      const role = await fetch('/api/me', {
+        headers: { authorization: `Bearer ${session.accessToken}` },
+      }).then(
+        async (r) => (r.ok ? ((await r.json()) as { role?: string }).role : undefined),
+        () => undefined,
+      );
+      if (role === 'ADMIN') router.replace('/admin');
+    });
+  }, [blocked, router]);
 
   useEffect(() => {
     let stopped = false;
@@ -32,8 +53,7 @@ export function MaintenanceGate({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const open = pathname === '/' || OPEN.some((p) => pathname === p || pathname.startsWith(`${p}/`));
-  if (!paused || open) return <>{children}</>;
+  if (!blocked) return <>{children}</>;
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center gap-4 px-5 py-6">
       <div className="flex items-center gap-2.5">
@@ -71,6 +91,12 @@ export function MaintenanceGate({ children }: { children: ReactNode }) {
         </div>
         <p className="text-center text-[15px] text-text-muted">{t.body}</p>
         <p className="text-center text-[13px] text-text-muted">{t.hint}</p>
+        <Link
+          href="/login"
+          className="mx-auto inline-flex min-h-11 items-center rounded-full border border-text-muted px-5 text-[15px] font-semibold"
+        >
+          {t.login}
+        </Link>
       </div>
     </main>
   );
