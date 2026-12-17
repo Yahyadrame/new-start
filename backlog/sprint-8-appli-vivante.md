@@ -5,8 +5,9 @@ Conception : `docs/plan-animations.md`. Maquettes à ouvrir dans le navigateur :
 Ordre : NS-801, puis NS-802 et NS-803, puis NS-804 et NS-805, puis NS-806, NS-807, NS-808 et NS-809.
 
 ## NS-801 Socle sonore et mouvement (S)
-- [ ] Un seul contexte audio, une seule façon de faire parler la voix du téléphone, et la fanfare de fin respecte le son coupé.
-- [ ] Un petit module de mouvement partagé (durées, courbes, version calme).
+- [x] Un seul contexte audio et la fanfare de fin respecte le son coupé. (PR1)
+- [x] Un petit module de mouvement partagé : durées, courbes, `useReducedMotion`. (PR1)
+- [ ] Une seule façon de faire parler la voix du téléphone : `listen-game`, `stress-game`, `say-it-game` et `use-line-player` lancent encore la leur. (PR2)
 
 ## NS-802 Juste ou raté vivant dans les jeux (M)
 - [ ] `QuizRoundView` affiche un bandeau « Juste » ou « Presque » avec un mouvement sur la bonne réponse et un son court ; six jeux changent d'un coup.

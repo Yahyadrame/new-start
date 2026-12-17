@@ -7,10 +7,22 @@ export const setMuted = (muted: boolean) => {
   if (muted) window.speechSynthesis?.cancel();
 };
 
-function chime(notes: number[]) {
-  if (!window.AudioContext) return;
+/** Le contexte audio de toute l'appli : un seul, réveillé s'il dort. */
+export function audioContext(): AudioContext | undefined {
+  if (typeof AudioContext === 'undefined') return undefined;
   context ??= new AudioContext();
-  const audio = context;
+  if (context.state === 'suspended') void context.resume();
+  return context;
+}
+
+// iPhone : le son ne se débloque que pendant un toucher, et un son peut venir d'un chrono.
+if (typeof document !== 'undefined') {
+  document.addEventListener('pointerdown', () => void audioContext(), { once: true });
+}
+
+function chime(notes: number[]) {
+  const audio = audioContext();
+  if (!audio) return;
   notes.forEach((hz, i) => {
     const note = audio.createOscillator();
     const volume = audio.createGain();

@@ -1,20 +1,9 @@
-let context: AudioContext | null = null;
+import { audioContext, isMuted } from '../../shared/sound/sound';
 
-function audio(): AudioContext | null {
-  if (typeof AudioContext === 'undefined') return null;
-  context ??= new AudioContext();
-  if (context.state === 'suspended') void context.resume();
-  return context;
-}
-
-// iPhone : le son ne se débloque que pendant un toucher, et la fin d'une partie peut venir du chrono.
-if (typeof document !== 'undefined') {
-  document.addEventListener('pointerdown', () => void audio(), { once: true });
-}
-
-/** Petite fanfare de fin de partie (do, mi, sol, do), synthétisée : aucun fichier à charger. */
+/** Petite fanfare de fin de partie (do, mi, sol, do), synthétisée : aucun fichier à charger. Muette si le son est coupé. */
 export function playEndSound() {
-  const ctx = audio();
+  if (isMuted()) return;
+  const ctx = audioContext();
   if (!ctx) return;
   [523.25, 659.25, 783.99, 1046.5].forEach((frequency, i) => {
     const at = ctx.currentTime + i * 0.11;
