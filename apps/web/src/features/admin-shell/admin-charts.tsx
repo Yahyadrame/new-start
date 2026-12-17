@@ -13,6 +13,43 @@ const dayLabel = (day: string) =>
     timeZone: 'UTC',
   });
 
+/** Des effectifs vers des pourcentages du total, dans l'ordre donné. */
+export function toShares(entries: [string, number][]): [string, number][] {
+  const total = entries.reduce((sum, [, count]) => sum + count, 0) || 1;
+  return entries.map(([label, count]) => [label, Math.round((count / total) * 100)]);
+}
+
+/** C2 n'apparaît que si quelqu'un l'a. */
+export const levelRows = (levels: Record<string, number>) =>
+  toShares(
+    CEFR_LEVELS.filter((level) => level !== 'C2' || levels[level]).map((level) => [
+      level,
+      levels[level] ?? 0,
+    ]),
+  );
+
+/** Des barres horizontales en pourcentages. */
+export function Bars({ label, rows }: { label: string; rows: [string, number][] }) {
+  // Comme sur la maquette, la plus grande valeur remplit la ligne.
+  const max = Math.max(1, ...rows.map(([, share]) => share));
+  return (
+    <ul aria-label={label} className="space-y-3">
+      {rows.map(([name, share]) => (
+        <li key={name} className="grid grid-cols-[6rem_1fr_3rem] items-center gap-2.5">
+          <span className="first-letter:uppercase">{name}</span>
+          <span aria-hidden="true">
+            <span
+              className="block h-2.5 rounded-r bg-viz"
+              style={{ width: `${(share / max) * 100}%` }}
+            />
+          </span>
+          <span className="text-right font-semibold">{share} %</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 /** La courbe des personnes actives et la répartition des inscrits par niveau. */
 export function AdminCharts({
   days,
@@ -22,11 +59,7 @@ export function AdminCharts({
   levels: Record<string, number>;
 }) {
   const points = days.map(({ day, active }) => ({ day: dayLabel(day), active }));
-  const total = Object.values(levels).reduce((a, b) => a + b, 0) || 1;
-  const shares = CEFR_LEVELS.filter((level) => level !== 'C2' || levels[level]).map((level) => ({
-    level,
-    share: Math.round(((levels[level] ?? 0) / total) * 100),
-  }));
+  const shares = levelRows(levels);
   return (
     <div className="grid gap-3.5 xl:grid-cols-3">
       <section className={`${card} xl:col-span-2`}>
@@ -84,17 +117,7 @@ export function AdminCharts({
       </section>
       <section className={card}>
         <h2 className="mb-3 font-display font-semibold">{t.levels}</h2>
-        <ul aria-label={t.levels} className="space-y-3">
-          {shares.map(({ level, share }) => (
-            <li key={level} className="grid grid-cols-[2rem_1fr_3rem] items-center gap-2.5">
-              <span>{level}</span>
-              <span aria-hidden="true">
-                <span className="block h-2.5 rounded-r bg-viz" style={{ width: `${share}%` }} />
-              </span>
-              <span className="text-right font-semibold">{share} %</span>
-            </li>
-          ))}
-        </ul>
+        <Bars label={t.levels} rows={shares} />
       </section>
     </div>
   );

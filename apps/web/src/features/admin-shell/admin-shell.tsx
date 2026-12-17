@@ -2,6 +2,7 @@
 
 import { Button, cn, Sheet, SheetContent, SheetTitle, SheetTrigger, Skeleton } from '@newstart/ui';
 import {
+  ChartColumn,
   Eye,
   LayoutDashboard,
   Megaphone,
@@ -30,7 +31,13 @@ type NavItem = { href: string; label: string; Icon: LucideIcon };
 
 /** Les entrées s'ajoutent ici au fil des tickets du sprint 7. */
 const NAV: { group: string; items: NavItem[] }[] = [
-  { group: t.groups.pilot, items: [{ href: '/admin', label: t.nav.home, Icon: LayoutDashboard }] },
+  {
+    group: t.groups.pilot,
+    items: [
+      { href: '/admin', label: t.nav.home, Icon: LayoutDashboard },
+      { href: '/admin/stats', label: t.nav.stats, Icon: ChartColumn },
+    ],
+  },
   {
     group: t.groups.content,
     items: [

@@ -1183,6 +1183,7 @@
     },
     "nav": {
       "home": "Tableau de bord",
+      "stats": "Statistiques",
       "statuses": "Statuts",
       "announcements": "Annonces"
     },
@@ -1209,6 +1210,26 @@
     "denied": "Réservé à l'équipe.",
     "viewApp": "Voir l’application",
     "backToApp": "Retour à l'appli",
+    "stats": {
+      "tabsLabel": "Vues des statistiques",
+      "retention": "Rétention",
+      "profiles": "Profils",
+      "d1": "Reviennent le lendemain",
+      "d7": "Reviennent après 7 jours",
+      "count": "{returned} sur {users} inscrits",
+      "weeks": "Retour à 7 jours, par semaine d’inscription",
+      "level": "Niveau",
+      "language": "Langue",
+      "age": "Âge",
+      "ages": {
+        "18-": "18 et moins",
+        "19-25": "19-25",
+        "26-35": "26-35",
+        "36+": "36 et plus",
+        "unknown": "Non renseigné"
+      },
+      "noData": "Pas encore de données."
+    },
     "home": {
       "users": "Inscrits",
       "activeToday": "Actifs aujourd’hui",
