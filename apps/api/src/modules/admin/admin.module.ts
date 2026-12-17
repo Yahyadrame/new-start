@@ -34,7 +34,7 @@ import {
 } from './application/admin-content.js';
 import { PrismaAdminContentStore } from './infrastructure/prisma-admin-content.store.js';
 import { AdminContentController } from './interface/admin-content.controller.js';
-import { aiPrices } from '@newstart/shared';
+import { aiPrices, type AdminLimits } from '@newstart/shared';
 import { ENV, type Env } from '../../config/env.js';
 import {
   ADMIN_AI_USAGE_CONFIG,
@@ -58,6 +58,14 @@ import {
   type AdminTodoStore,
 } from './application/admin-todo.js';
 import { PrismaAdminTodoStore } from './infrastructure/prisma-admin-todo.store.js';
+import {
+  ADMIN_SETTINGS_LIMITS,
+  ADMIN_SETTINGS_STORE,
+  AdminSettingsService,
+  type AdminSettingsStore,
+} from './application/admin-settings.js';
+import { PrismaAdminSettingsStore } from './infrastructure/prisma-admin-settings.store.js';
+import { AdminSettingsController } from './interface/admin-settings.controller.js';
 import { AdminTodoController } from './interface/admin-todo.controller.js';
 import { AdminSecurityController } from './interface/admin-security.controller.js';
 import { AdminLogController } from './interface/admin-log.controller.js';
@@ -79,6 +87,7 @@ import { AdminStatusesController } from './interface/admin-statuses.controller.j
     AdminAiUsageController,
     AdminPlansController,
     AdminTodoController,
+    AdminSettingsController,
   ],
   providers: [
     { provide: ADMIN_TODO_STORE, useClass: PrismaAdminTodoStore },
@@ -86,6 +95,24 @@ import { AdminStatusesController } from './interface/admin-statuses.controller.j
       provide: AdminTodoService,
       inject: [ADMIN_TODO_STORE],
       useFactory: (store: AdminTodoStore) => new AdminTodoService(store),
+    },
+    { provide: ADMIN_SETTINGS_STORE, useClass: PrismaAdminSettingsStore },
+    {
+      provide: ADMIN_SETTINGS_LIMITS,
+      inject: [ENV],
+      useFactory: (env: Env): AdminLimits => ({
+        messagesPerDay: env.MESSAGES_PER_DAY,
+        voiceEnabled: env.VOICE_MESSAGES_ENABLED,
+        voicePerDay: env.VOICE_MESSAGES_PER_DAY,
+        photosPerDay: env.PHOTOS_PER_DAY,
+        transcriptionsPerDay: env.TRANSCRIPTIONS_PER_DAY,
+      }),
+    },
+    {
+      provide: AdminSettingsService,
+      inject: [ADMIN_SETTINGS_STORE, ADMIN_SETTINGS_LIMITS],
+      useFactory: (store: AdminSettingsStore, limits: AdminLimits) =>
+        new AdminSettingsService(store, limits),
     },
     { provide: ADMIN_PLANS_STORE, useClass: PrismaAdminPlansStore },
     {

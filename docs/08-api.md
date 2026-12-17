@@ -86,6 +86,8 @@
 | GET | `/admin/content/episodes` | Réservé aux admins. Chaque épisode avec le nombre d'élèves qui l'ont terminé et la part des inscrits (`rate`, 0 à 1) |
 | GET | `/admin/ai-usage` | Réservé aux admins. `?days=` (30 par défaut, 90 au plus) : `{ days, providers, totals, cost, currency, monthlyCap }`. Appels réussis, échecs, replis et tokens par jour et par fournisseur ; aucun identifiant ni contenu. `cost` vient des tarifs saisis dans `AI_PRICES` (`null` sans tarif) |
 | GET | `/admin/plans` | Réservé aux admins. Les offres dans l'ordre d'affichage avec tous leurs prix (`prices` : une ligne par devise, en unité mineure). Lecture seule |
+| GET | `/admin/settings/limits` | Réservé aux admins. Les limites d’usage que le serveur applique (messages, vocaux, photos, transcriptions par jour ; vocaux activés ou non). Lecture seule |
+| GET | `/admin/settings/admins` | Réservé aux admins. Les administrateurs : prénom, contact masqué, double authentification active ou non |
 | GET | `/admin/todo` | Réservé aux admins. `{ draftStatuses, plannedAnnouncements }` : statuts à relire et annonces programmées |
 | GET | `/admin/security` | Réservé aux admins, ouvert sans code. `{ enabled, verified, required }` : état de la double authentification du compte connecté |
 | POST | `/admin/security/setup` | Réservé aux admins, ouvert sans code. `{ secret, otpauthUrl }` à saisir dans l'application de codes ; 409 si déjà active, 503 `TWO_FACTOR_UNAVAILABLE` sans `OTP_SECRET` |
