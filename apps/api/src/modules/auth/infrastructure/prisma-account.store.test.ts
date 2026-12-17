@@ -21,6 +21,7 @@ function fake() {
     otpCode: { findFirst: vi.fn(), update: vi.fn(), updateMany: vi.fn() },
     user: {
       findFirst: vi.fn().mockResolvedValue({ id: 'u' }),
+      findUnique: vi.fn(),
       create: vi.fn().mockResolvedValue({ id: 'u' }),
     },
     refreshToken: { create: vi.fn() },
@@ -96,6 +97,13 @@ describe('PrismaAccountStore', () => {
     expect(await store.createUser(profile, 'email', 'a@test.dev')).toBeNull();
     db.user.create.mockRejectedValueOnce(new Error('boom'));
     await expect(store.createUser(profile, 'email', 'a@test.dev')).rejects.toThrow('boom');
+  });
+  it('sait si le compte est suspendu', async () => {
+    const { db, store } = fake();
+    db.user.findUnique.mockResolvedValueOnce({ suspendedAt: new Date() });
+    expect(await store.isSuspended('u')).toBe(true);
+    db.user.findUnique.mockResolvedValueOnce(null);
+    expect(await store.isSuspended('x')).toBe(false);
   });
   it('enregistre le jeton de rafraîchissement', async () => {
     const { db, store } = fake();

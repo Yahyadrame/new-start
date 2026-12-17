@@ -39,8 +39,9 @@ import { AdminStatusesController } from './interface/admin-statuses.controller.j
     { provide: ADMIN_USERS_STORE, useClass: PrismaAdminUsersStore },
     {
       provide: AdminUsersService,
-      inject: [ADMIN_USERS_STORE],
-      useFactory: (store: AdminUsersStore) => new AdminUsersService(store),
+      inject: [ADMIN_USERS_STORE, AdminJournal],
+      useFactory: (store: AdminUsersStore, journal: AdminJournal) =>
+        new AdminUsersService(store, journal),
     },
     AdminJournal,
     { provide: ADMIN_STATS_STORE, useClass: PrismaAdminStatsStore },

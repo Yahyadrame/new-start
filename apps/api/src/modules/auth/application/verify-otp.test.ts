@@ -20,7 +20,13 @@ const profile: SignupProfile = {
 };
 
 function setup(
-  opts: { signup?: SignupProfile | null; existing?: boolean; taken?: boolean; code?: boolean } = {},
+  opts: {
+    signup?: SignupProfile | null;
+    existing?: boolean;
+    taken?: boolean;
+    code?: boolean;
+    suspended?: boolean;
+  } = {},
 ) {
   const state = {
     code:
@@ -49,6 +55,7 @@ function setup(
       return opts.taken ? null : user;
     },
     linkIdentity: async () => {},
+    isSuspended: async () => !!opts.suspended,
     saveRefreshToken: async (row) => {
       state.tokens.push(row);
     },
@@ -81,6 +88,14 @@ describe('VerifyOtp', () => {
     const { state, build } = setup({ existing: true, signup: profile });
     await (await build()).execute(input('123456'));
     expect(state.created).toHaveLength(0);
+  });
+  it('refuse un compte suspendu, sans jeton enregistré', async () => {
+    const { state, build } = setup({ existing: true, suspended: true });
+    await expect((await build()).execute(input('123456'))).rejects.toMatchObject({
+      status: 403,
+      response: { code: 'ACCOUNT_SUSPENDED' },
+    });
+    expect(state.tokens).toHaveLength(0);
   });
   it('compte un essai à chaque mauvais code', async () => {
     const { state, build } = setup({ existing: true });

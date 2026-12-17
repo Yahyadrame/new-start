@@ -44,4 +44,13 @@ describe('PrismaSessionStore', () => {
     await store.findUserById('u');
     expect(db.user.findUnique.mock.calls[0]?.[0].where).toEqual({ id: 'u' });
   });
+  it('sait si le compte est suspendu', async () => {
+    const { db, store } = fake();
+    db.user.findUnique.mockResolvedValueOnce({ suspendedAt: new Date() });
+    expect(await store.isSuspended('u')).toBe(true);
+    db.user.findUnique.mockResolvedValueOnce({ suspendedAt: null });
+    expect(await store.isSuspended('u')).toBe(false);
+    db.user.findUnique.mockResolvedValueOnce(null);
+    expect(await store.isSuspended('x')).toBe(false);
+  });
 });

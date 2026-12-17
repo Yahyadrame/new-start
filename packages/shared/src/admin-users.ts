@@ -19,6 +19,8 @@ export type AdminUserItem = {
   level: Cefr;
   lastActiveDay: string | null; // AAAA-MM-JJ
   createdAt: string;
+  /** Compte suspendu par l'équipe : il ne peut plus se connecter. */
+  suspended: boolean;
 };
 
 /** `GET /admin/users/:id` : le profil et l'activité des 30 derniers jours, sans aucun contenu de message. */

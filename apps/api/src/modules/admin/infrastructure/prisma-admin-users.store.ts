@@ -8,6 +8,7 @@ const select = {
   level: true,
   lastActiveDay: true,
   createdAt: true,
+  suspendedAt: true,
   identities: { select: { provider: true, subject: true } },
 } as const;
 
@@ -53,6 +54,22 @@ export class PrismaAdminUsersStore implements AdminUsersStore {
           select: { day: true, messagesSent: true, gamesPlayed: true, spokenSeconds: true },
         },
       },
+    });
+  }
+
+  async setSuspended(id: string, at: Date | null) {
+    return this.db.$transaction(async (tx) => {
+      const user = await tx.user.findUnique({ where: { id }, select: { role: true } });
+      if (!user) return 'missing';
+      if (user.role === 'ADMIN') return 'admin';
+      await tx.user.update({ where: { id }, data: { suspendedAt: at } });
+      if (at) {
+        await tx.refreshToken.updateMany({
+          where: { userId: id, revokedAt: null },
+          data: { revokedAt: at },
+        });
+      }
+      return 'done';
     });
   }
 

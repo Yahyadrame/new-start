@@ -16,4 +16,17 @@ describe('AdminUsersController', () => {
     const controller = new AdminUsersController({ profile } as unknown as AdminUsersService);
     expect(await controller.profile('0197c5a0-0000-7000-8000-000000000001')).toEqual({ id: 'u1' });
   });
+
+  it('suspend et réactive au nom de l’admin connecté', async () => {
+    const suspend = vi.fn();
+    const reactivate = vi.fn();
+    const controller = new AdminUsersController({
+      suspend,
+      reactivate,
+    } as unknown as AdminUsersService);
+    await controller.suspend('boss', 'u1');
+    await controller.reactivate('boss', 'u1');
+    expect(suspend).toHaveBeenCalledWith('boss', 'u1');
+    expect(reactivate).toHaveBeenCalledWith('boss', 'u1');
+  });
 });
