@@ -20,6 +20,9 @@ const live = {
   body: 'Elle arrive.',
   startsAt: '2026-12-01T00:00:00Z',
   endsAt: null,
+  channels: ['status', 'banner'] as const,
+  button: { label: 'Voir', path: '/games' },
+  views: 12,
 };
 const dated = { ...live, id: 'a2', title: 'Soldes', endsAt: '2999-01-01T00:00:00Z' };
 const later = { ...live, id: 'a4', title: 'Bonne année', startsAt: '2999-01-01T12:00:00Z' };
@@ -47,7 +50,7 @@ const mount = async () => {
 describe('AdminAnnouncements', () => {
   it('range les annonces en cours, programmées et terminées', async () => {
     await mount();
-    expect(screen.getByText(t.noEnd)).toBeTruthy();
+    expect(screen.getByText(new RegExp(t.noEnd))).toBeTruthy();
     expect(screen.getByText(/Jusqu'au 1(er)? janvier/)).toBeTruthy();
     expect(screen.queryByText('Ancienne')).toBeNull();
     tab(t.tabs.planned);
@@ -75,6 +78,8 @@ describe('AdminAnnouncements', () => {
         body: 'Un message',
         startsAt: null,
         endsAt: null,
+        channels: ['status'],
+        button: null,
       }),
     );
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
@@ -96,6 +101,54 @@ describe('AdminAnnouncements', () => {
     expect([token, id]).toEqual(['tok', 'a2']);
     expect(input.startsAt).toBe('2026-12-01T00:00:00.000Z');
     expect(input.endsAt).toMatch(/^2999-02-01T/);
+  });
+
+  it('montre les canaux et les vues de chaque annonce', async () => {
+    await mount();
+    expect(screen.getAllByText(/Fil New Start, Bannière/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/12 vues/).length).toBeGreaterThan(0);
+  });
+
+  it('publie sur la bannière avec un bouton, et montre l’aperçu', async () => {
+    await mount();
+    click(t.create);
+    fill(t.titleLabel, 'Salut');
+    fill(t.bodyLabel, 'Un message');
+    fireEvent.click(screen.getByRole('checkbox', { name: new RegExp(t.channels.banner.label) }));
+    fireEvent.click(screen.getByRole('checkbox', { name: new RegExp(t.channels.status.label) }));
+    fill(t.buttonLabel, 'Jouer');
+    fill(t.buttonPath, '/games');
+    const preview = screen.getByRole('region', { name: t.previewLabel });
+    expect(preview.textContent).toContain('Salut');
+    expect(preview.textContent).toContain('Jouer');
+    click(t.publish);
+    await waitFor(() =>
+      expect(api.createAnnouncement).toHaveBeenCalledWith(
+        'tok',
+        expect.objectContaining({
+          channels: ['banner'],
+          button: { label: 'Jouer', path: '/games' },
+        }),
+      ),
+    );
+  });
+
+  it('empêche de publier sans canal ou avec la moitié d’un bouton', async () => {
+    await mount();
+    click(t.create);
+    fill(t.titleLabel, 'Salut');
+    fill(t.bodyLabel, 'Un message');
+    fill(t.buttonLabel, 'Jouer');
+    expect(screen.getByText(t.buttonBoth)).toBeTruthy();
+    expect((screen.getByRole('button', { name: t.publish }) as HTMLButtonElement).disabled).toBe(
+      true,
+    );
+    fill(t.buttonLabel, '');
+    fireEvent.click(screen.getByRole('checkbox', { name: new RegExp(t.channels.status.label) }));
+    expect(screen.getByText(t.noChannel)).toBeTruthy();
+    expect((screen.getByRole('button', { name: t.publish }) as HTMLButtonElement).disabled).toBe(
+      true,
+    );
   });
 
   it('supprime depuis la fenêtre de modification', async () => {

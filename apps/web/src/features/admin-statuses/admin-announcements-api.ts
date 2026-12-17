@@ -1,12 +1,12 @@
-import type { AnnouncementInput, AnnouncementItem } from '@newstart/shared';
+import type { AdminAnnouncementItem, AnnouncementInput, AnnouncementItem } from '@newstart/shared';
 
 const auth = (token: string) => ({ authorization: `Bearer ${token}` });
 const json = { 'content-type': 'application/json' };
 
-export async function fetchAdminAnnouncements(token: string): Promise<AnnouncementItem[]> {
+export async function fetchAdminAnnouncements(token: string): Promise<AdminAnnouncementItem[]> {
   const res = await fetch('/api/admin/announcements', { headers: auth(token) });
   if (!res.ok) throw new Error(`announcements ${res.status}`);
-  return (await res.json()) as AnnouncementItem[];
+  return (await res.json()) as AdminAnnouncementItem[];
 }
 
 export async function createAnnouncement(

@@ -897,6 +897,30 @@
         "planned": "Aucune annonce programmée.",
         "over": "Aucune annonce terminée."
       },
+      "channelsLabel": "Où elle paraît",
+      "channels": {
+        "status": {
+          "label": "Fil New Start",
+          "hint": "La discussion du compte officiel et l'onglet Statuts."
+        },
+        "banner": {
+          "label": "Bannière",
+          "hint": "Un bandeau en haut de l'appli, avec le bouton si vous en mettez un."
+        },
+        "notification": {
+          "label": "Notification",
+          "hint": "Envoyée aux élèves qui ont accepté les notifications."
+        }
+      },
+      "buttonLabel": "Texte du bouton (facultatif)",
+      "buttonPath": "Page de l'appli (par exemple /games)",
+      "buttonBoth": "Remplissez le texte et la page du bouton, ou videz les deux.",
+      "previewLabel": "Aperçu",
+      "previewTitle": "Votre titre",
+      "previewBody": "Votre message apparaîtra ici.",
+      "noChannel": "Choisissez au moins un endroit.",
+      "views": "{n} vues",
+      "viewOne": "1 vue",
       "create": "Nouvelle annonce",
       "edit": "Modifier",
       "editFor": "Modifier l'annonce : {title}",
