@@ -5,7 +5,7 @@ import { Button, Skeleton, Tabs, TabsContent, TabsList, TabsTrigger } from '@new
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import fr from '../../shared/i18n/fr.json';
-import { AdminsPanel, LimitsPanel } from './settings-lists';
+import { AdminsPanel, LimitsPanel, MaintenancePanel } from './settings-lists';
 import { getAdmin } from './stats-api';
 import { TwoFactorSetup } from './two-factor';
 
@@ -34,6 +34,9 @@ export function AdminSettings() {
           <TabsTrigger value="admins" className={tab}>
             {t.admins}
           </TabsTrigger>
+          <TabsTrigger value="maintenance" className={tab}>
+            {t.maintenance}
+          </TabsTrigger>
           <TabsTrigger value="display" className={tab}>
             {t.display}
           </TabsTrigger>
@@ -50,6 +53,9 @@ export function AdminSettings() {
         </TabsContent>
         <TabsContent value="admins">
           <AdminsPanel />
+        </TabsContent>
+        <TabsContent value="maintenance">
+          <MaintenancePanel />
         </TabsContent>
         <TabsContent value="display">
           <Button asChild variant="outline">

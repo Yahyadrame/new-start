@@ -1,7 +1,7 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import fr from '../../shared/i18n/fr.json';
-import { AdminsPanel, LimitsPanel } from './settings-lists';
+import { AdminsPanel, LimitsPanel, MaintenancePanel } from './settings-lists';
 
 vi.mock('../../shared/auth/session', () => ({
   ensureSession: () => Promise.resolve({ accessToken: 'jeton' }),
@@ -58,4 +58,38 @@ it('dit quand il n’y a aucun administrateur', async () => {
   vi.stubGlobal('fetch', () => Promise.resolve(Response.json([])));
   render(<AdminsPanel />);
   expect(await screen.findByText(t.adminsEmpty)).toBeDefined();
+});
+
+it("lit l'état de la pause puis l'allume avec l'interrupteur", async () => {
+  const calls: string[] = [];
+  vi.stubGlobal('fetch', (url: string, init?: RequestInit) => {
+    calls.push(`${init?.method ?? 'GET'} ${url}`);
+    return Promise.resolve(Response.json({ enabled: init?.method === 'PUT' }));
+  });
+  render(<MaintenancePanel />);
+  const toggle = await screen.findByRole('switch', { name: t.maintenanceLabel });
+  expect(screen.getByText(t.maintenanceOff)).toBeDefined();
+  fireEvent.click(toggle);
+  expect(await screen.findByText(t.maintenanceOn)).toBeDefined();
+  expect(calls).toContain('PUT /api/admin/settings/maintenance');
+});
+
+it("garde l'ancien état et prévient quand l'enregistrement échoue", async () => {
+  vi.stubGlobal('fetch', (_url: string, init?: RequestInit) =>
+    Promise.resolve(
+      init?.method === 'PUT'
+        ? Response.json({ code: 'X' }, { status: 500 })
+        : Response.json({ enabled: false }),
+    ),
+  );
+  render(<MaintenancePanel />);
+  fireEvent.click(await screen.findByRole('switch'));
+  expect((await screen.findByRole('alert')).textContent).toBe(t.maintenanceSaveError);
+  expect(screen.getByText(t.maintenanceOff)).toBeDefined();
+});
+
+it('signale une lecture impossible de la pause', async () => {
+  vi.stubGlobal('fetch', () => Promise.resolve(new Response(null, { status: 500 })));
+  render(<MaintenancePanel />);
+  expect((await screen.findByRole('alert')).textContent).toBe(fr.adminShell.home.error);
 });

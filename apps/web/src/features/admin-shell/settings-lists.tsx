@@ -1,10 +1,10 @@
 'use client';
 
-import type { AdminAdminItem, AdminLimits } from '@newstart/shared';
-import { Skeleton } from '@newstart/ui';
-import { useEffect, useState } from 'react';
+import type { AdminAdminItem, AdminLimits, AdminMaintenance } from '@newstart/shared';
+import { Skeleton, Switch } from '@newstart/ui';
+import { useEffect, useId, useState } from 'react';
 import fr from '../../shared/i18n/fr.json';
-import { getAdmin } from './stats-api';
+import { getAdmin, putAdmin } from './stats-api';
 
 const t = fr.adminShell.settings;
 const card = 'rounded-2xl border border-line bg-surface-1 p-4';
@@ -69,6 +69,50 @@ export function AdminsPanel() {
           ))}
         </ul>
       )}
+    </section>
+  );
+}
+
+/** L'interrupteur de pause : seul réglage modifiable, il coupe l'appli des élèves, pas la console. */
+export function MaintenancePanel() {
+  const state = useAdmin<AdminMaintenance>('settings/maintenance');
+  const [enabled, setEnabled] = useState<boolean | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const labelId = useId();
+  useEffect(() => {
+    if (typeof state === 'object') setEnabled(state.enabled);
+  }, [state]);
+  if (state === 'loading' || (state !== 'error' && enabled === null))
+    return <Skeleton className="h-32 rounded-2xl" />;
+  if (state === 'error' || enabled === null) return <Failure />;
+
+  const change = async (next: boolean) => {
+    setBusy(true);
+    setFailed(false);
+    const res = await putAdmin<AdminMaintenance>('settings/maintenance', { enabled: next });
+    setBusy(false);
+    if (res.error) setFailed(true);
+    else setEnabled(next);
+  };
+  return (
+    <section className={card}>
+      <p className="mb-3 text-sm text-text-2">{t.maintenanceIntro}</p>
+      <div className="flex items-center justify-between gap-4 rounded-xl bg-surface-2 px-3 py-3">
+        <span id={labelId} className="font-medium">
+          {t.maintenanceLabel}
+        </span>
+        <Switch
+          aria-labelledby={labelId}
+          checked={enabled}
+          disabled={busy}
+          onCheckedChange={change}
+        />
+      </div>
+      <p role="status" className="mt-3 text-sm">
+        {enabled ? t.maintenanceOn : t.maintenanceOff}
+      </p>
+      {failed && <p role="alert">{t.maintenanceSaveError}</p>}
     </section>
   );
 }

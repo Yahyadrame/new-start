@@ -26,7 +26,7 @@ export async function getAdmin<T>(path: string): Promise<T> {
 
 /** Un envoi à l'API d'administration. Rend le code d'erreur de l'API, ou null si tout va bien. */
 export async function sendAdmin<T = null>(
-  method: 'POST' | 'PATCH',
+  method: 'POST' | 'PATCH' | 'PUT',
   path: string,
   body?: object,
 ): Promise<{ data: T; error: null } | { data: null; error: string }> {
@@ -46,6 +46,8 @@ export async function sendAdmin<T = null>(
     ? { data: json as T, error: null }
     : { data: null, error: json?.code ?? `http ${res.status}` };
 }
+
+export const putAdmin = <T = null>(path: string, body?: object) => sendAdmin<T>('PUT', path, body);
 
 export const postAdmin = <T = null>(path: string, body?: object) =>
   sendAdmin<T>('POST', path, body);
