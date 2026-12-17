@@ -40,7 +40,7 @@ Ordre : A, puis B et D (en parallèle possible), puis C, E, F. 28 PR.
 - PR3 : rétention et répartitions.
 
 ### NS-706 Usage et coût de l'IA (M)
-- [ ] Appels, tokens, échecs par jour et par fournisseur, sans identifiant d'utilisateur ; tarifs en variables.
+- [x] Appels, tokens, échecs par jour et par fournisseur, sans identifiant d'utilisateur ; tarifs en variables.
 - PR1 : table et enregistreur.
 - PR2 : API et carte.
 
