@@ -58,13 +58,18 @@ describe('maintenanceGate', () => {
     expect(r.json).toHaveBeenCalledWith(expect.objectContaining({ code: 'MAINTENANCE' }));
   });
 
-  it.each(['/health', '/maintenance', '/auth/refresh', '/admin/settings/maintenance'])(
+  it.each(['/health', '/maintenance', '/auth/refresh', '/admin/settings/maintenance', '/me'])(
     'laisse %s ouvert',
     async (path) => {
       const r = await run(path, async () => true);
       expect(r.next).toHaveBeenCalled();
     },
   );
+
+  it('garde /me/stats fermé : seul /me exact reste ouvert', async () => {
+    const r = await run('/me/stats', async () => true);
+    expect(r.status).toHaveBeenCalledWith(503);
+  });
 
   it('ne confond pas /administrator avec /admin', async () => {
     const r = await run('/administrator', async () => true);
