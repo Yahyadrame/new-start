@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jeux vivants · planches New Start</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="kit.css">
+<style>
+.wrap { max-width: 1400px; padding-inline: 24px; }
+.phones { display: flex; gap: 24px; flex-wrap: wrap; justify-content: center; margin-top: 26px; }
+.gm { flex: 1; display: flex; flex-direction: column; position: relative; overflow: hidden; }
+.gm .hd { display: flex; align-items: center; gap: 8px; padding: 4px 12px 0 6px; }
+.gauge { flex: 1; display: flex; gap: 4px; }
+.gauge i { flex: 1; height: 12px; border-radius: 6px; background: var(--s2); position: relative; overflow: hidden; }
+.gauge i::after { content: ''; position: absolute; inset: 0; border-radius: 6px; background: var(--ink); transform: scaleX(0); transform-origin: left; transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.gauge i.ok::after { background: #ccff00; transform: scaleX(1); }
+.gauge i.ko::after { background: var(--mu); transform: scaleX(1); opacity: 0.5; }
+.gauge i.ok { animation: bump 0.35s ease-out; }
+.streak { display: inline-flex; align-items: center; gap: 4px; height: 30px; padding: 0 10px 0 7px; border-radius: 999px; background: #ccff00; color: #000; font: 700 14px Inter; transition: opacity 0.2s, transform 0.2s; }
+.streak svg { width: 18px; height: 18px; }
+.streak[hidden] { display: inline-flex; opacity: 0; transform: scale(0.6); }
+.streak.bump { animation: bump 0.4s ease-out; }
+.host { display: flex; align-items: flex-end; gap: 4px; padding: 6px 16px 0; height: 168px; }
+.host .who { width: 132px; height: 158px; flex: none; }
+.host .who svg { width: 100%; height: 100%; }
+.bub { position: relative; margin-bottom: 64px; background: var(--s1); border: 1px solid var(--line); border-radius: 18px 18px 18px 6px; padding: 9px 13px; font: 700 16px/1.3 'Space Grotesk'; animation: popin 0.22s ease-out; max-width: 200px; }
+.bub small { display: block; font: 500 12.5px Inter; color: var(--mu); margin-top: 2px; }
+.q { padding: 10px 18px 0; flex: 1; display: flex; flex-direction: column; gap: 14px; }
+.q .hint { margin: 0; font-size: 14px; color: var(--mu); }
+.vf { position: relative; border: 2px solid var(--line); background: var(--s1); border-radius: 22px; padding: 22px 18px; text-align: center; transition: transform 0.45s cubic-bezier(0.3, 0.7, 0.3, 1), opacity 0.45s; }
+.vf .en { font: 700 27px/1.15 'Space Grotesk'; }
+.vf .means { font-size: 13px; color: var(--mu); margin: 8px 0 2px; }
+.vf .fr { font: 600 19px Inter; }
+.vf.go-r { transform: translateX(70px) rotate(8deg); }
+.vf.go-l { transform: translateX(-70px) rotate(-8deg); }
+.vf.good { border-color: #ccff00; box-shadow: 0 0 0 3px #ccff00 inset; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.choice { min-height: 56px; border-radius: 16px; border: 2px solid var(--line); background: var(--s1); font: 700 17px Inter; cursor: pointer; color: var(--ink); padding: 8px 12px; transition: transform 0.12s, background-color 0.15s, border-color 0.15s; box-shadow: 0 3px 0 var(--line); }
+.choice:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--line); }
+.choice.right { background: #ccff00; border-color: #ccff00; color: #000; box-shadow: 0 3px 0 #9cc400; animation: bump 0.35s ease-out; }
+.choice.wrong { border-color: var(--bad); color: var(--bad); animation: shake 0.3s ease-in-out; }
+.choice:disabled { cursor: default; }
+.choice:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.sent { font: 700 24px/1.5 'Space Grotesk'; }
+.gap { display: inline-block; min-width: 78px; border-bottom: 3px solid var(--ink); text-align: center; margin: 0 2px; }
+.gap.filled { border-bottom-color: #ccff00; }
+.chips { display: flex; flex-wrap: wrap; gap: 10px; }
+.chips .choice { min-height: 50px; padding: 0 18px; font: 700 17px 'Space Grotesk'; transition: transform 0.38s cubic-bezier(0.3, 0.8, 0.3, 1), background-color 0.15s; }
+.listen { display: flex; align-items: center; gap: 12px; }
+.play { width: 64px; height: 64px; border-radius: 50%; border: 0; background: var(--ink); color: var(--bg); display: grid; place-items: center; cursor: pointer; flex: none; }
+.play svg { width: 26px; height: 26px; }
+.bars { display: flex; gap: 4px; align-items: center; height: 40px; }
+.bars i { width: 5px; height: 8px; border-radius: 3px; background: var(--mu); transition: height 0.08s; }
+.reveal { font: 700 19px 'Space Grotesk'; min-height: 26px; }
+.reveal span { border-radius: 4px; }
+.reveal span.now { background: #ccff00; color: #000; box-shadow: 0 0 0 2px #ccff00; }
+.col { display: flex; flex-direction: column; gap: 10px; }
+.col .choice { text-align: left; font-family: 'Space Grotesk'; }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; padding: 16px 18px 22px; border-radius: 24px 24px 0 0; transform: translateY(105%); transition: transform 0.28s cubic-bezier(0.2, 0.9, 0.3, 1); background: var(--s1); border-top: 1px solid var(--line); z-index: 4; }
+.sheet.up { transform: none; }
+.sheet.ok { background: #ccff00; color: #000; border-color: #ccff00; }
+.sheet h4 { margin: 0; font: 700 21px 'Space Grotesk'; display: flex; align-items: center; gap: 8px; }
+.sheet h4 svg { width: 26px; height: 26px; }
+.sheet p { margin: 4px 0 14px; font-size: 15px; }
+.sheet .btn { width: 100%; min-height: 52px; font-size: 16px; }
+.sheet.ok .btn { background: #000; color: #fff; border-color: #000; }
+.sheet.ko .btn { background: #ccff00; color: #000; border-color: #ccff00; }
+.end { position: absolute; inset: 0; background: var(--bg); display: flex; flex-direction: column; align-items: center; padding: 18px 20px 20px; z-index: 6; animation: popin 0.3s ease-out; overflow: auto; }
+.end .who { width: 120px; height: 144px; flex: none; }
+.end h3 { font-size: 24px; margin-top: 2px; }
+.ringwrap b { font: 700 22px 'Space Grotesk'; }
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; margin-top: 14px; }
+.stats > div { border: 1px solid var(--line); background: var(--s1); border-radius: 16px; padding: 10px 12px; }
+.stats b { display: block; font: 700 26px 'Space Grotesk'; font-variant-numeric: tabular-nums; }
+.stats span { font-size: 12.5px; color: var(--mu); }
+.ringwrap { display: flex; align-items: center; gap: 10px; }
+.ring { width: 44px; height: 44px; transform: rotate(-90deg); }
+.ring circle { fill: none; stroke-width: 6; }
+.ring .bg { stroke: var(--s2); }
+.ring .fg { stroke: #ccff00; stroke-linecap: round; stroke-dasharray: 113; animation: fill 1s ease-out 0.3s both; }
+@keyframes fill { from { stroke-dashoffset: 113; } }
+[data-theme='light'] .ring .fg { stroke: #000; }
+.learnt { width: 100%; margin-top: 14px; }
+.learnt h4 { margin: 0 0 6px; font: 600 12.5px Inter; text-transform: uppercase; letter-spacing: 0.05em; color: var(--mu); }
+.learnt li { display: flex; align-items: center; gap: 10px; padding: 6px 0; font-size: 15px; border-bottom: 1px solid var(--line); font-weight: 600; animation: rise 0.25s ease-out both; }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+.learnt ul { list-style: none; margin: 0; padding: 0; }
+.learnt li i { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; flex: none; background: #ccff00; color: #000; }
+.learnt li i.again { background: var(--s2); color: var(--mu); }
+.learnt li i svg { width: 14px; height: 14px; }
+.learnt li small { margin-left: auto; color: var(--mu); font-weight: 500; font-size: 12.5px; }
+.end .acts { width: 100%; display: grid; gap: 8px; margin-top: auto; padding-top: 14px; }
+.sounds { margin-top: 14px; font-size: 13.5px; color: var(--mu); max-width: 390px; margin-inline: auto; }
+.sounds b { color: var(--ink); }
+.no { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); margin-top: 16px; }
+.no div { border-left: 3px solid var(--ink); padding-left: 12px; }
+.no p { margin: 4px 0 0; color: var(--mu); font-size: 14.5px; }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="in">
+  <a class="brand" href="index.html"><i>N</i>Appli vivante</a>
+  <nav class="nav" aria-label="Planches"><a href="index.html">Directions</a><a href="serie.html">Série</a><a href="jeux.html" aria-current="page">Jeux</a><a href="quotidien.html">Chaque jour</a></nav>
+  <span class="spacer"></span>
+  <span class="seg-label">Direction</span>
+  <div class="seg" role="group" aria-label="Direction graphique"><button data-set-dir="A">A</button><button data-set-dir="B">B</button><button data-set-dir="C">C</button></div>
+  <div class="seg" role="group" aria-label="Thème"><button data-set-theme="light">Clair</button><button data-set-theme="dark">Sombre</button></div>
+  <div class="seg"><button data-toggle-mute>Sons</button></div>
+</div></header>
+
+<main class="wrap">
+  <h1>Des jeux où quelqu'un te répond</h1>
+  <p class="lead">Les personnages de la série animent les jeux. Ils réagissent à chaque réponse, en anglais, avec des mots courts que l'élève finit par connaître. La jauge se remplit, les bonnes réponses s'enchaînent, et la fin de partie montre ce qui a vraiment été appris.</p>
+  <p class="note" style="margin-top:10px">Trois jeux réels de l'appli, jouables. Réponds faux une fois pour voir la correction.</p>
+
+  <div class="phones">
+    <div><div class="phone"><div class="sb"><span>9:41</span><i></i><span>100 %</span></div><div class="gm" id="g1"></div></div>
+      <p class="cap"><b>Vrai ou faux</b>, animé par toi (le personnage de l'accueil). La carte part du côté choisi.</p>
+      <p class="sounds"><b>Sons :</b> deux notes qui montent sur une bonne réponse, une note douce qui descend sur une erreur, un petit arpège à 3 de suite, une courte fanfare en fin de partie. Tous synthétisés, aucun fichier.</p></div>
+    <div><div class="phone"><div class="sb"><span>9:41</span><i></i><span>100 %</span></div><div class="gm" id="g2"></div></div>
+      <p class="cap"><b>Mot manquant</b>, animé par Sam. Le mot choisi vole jusqu'au trou.</p>
+      <p class="sounds"><b>Sons :</b> un « tic » au toucher d'un mot, puis la même famille de sons. Vibration légère sur Android quand c'est juste.</p></div>
+    <div><div class="phone"><div class="sb"><span>9:41</span><i></i><span>100 %</span></div><div class="gm" id="g3"></div></div>
+      <p class="cap"><b>Écoute et choisis</b>, Jade parle. Après la réponse, la phrase se rejoue mot à mot.</p>
+      <p class="sounds"><b>Sons :</b> la voix de Jade (enregistrée dans l'appli, voix du navigateur ici si tu l'actives sur la page Série), rien pendant qu'elle parle.</p></div>
+  </div>
+
+  <section class="part">
+    <h2>Ce qu'on n'ajoute pas</h2>
+    <div class="no">
+      <div><h3>Contre-la-montre</h3><p>Le temps compte : 150 ms de retour, puis la question suivante. Pas de bandeau, pas de personnage qui parle.</p></div>
+      <div><h3>Le test de niveau</h3><p>Il reste calme et neutre. Personne ne réagit au juste ou au faux.</p></div>
+      <div><h3>Pas de vies, pas de chrono caché</h3><p>Une erreur ne coûte rien. Elle revient plus tard dans « À réviser ».</p></div>
+      <div><h3>Pas de confettis</h3><p>La récompense, c'est la liste de ce que tu as revu et la jauge qui se remplit.</p></div>
+    </div>
+  </section>
+</main>
+
+<script src="kit.js"></script>
+<script>
+(() => {
+  const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const REACT = { right: ['Nice!', 'Exactly!', 'You got it!', 'Perfect!'], wrong: ['Almost!', 'Not quite.', 'Close!'] };
+  const pick = (a, i) => a[i % a.length];
+
+  class Game {
+    constructor(root, cfg) {
+      this.root = root;
+      this.cfg = cfg;
+      NS.onPrefs((p) => { if (this.char && p.dir !== this.dir) this.mountHost(); });
+      this.start();
+      NS.whenVisible(root, (v) => (this.visible = v));
+      NS.tick((t, dt) => { if (this.visible !== false) { this.char && this.char.update(t, dt); this.endChar && this.endChar.update(t, dt); this.speakT += dt; } });
+    }
+    start() {
+      this.i = 0; this.streak = 0; this.score = 0; this.log = []; this.speakT = 0;
+      const n = this.cfg.qs.length;
+      this.root.innerHTML = `
+        <div class="hd"><button class="ic" aria-label="Quitter">${NS.icon('x')}</button><div class="gauge" role="img" aria-label="Progression">${'<i></i>'.repeat(n)}</div><span class="streak" hidden>${NS.icon('flame')}<b>0</b></span></div>
+        <div class="host"><div class="who"></div><div class="bub"></div></div>
+        <div class="q"></div>
+        <div class="sheet" role="status"></div>`;
+      this.el = { gauge: this.root.querySelector('.gauge'), streak: this.root.querySelector('.streak'), who: this.root.querySelector('.who'), bub: this.root.querySelector('.bub'), q: this.root.querySelector('.q'), sheet: this.root.querySelector('.sheet') };
+      this.mountHost();
+      this.say(this.cfg.hello, this.cfg.helloFr);
+      this.ask();
+    }
+    mountHost() {
+      this.dir = NS.prefs.dir;
+      const old = this.char;
+      this.char = new NS.Char(this.cfg.host, NS.styleOf(this.dir));
+      this.char.look = { yaw: 0.25, x: 0.5, y: 0.2 };
+      if (old) this.char.setState(old.state);
+      this.el.who.replaceChildren(this.char.el);
+    }
+    say(en, fr, state) {
+      this.el.bub.innerHTML = `<span lang="en">${esc(en)}</span>${fr ? `<small>${esc(fr)}</small>` : ''}`;
+      this.el.bub.style.animation = 'none'; void this.el.bub.offsetWidth; this.el.bub.style.animation = '';
+      const tl = NS.timeLine(en);
+      this.speakT = -0.05;
+      this.char.say(tl, () => this.speakT);
+      if (state) this.char.setState(state);
+      NS.speak(en, { pitch: NS.CAST[this.cfg.host].voice.pitch });
+    }
+    ask() {
+      const q = this.cfg.qs[this.i];
+      this.answered = false;
+      this.char.setState('idle');
+      this.cfg.render.call(this, q);
+    }
+    answer(ok, correctText) {
+      if (this.answered || this.i >= this.cfg.qs.length) return;
+      this.answered = true;
+      const seg = this.el.gauge.children[this.i];
+      seg.className = ok ? 'ok' : 'ko';
+      this.log.push({ label: this.cfg.label(this.cfg.qs[this.i]), ok });
+      if (ok) {
+        this.score++; this.streak++;
+        NS.play('right'); try { navigator.vibrate && navigator.vibrate(10); } catch { /* pas de vibreur */ }
+        if (this.streak >= 2) { const s = this.el.streak; s.hidden = false; s.querySelector('b').textContent = this.streak; s.classList.remove('bump'); void s.offsetWidth; s.classList.add('bump'); }
+        if (this.streak === 3 || this.streak === 5) { setTimeout(() => NS.play('streak'), 250); this.say(this.streak + ' in a row!', this.streak + ' de suite', 'cheer'); }
+        else this.say(pick(REACT.right, this.i), null, 'happy');
+      } else {
+        this.streak = 0; this.el.streak.hidden = true;
+        NS.play('wrong');
+        this.say(pick(REACT.wrong, this.i), null, 'oops');
+      }
+      const last = this.i + 1 === this.cfg.qs.length;
+      this.el.sheet.className = 'sheet up ' + (ok ? 'ok' : 'ko');
+      this.el.sheet.innerHTML = ok
+        ? `<h4>${NS.icon('check')}Juste</h4><p>${this.cfg.okNote ? this.cfg.okNote(this.cfg.qs[this.i]) : 'Bien vu.'}</p><button class="btn" data-next>${last ? 'Voir ce que j\'ai appris' : 'Continuer'}</button>`
+        : `<h4>Presque</h4><p>La bonne réponse : <b>${esc(correctText)}</b>. Elle reviendra dans tes révisions.</p><button class="btn" data-next>${last ? 'Voir ce que j\'ai appris' : 'Continuer'}</button>`;
+      this.el.sheet.querySelector('[data-next]').onclick = () => { NS.play('tap'); this.next(); };
+    }
+    next() {
+      if (this.i >= this.cfg.qs.length) return;
+      this.el.sheet.className = 'sheet';
+      this.i++;
+      if (this.i < this.cfg.qs.length) { this.ask(); return; }
+      this.finish();
+    }
+    finish() {
+      const n = this.cfg.qs.length, pct = Math.round((this.score / n) * 100), xp = this.score * 10;
+      const again = this.log.filter((l) => !l.ok);
+      const end = document.createElement('div');
+      end.className = 'end';
+      end.innerHTML = `
+        <div class="who"></div>
+        <h3>Partie terminée</h3>
+        <div class="stats">
+          <div><b data-xp>+0</b><span>XP gagnés</span></div>
+          <div class="ringwrap"><svg class="ring" viewBox="0 0 44 44"><circle class="bg" cx="22" cy="22" r="18"/><circle class="fg" cx="22" cy="22" r="18"/></svg><div><b>${this.score}/${n}</b><span>justes</span></div></div>
+        </div>
+        <div class="learnt"><h4>Ce que tu as revu</h4><ul>${this.log.map((l, i) => `<li style="animation-delay:${0.5 + i * 0.12}s"><i class="${l.ok ? '' : 'again'}">${NS.icon(l.ok ? 'check' : 'replay')}</i><span lang="en">${esc(l.label)}</span><small>${l.ok ? 'acquis' : 'revient demain'}</small></li>`).join('')}</ul></div>
+        ${again.length ? `<p class="note" style="margin:10px 0 0;width:100%">${again.length === 1 ? 'Une expression reviendra' : again.length + ' expressions reviendront'} dans « À réviser », au bon moment.</p>` : ''}
+        <div class="acts"><button class="btn primary" data-replay>Rejouer</button><button class="btn">Retour aux jeux</button></div>`;
+      this.root.appendChild(end);
+      this.endChar = new NS.Char(this.cfg.host, NS.styleOf(this.dir));
+      this.endChar.setState(pct >= 60 ? 'cheer' : 'proud');
+      end.querySelector('.who').appendChild(this.endChar.el);
+      NS.play('end');
+      end.querySelector('.fg').style.strokeDashoffset = String(113 - 113 * (this.score / n));
+      const xpEl = end.querySelector('[data-xp]');
+      const t0 = performance.now();
+      const count = () => { const k = Math.min(1, (performance.now() - t0) / 900); xpEl.textContent = '+' + Math.round(xp * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(count); };
+      setTimeout(count, 250);
+      end.querySelector('[data-replay]').onclick = () => { NS.play('tap'); this.endChar = null; this.start(); };
+    }
+  }
+
+  /* Vrai ou faux */
+  new Game(document.getElementById('g1'), {
+    host: 'toi', hello: "Let's play!", helloFr: 'Le sens proposé est-il le bon ?',
+    label: (q) => q[0],
+    okNote: (q) => `« ${q[0]} » veut bien dire « ${q[3] || q[1]} ».`,
+    qs: [['Anything else?', 'Autre chose ?', 1], ['Hurry up', 'Calme-toi', 0, 'Dépêche-toi'], ['Here you go', 'Tiens, voilà', 1], ['Look at that', 'Regarde ça', 1], ['Calm down', 'Viens avec moi', 0, 'Calme-toi']],
+    render(q) {
+      this.el.q.innerHTML = `<p class="hint">Question ${this.i + 1} sur ${this.cfg.qs.length}</p>
+        <div class="vf"><div class="en" lang="en">${esc(q[0])}</div><div class="means">veut dire</div><div class="fr">${esc(q[1])}</div></div>
+        <div class="two"><button class="choice" data-v="0">Faux</button><button class="choice" data-v="1">Vrai</button></div>`;
+      const card = this.el.q.querySelector('.vf');
+      this.el.q.querySelectorAll('[data-v]').forEach((b) => (b.onclick = () => {
+        if (this.answered) return;
+        const v = Number(b.dataset.v), ok = v === q[2];
+        card.classList.add(v ? 'go-r' : 'go-l');
+        if (ok) { b.classList.add('right'); card.classList.add('good'); } else { b.classList.add('wrong'); this.el.q.querySelector(`[data-v="${q[2]}"]`).classList.add('right'); }
+        setTimeout(() => card.classList.remove('go-r', 'go-l'), 450);
+        this.el.q.querySelectorAll('[data-v]').forEach((x) => (x.disabled = true));
+        this.answer(ok, q[2] ? 'Vrai' : `Faux, ça veut dire « ${q[3]} »`);
+      }));
+    },
+  });
+
+  /* Mot manquant : le mot vole jusqu'au trou */
+  new Game(document.getElementById('g2'), {
+    host: 'sam', hello: 'Fill the gap!', helloFr: 'Complète la phrase avec la bonne expression.',
+    label: (q) => q[0].replace('___', q[2]),
+    okNote: (q) => `« ${q[0].replace('___', q[2])} » : ${q[1]}`,
+    qs: [['Can I ___ you?', 'Je peux vous aider ?', 'help', ['make', 'help', 'have', 'see']], ['How ___ is it?', 'C\'est combien ?', 'much', ['many', 'long', 'much', 'far']], ['Don\'t ___, we\'ll find it.', 'T\'inquiète, on va le retrouver.', 'worry', ['worry', 'sorry', 'hurry', 'wait']], ['___ you go.', 'Tenez.', 'Here', ['There', 'Here', 'Where', 'Hear']]],
+    render(q) {
+      const [a, b] = q[0].split('___');
+      this.el.q.innerHTML = `<p class="hint">Question ${this.i + 1} sur ${this.cfg.qs.length} · ${esc(q[1])}</p>
+        <div class="sent" lang="en">${esc(a)}<span class="gap">&nbsp;</span>${esc(b)}</div>
+        <div class="chips">${q[3].map((w) => `<button class="choice" data-w="${esc(w)}" lang="en">${esc(w)}</button>`).join('')}</div>`;
+      const gap = this.el.q.querySelector('.gap');
+      this.el.q.querySelectorAll('[data-w]').forEach((btn) => (btn.onclick = () => {
+        if (this.answered) return;
+        NS.play('tap');
+        const ok = btn.dataset.w === q[2];
+        const g = gap.getBoundingClientRect(), r = btn.getBoundingClientRect();
+        btn.style.transform = `translate(${g.left + g.width / 2 - (r.left + r.width / 2)}px, ${g.top + g.height / 2 - (r.top + r.height / 2)}px) scale(.9)`;
+        btn.style.zIndex = 2;
+        this.el.q.querySelectorAll('[data-w]').forEach((x) => (x.disabled = true));
+        setTimeout(() => {
+          if (ok) { btn.style.visibility = 'hidden'; gap.textContent = q[2]; gap.classList.add('filled'); }
+          else {
+            btn.style.transform = ''; btn.classList.add('wrong');
+            this.el.q.querySelector(`[data-w="${q[2]}"]`).classList.add('right');
+          }
+          this.answer(ok, q[0].replace('___', q[2]));
+        }, 380);
+      }));
+    },
+  });
+
+  /* Écoute et choisis : Jade dit la phrase */
+  new Game(document.getElementById('g3'), {
+    host: 'jade', hello: 'Listen to me!', helloFr: 'Écoute une phrase et choisis ce que tu entends.',
+    label: (q) => q[0],
+    qs: [['What happened?', ['Wet happened?', 'What happened?', 'What\'s up and?']], ['Come with me.', ['Calm with me.', 'Come where, me?', 'Come with me.']], ['Are you sure?', ['Are you sure?', 'Are you short?', 'Our shoes, sir?']], ['I need your help.', ['I need your hat.', 'I need your help.', 'I knit your help.']]],
+    render(q) {
+      this.el.q.innerHTML = `<p class="hint">Question ${this.i + 1} sur ${this.cfg.qs.length}</p>
+        <div class="listen"><button class="play" aria-label="Réécouter">${NS.icon('replay')}</button><div class="bars" aria-hidden="true">${'<i></i>'.repeat(16)}</div></div>
+        <div class="reveal" lang="en" aria-live="off"></div>
+        <div class="col">${q[1].map((w) => `<button class="choice" data-w="${esc(w)}" lang="en">${esc(w)}</button>`).join('')}</div>`;
+      const bars = [...this.el.q.querySelectorAll('.bars i')];
+      const reveal = this.el.q.querySelector('.reveal');
+      const speak = (show) => {
+        this.say(q[0], null, 'idle');
+        this.el.bub.innerHTML = show ? `<span lang="en">${esc(q[0])}</span>` : '<span aria-label="Jade parle">…</span>';
+        const tl = NS.timeLine(q[0]);
+        if (show) reveal.innerHTML = q[0].split(' ').map((w) => `<span>${esc(w)}</span>`).join(' ');
+        const t0 = performance.now();
+        const f = () => {
+          const t = (performance.now() - t0) / 1000;
+          const [o] = NS.mouthAt(tl, t);
+          bars.forEach((b, i) => (b.style.height = 6 + o * (18 + 16 * Math.abs(Math.sin(i * 1.7 + t * 9))) + 'px'));
+          if (show) { const wi = NS.wordAt(tl, t); [...reveal.children].forEach((s, i) => (s.className = i === wi && t < tl.total ? 'now' : '')); }
+          if (t < tl.total + 0.1) requestAnimationFrame(f); else bars.forEach((b) => (b.style.height = '8px'));
+        };
+        requestAnimationFrame(f);
+      };
+      setTimeout(() => speak(false), this.i === 0 ? 1200 : 350);
+      this.el.q.querySelector('.play').onclick = () => { NS.play('tap'); speak(this.answered); };
+      this.el.q.querySelectorAll('[data-w]').forEach((btn) => (btn.onclick = () => {
+        if (this.answered) return;
+        const ok = btn.dataset.w === q[0];
+        btn.classList.add(ok ? 'right' : 'wrong');
+        if (!ok) this.el.q.querySelector(`[data-w="${q[0]}"]`).classList.add('right');
+        this.el.q.querySelectorAll('[data-w]').forEach((x) => (x.disabled = true));
+        this.answer(ok, q[0]);
+        setTimeout(() => speak(true), 900);
+      }));
+    },
+  });
+
+  // Pour les captures : ?shot=end
+  if (new URLSearchParams(location.search).get('shot') === 'end') {
+    setTimeout(() => document.querySelectorAll('.gm').forEach((g, k) => {
+      const click = () => { const b = g.querySelector('.choice:not(:disabled)'); if (b) b.click(); const n = g.querySelector('[data-next]'); if (n) n.click(); };
+      for (let i = 0; i < 12; i++) setTimeout(click, i * 450);
+    }), 200);
+  }
+})();
+</script>
+</body>
+</html>

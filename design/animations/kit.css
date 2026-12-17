@@ -1,0 +1,104 @@
+/* Planches « appli vivante » : styles communs. Palette et polices de New Start. */
+:root {
+  --lime: #ccff00;
+  --bg: #f2f2f2;
+  --s1: #ffffff;
+  --s2: #e8e8e6;
+  --ink: #000000;
+  --mu: #555555;
+  --line: #dcdcd8;
+  --accent-text: #000000;
+  --bad: #c2410c;
+  --frame: #1f1f1f;
+}
+:root[data-theme='dark'] {
+  --bg: #000000;
+  --s1: #121212;
+  --s2: #1f1f1f;
+  --ink: #f2f2f2;
+  --mu: #a3a3a3;
+  --line: #2a2a2a;
+  --accent-text: #ccff00;
+  --bad: #ff8a65;
+  --frame: #2c2c2c;
+}
+* { box-sizing: border-box; min-width: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 Inter, system-ui, sans-serif; }
+h1, h2, h3 { font-family: 'Space Grotesk', Inter, sans-serif; margin: 0; line-height: 1.1; letter-spacing: -0.02em; }
+h1 { font-size: clamp(30px, 4.2vw, 46px); }
+h2 { font-size: 26px; }
+h3 { font-size: 18px; }
+a { color: inherit; }
+button { font: inherit; color: inherit; }
+.wrap { max-width: 1320px; margin: 0 auto; padding: 28px max(4vw, 16px) 64px; }
+.lead { color: var(--mu); max-width: 68ch; margin: 12px 0 0; }
+.muted { color: var(--mu); }
+.hl { background: var(--lime); color: #000; padding: 0 4px; border-radius: 5px; }
+
+/* Barre du haut des planches */
+.topbar { position: sticky; top: 0; z-index: 30; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); }
+.topbar .in { max-width: 1320px; margin: 0 auto; padding: 10px max(4vw, 16px); display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 10px; font: 700 17px 'Space Grotesk'; text-decoration: none; }
+.brand i { width: 28px; height: 28px; border-radius: 9px; background: var(--lime); display: grid; place-items: center; font-style: normal; color: #000; font-size: 15px; }
+.nav { display: flex; gap: 4px; flex-wrap: wrap; }
+.nav a { min-height: 44px; display: inline-flex; align-items: center; padding: 0 12px; border-radius: 999px; text-decoration: none; font-weight: 600; font-size: 14px; color: var(--mu); }
+.nav a[aria-current='page'] { color: var(--ink); background: var(--s2); }
+.spacer { flex: 1; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 3px; gap: 2px; background: var(--s1); }
+.seg button { min-height: 38px; min-width: 44px; padding: 0 12px; border: 0; border-radius: 999px; background: transparent; cursor: pointer; font-weight: 600; font-size: 13.5px; color: var(--mu); }
+.seg button[aria-pressed='true'] { background: var(--lime); color: #000; }
+.seg button:focus-visible, .btn:focus-visible, .ic:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.seg-label { font-size: 12px; color: var(--mu); font-weight: 600; }
+
+.btn { min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--line); background: var(--s1); color: var(--ink); font-weight: 600; font-size: 15px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; }
+.btn.primary { background: var(--lime); color: #000; border-color: var(--lime); }
+.btn.block { width: 100%; }
+.btn svg, .ic svg { width: 20px; height: 20px; flex: none; }
+.ic { width: 44px; height: 44px; display: inline-grid; place-items: center; border-radius: 999px; border: 0; background: transparent; cursor: pointer; color: inherit; }
+
+section.part { margin-top: 56px; padding-top: 28px; border-top: 1px solid var(--line); }
+.cols { display: grid; gap: 28px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); align-items: start; }
+.note { font-size: 14px; color: var(--mu); }
+.note b { color: var(--ink); }
+.list { margin: 10px 0 0; padding-left: 18px; }
+.list li { margin: 4px 0; }
+.tag { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 999px; background: var(--s2); font-size: 12.5px; font-weight: 600; }
+.tag.lime { background: var(--lime); color: #000; }
+
+/* Cadre téléphone, 390 px de large */
+.phone { width: 390px; max-width: 100%; height: 800px; margin: 0 auto; border-radius: 46px; border: 10px solid var(--frame); background: var(--bg); overflow: hidden; position: relative; display: flex; flex-direction: column; box-shadow: 0 20px 50px -24px rgba(0, 0, 0, 0.45); }
+.phone .sb { height: 40px; flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 26px; font: 600 14px Inter; }
+.phone .sb i { width: 90px; height: 24px; border-radius: 99px; background: #000; display: block; }
+.phone .scroll { flex: 1; overflow: auto; scrollbar-width: none; }
+.phone .scroll::-webkit-scrollbar { display: none; }
+.cap { text-align: center; margin: 12px auto 0; max-width: 390px; font-size: 14px; color: var(--mu); }
+.cap b { color: var(--ink); }
+
+/* Cadre ordinateur */
+.desk { border-radius: 16px; border: 1px solid var(--line); background: var(--s1); overflow: hidden; box-shadow: 0 20px 50px -28px rgba(0, 0, 0, 0.45); }
+.desk .chrome { height: 38px; display: flex; align-items: center; gap: 7px; padding: 0 14px; border-bottom: 1px solid var(--line); background: var(--s2); }
+.desk .chrome i { width: 11px; height: 11px; border-radius: 50%; background: var(--line); display: block; }
+.desk .chrome span { margin-left: 12px; font-size: 12.5px; color: var(--mu); }
+
+/* Tableaux */
+table.t { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 14.5px; }
+table.t th, table.t td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+table.t th { font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--mu); font-weight: 600; }
+
+/* Animations décor (coupées en mouvement réduit) */
+@keyframes steam { 0% { transform: translateY(6px); opacity: 0; } 30% { opacity: 0.7; } 100% { transform: translateY(-26px); opacity: 0; } }
+@keyframes swing { 50% { transform: rotate(2.5deg); } }
+@keyframes flick { 0%, 100% { opacity: 1; } 47% { opacity: 1; } 50% { opacity: 0.25; } 53% { opacity: 1; } }
+@keyframes drift { 50% { transform: translateX(14px); } }
+@keyframes popin { from { opacity: 0; transform: translateY(8px) scale(0.96); } }
+@keyframes shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+@keyframes bump { 40% { transform: scale(1.18); } }
+.steam { animation: steam 2.6s ease-out infinite; transform-box: fill-box; }
+.swing { animation: swing 4s ease-in-out infinite; transform-box: view-box; }
+.flick { animation: flick 5s steps(1) infinite; }
+.drift { animation: drift 9s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
