@@ -93,6 +93,6 @@ Maquette validée par le porteur le 16/12 (menu repliable, cartes, courbes, ongl
 - PR1 : cadre. PR2 : statuts et annonces. PR3 : tableau de bord.
 
 ### NS-716 Réglages : limites et administrateurs en lecture (M)
-- [ ] Onglet Limites : messages, vocaux, photos et transcriptions par jour, vocaux activés ou non, tels que le serveur les applique. Onglet Administrateurs : liste (contact masqué, double authentification active ou non). Aucun bouton d'écriture.
+- [x] Onglet Limites : messages, vocaux, photos et transcriptions par jour, vocaux activés ou non, tels que le serveur les applique. Onglet Administrateurs : liste (contact masqué, double authentification active ou non). Aucun bouton d'écriture.
 - Maintenance : volontairement non faite (un réglage modifiable à chaud peut couper tout le monde ; choix du porteur attendu).
 - PR1 : API. PR2 : onglets.

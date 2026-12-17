@@ -1261,7 +1261,20 @@
     "settings": {
       "tabsLabel": "Réglages",
       "security": "Sécurité",
-      "display": "Affichage"
+      "limits": "Limites",
+      "admins": "Administrateurs",
+      "display": "Affichage",
+      "limitsIntro": "Les limites que le serveur applique à chaque personne, par jour. Elles se changent dans la configuration du serveur.",
+      "messagesPerDay": "Messages",
+      "voicePerDay": "Vocaux",
+      "photosPerDay": "Photos",
+      "transcriptionsPerDay": "Réponses dictées",
+      "voiceOff": "Vocaux coupés",
+      "adminsIntro": "Les comptes qui ont accès à la console.",
+      "adminsEmpty": "Aucun administrateur.",
+      "twoFactorOn": "Double authentification active",
+      "twoFactorOff": "Double authentification non réglée",
+      "noContact": "Aucun contact"
     },
     "content": {
       "title": "Contenus",
