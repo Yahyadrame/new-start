@@ -3,7 +3,10 @@ import type { PrismaService } from '../../../shared/prisma/prisma.service.js';
 import type { TwoFactor } from '../../../shared/two-factor/two-factor.js';
 import { PrismaAdminLookup } from './prisma-admin.lookup.js';
 
-const twoFactor = { isCleared: vi.fn().mockResolvedValue(true) } as unknown as TwoFactor;
+const twoFactor = {
+  isCleared: vi.fn().mockResolvedValue(true),
+  status: vi.fn().mockResolvedValue({ enabled: true }),
+} as unknown as TwoFactor;
 const lookup = (user: { role: string } | null) => {
   const findUnique = vi.fn().mockResolvedValue(user);
   return {
@@ -27,5 +30,9 @@ describe('PrismaAdminLookup', () => {
   it('demande à la double authentification si le compte peut entrer', async () => {
     expect(await lookup(null).lookup.twoFactorCleared('u1')).toBe(true);
     expect(twoFactor.isCleared).toHaveBeenCalledWith('u1');
+  });
+
+  it('dit si la double authentification est active', async () => {
+    expect(await lookup(null).lookup.twoFactorEnrolled('u1')).toBe(true);
   });
 });

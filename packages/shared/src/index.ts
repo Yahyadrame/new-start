@@ -24,3 +24,4 @@ export * from './level-quiz.js';
 export * from './stats.js';
 export * from './admin-log.js';
 export * from './admin-security.js';
+export * from './admin-users.js';

@@ -14,9 +14,14 @@ export type AdminLookup = {
   isAdmin(userId: string): Promise<boolean>;
   /** Faux si la double authentification est réglée (ou exigée) et pas encore passée. */
   twoFactorCleared?(userId: string): Promise<boolean>;
+  /** Vrai si la double authentification du compte est active (réglée et confirmée). */
+  twoFactorEnrolled?(userId: string): Promise<boolean>;
 };
 
 const SKIP_TWO_FACTOR = 'skipTwoFactor';
+const REQUIRE_TWO_FACTOR = 'requireTwoFactor';
+/** Pour les routes qui montrent des données personnelles : la double authentification doit être active. */
+export const RequireTwoFactor = () => SetMetadata(REQUIRE_TWO_FACTOR, true);
 /** Pour les routes qui servent justement à passer la double authentification. */
 export const SkipTwoFactor = () => SetMetadata(SKIP_TWO_FACTOR, true);
 
@@ -33,6 +38,19 @@ export class AdminGuard implements CanActivate {
     if (!userId || !(await this.lookup.isAdmin(userId))) {
       throw new HttpException(
         { code: 'FORBIDDEN', message: "Cette page est réservée à l'équipe." },
+        403,
+      );
+    }
+    if (
+      Reflect.getMetadata(REQUIRE_TWO_FACTOR, ctx.getClass()) &&
+      this.lookup.twoFactorEnrolled &&
+      !(await this.lookup.twoFactorEnrolled(userId))
+    ) {
+      throw new HttpException(
+        {
+          code: 'TWO_FACTOR_SETUP',
+          message: 'Activez la double authentification dans les réglages pour voir cette page.',
+        },
         403,
       );
     }
