@@ -204,6 +204,7 @@ export async function signedIn(page: Page, role: 'USER' | 'ADMIN' = 'USER') {
       }),
     ),
   );
+  await page.route('**/api/announcements/banner', (r) => r.fulfill(json(null)));
   await page.route('**/api/admin/announcements', (r) =>
     r.fulfill(
       json(
