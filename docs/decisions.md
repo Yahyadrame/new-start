@@ -363,7 +363,7 @@ Choix du porteur du projet, sur les recommandations du plan `docs/plan-animation
 - Dans la série, « toi » est joué par le personnage de l'accueil. L'avatar créé par l'élève viendra plus tard.
 - Les réactions des personnages dans les jeux sont en anglais.
 - Série de jours : 2 jours de repos par semaine, sans culpabilité.
-- Le prénom du personnage reste à choisir (3 propositions à faire).
+- Le personnage s'appelle Kiki (choix du porteur, 17/12).
 - Tout est codé (SVG, CSS, Motion), sans vidéo ni image lourde. Rien de payant. Les paiements restent hors périmètre.
 - Les voix de la série ne changent pas avant d'avoir écouté 3 répliques Kokoro.
 - Le dossier `design/` (maquettes HTML et prototypes) est exclu de l'analyse SonarQube : ce n'est pas du code livré. `apps/` et `packages/` restent analysés (choix du porteur, 17/12).

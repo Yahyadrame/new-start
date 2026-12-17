@@ -1,6 +1,7 @@
 import { Button } from '@newstart/ui';
 import type { ReactNode } from 'react';
 import fr from '../../shared/i18n/fr.json';
+import { Verdict } from './verdict';
 
 const t = fr.games;
 
@@ -20,6 +21,7 @@ export function QuizRoundView({
   question,
   picked,
   answered,
+  streak = 0,
   onChoose,
   onNext,
 }: Readonly<{
@@ -33,6 +35,8 @@ export function QuizRoundView({
   question: Choices;
   picked: string | null;
   answered: boolean;
+  /** Bonnes réponses d'affilée, pour le mot de Kiki. */
+  streak?: number;
   onChoose: (choice: string) => void;
   onNext: () => void;
 }>) {
@@ -49,6 +53,7 @@ export function QuizRoundView({
             <Button
               className="min-h-11 w-full"
               variant={answered && choice === question.answer ? 'primary' : 'outline'}
+              data-reveal={answered && choice === question.answer ? '' : undefined}
               disabled={answered}
               onClick={() => onChoose(choice)}
             >
@@ -59,9 +64,9 @@ export function QuizRoundView({
       </ul>
       {answered && (
         <div className="flex flex-col gap-3" role="status">
-          <p className="font-semibold">
+          <Verdict correct={picked === question.answer} streak={streak}>
             {picked === question.answer ? t.right : `${t.wrong} ${question.answer}.`}
-          </p>
+          </Verdict>
           {reveal}
           <Button onClick={onNext}>{index + 1 === total ? t.finish : t.next}</Button>
         </div>

@@ -48,7 +48,7 @@ describe('StressGame', () => {
     const onFinish = vi.fn();
     setup(onFinish);
     fireEvent.click(screen.getByRole('button', { name: 'com' }));
-    expect(screen.getByRole('status').textContent).toContain('Raté. fort.');
+    expect(screen.getByRole('status').textContent).toContain('Presque. fort.');
     expect(screen.getByText('com · FORT · a · ble')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Voir mon score' }));
     expect(onFinish).toHaveBeenCalledWith({ correct: 0, missedIds: [] });

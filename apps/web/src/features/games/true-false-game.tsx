@@ -6,6 +6,7 @@ import fr from '../../shared/i18n/fr.json';
 import { GameEnd } from './game-end';
 import type { GameOutcome } from './games-api';
 import { Translation } from './translation';
+import { Verdict } from './verdict';
 import { useQuizRound } from './use-quiz-round';
 
 const t = fr.games;
@@ -27,10 +28,8 @@ export function TrueFalseGame({
   /** Texte du bouton de fin (« Rejouer » par défaut). */
   replayLabel?: string;
 }>) {
-  const { index, question, picked, answered, score, startedAt, choose, next } = useQuizRound<
-    boolean,
-    TrueFalseQuestion
-  >(questions, onFinish);
+  const { index, question, picked, answered, score, streak, startedAt, choose, next } =
+    useQuizRound<boolean, TrueFalseQuestion>(questions, onFinish);
   if (!question) {
     return (
       <GameEnd
@@ -76,7 +75,9 @@ export function TrueFalseGame({
       </div>
       {answered && (
         <div className="flex flex-col gap-3" role="status">
-          <p className="font-semibold">{correct ? t.right : t.wrong}</p>
+          <Verdict correct={correct} streak={streak}>
+            {correct ? t.right : t.wrong}
+          </Verdict>
           {question.solutionFr !== undefined && (
             <Translation items={[[question.text, question.solutionFr]]} />
           )}

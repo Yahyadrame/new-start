@@ -28,7 +28,7 @@ describe('MissingWordGame', () => {
     expect(screen.getByRole('status').textContent).toContain('Juste.');
     fireEvent.click(screen.getByRole('button', { name: 'Question suivante' }));
     fireEvent.click(screen.getByRole('button', { name: 'b' }));
-    expect(screen.getByRole('status').textContent).toContain('Raté. stoked.');
+    expect(screen.getByRole('status').textContent).toContain('Presque. stoked.');
     fireEvent.click(screen.getByRole('button', { name: 'Voir mon score' }));
     expect(onFinish).toHaveBeenCalledWith({ correct: 1, missedIds: [2] });
     expect(screen.getByText('1 bonnes réponses sur 2.')).toBeTruthy();

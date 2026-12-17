@@ -20,4 +20,13 @@ describe('useQuizRound', () => {
     expect(onFinish).toHaveBeenCalledWith({ correct: 1, missedIds: [2] });
     expect(result.current.question).toBeUndefined();
   });
+
+  it("compte les bonnes réponses d'affilée et repart de zéro après une erreur", () => {
+    const { result } = renderHook(() => useQuizRound<string, (typeof qs)[number]>(qs, vi.fn()));
+    act(() => result.current.choose('a'));
+    expect(result.current.streak).toBe(1);
+    act(() => result.current.next());
+    act(() => result.current.choose('x'));
+    expect(result.current.streak).toBe(0);
+  });
 });
