@@ -74,7 +74,7 @@ Ordre : A, puis B et D (en parallèle possible), puis C, E, F. 28 PR.
 - Une PR.
 
 ### NS-712 Mots, expressions et série en lecture (S)
-- [ ] Consultation et taux d'épisodes terminés.
+- [x] Consultation et taux d'épisodes terminés.
 - Une PR.
 
 ## F. Revenus (bloqué par NS-504 à NS-508)
