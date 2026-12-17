@@ -155,7 +155,8 @@ it('dit quand la fiche ou le changement échoue', async () => {
   render(<AdminUsers />);
   const buttons = await screen.findAllByRole('button', { name: new RegExp(t.open) });
   fireEvent.click(buttons[1] as HTMLElement);
-  expect((await screen.findByRole('dialog')).textContent).toContain(t.sheet.error);
+  // On attend le message : la boîte s'ouvre avant que la lecture de la fiche n'ait échoué.
+  expect(await within(await screen.findByRole('dialog')).findByText(t.sheet.error)).toBeDefined();
   fireEvent.click(buttons[0] as HTMLElement);
   const dialog = await screen.findByRole('dialog');
   fireEvent.click(await within(dialog).findByRole('button', { name: t.sheet.suspend }));
