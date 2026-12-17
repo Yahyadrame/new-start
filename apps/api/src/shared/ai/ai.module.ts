@@ -1,6 +1,8 @@
 import { Global, Logger, Module } from '@nestjs/common';
 import { createAiProviders, type AiProviders } from '@newstart/ai';
 import { ENV, type Env } from '../../config/env.js';
+import { PrismaService } from '../prisma/prisma.service.js';
+import { AiUsageRecorder } from './ai-usage.js';
 
 export const AI = Symbol('AI');
 
@@ -31,8 +33,9 @@ export function reportAi(ai: AiProviders, nodeEnv: string): void {
   providers: [
     {
       provide: AI,
-      inject: [ENV],
-      useFactory: (e: Env): AiProviders => {
+      inject: [ENV, PrismaService],
+      useFactory: (e: Env, db: PrismaService): AiProviders => {
+        const usage = new AiUsageRecorder(db);
         const ai = createAiProviders(
           {
             LLM_PROVIDER: e.LLM_PROVIDER,
@@ -46,6 +49,7 @@ export function reportAi(ai: AiProviders, nodeEnv: string): void {
           {
             onFallback: (reason, provider, failure) =>
               log.warn({ msg: 'Échec du fournisseur IA', reason, provider, ...failure }),
+            onCall: (event) => usage.record(event),
           },
         );
         reportAi(ai, e.NODE_ENV);

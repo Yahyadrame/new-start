@@ -55,7 +55,25 @@ export interface FallbackOptions {
    * ni celui de la réponse.
    */
   onFallback?: (reason: 'cap' | 'error', provider: string, failure?: Failure) => void;
+  /**
+   * Appelé une fois par appel, avec son issue. Sert à compter l'usage : jamais de contenu,
+   * jamais d'identifiant de personne, seulement le type, le fournisseur et des totaux.
+   */
+  onCall?: (event: CallEvent) => void;
 }
+
+export type AiKind = 'llm' | 'stt' | 'tts' | 'vision';
+
+/** `ok` : le fournisseur a répondu ; `error` : il a échoué ; `fallback` : plafond atteint, le factice a répondu. */
+export interface CallEvent {
+  kind: AiKind;
+  provider: string;
+  outcome: 'ok' | 'error' | 'fallback';
+  inputTokens?: number;
+  outputTokens?: number;
+}
+
+type Tokens = { inputTokens: number; outputTokens: number } | undefined;
 
 export interface Failure {
   error: string;
@@ -78,23 +96,29 @@ function quotaExhausted(error: unknown): boolean {
 }
 
 async function guarded<T>(
+  kind: AiKind,
   name: string,
   o: FallbackOptions,
   primary: () => Promise<T>,
   fallback: () => Promise<T>,
+  tokens?: (result: T) => Tokens,
 ): Promise<T> {
   if (!o.cap.take()) {
     o.onFallback?.('cap', name);
+    o.onCall?.({ kind, provider: name, outcome: 'fallback' });
     return fallback();
   }
   let attempts = 0;
   try {
-    return await withRetry(() => {
+    const result = await withRetry(() => {
       attempts++;
       return primary();
     }, o.retry);
+    o.onCall?.({ kind, provider: name, outcome: 'ok', ...tokens?.(result) });
+    return result;
   } catch (error) {
     o.onFallback?.('error', name, describeFailure(error, attempts));
+    o.onCall?.({ kind, provider: name, outcome: 'error' });
     if (!quotaExhausted(error)) throw error;
     return fallback();
   }
@@ -109,10 +133,12 @@ export function reliableLlm(
     name: primary.name,
     complete: (r: LlmRequest): Promise<LlmResponse> =>
       guarded(
+        'llm',
         primary.name,
         o,
         () => primary.complete(r),
         () => fallback.complete(r),
+        (result) => result.usage,
       ),
   };
 }
@@ -126,6 +152,7 @@ export function reliableStt(
     name: primary.name,
     transcribe: (r: SttRequest): Promise<SttResponse> =>
       guarded(
+        'stt',
         primary.name,
         o,
         () => primary.transcribe(r),
@@ -144,6 +171,7 @@ export function reliableTts(
     name: primary.name,
     synthesize: (r: TtsRequest): Promise<TtsResponse> =>
       guarded(
+        'tts',
         primary.name,
         { ...o, retry },
         () => primary.synthesize(r),
@@ -163,6 +191,7 @@ export function reliableVision(
     name: primary.name,
     describe: (r: VisionRequest): Promise<VisionResponse> =>
       guarded(
+        'vision',
         primary.name,
         { ...o, retry },
         () => primary.describe(r),

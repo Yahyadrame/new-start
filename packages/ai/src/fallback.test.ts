@@ -145,3 +145,61 @@ describe('reliableVision', () => {
     expect(describePhoto).not.toHaveBeenCalled();
   });
 });
+
+describe('onCall : l’usage de chaque appel', () => {
+  const usage = { inputTokens: 12, outputTokens: 34 };
+  const withUsage: LlmProvider = {
+    name: 'p',
+    complete: async () => ({ text: 'ok', usage }),
+  };
+
+  it('compte un appel réussi avec ses tokens, sans aucun contenu', async () => {
+    const onCall = vi.fn();
+    await reliableLlm(withUsage, new FakeLlm(), { cap: new UsageCap(5), retry, onCall }).complete(
+      request,
+    );
+    expect(onCall).toHaveBeenCalledWith({
+      kind: 'llm',
+      provider: 'p',
+      outcome: 'ok',
+      inputTokens: 12,
+      outputTokens: 34,
+    });
+    expect(JSON.stringify(onCall.mock.calls)).not.toContain('hi');
+  });
+
+  it('compte un échec, puis le repli quand le plafond est atteint', async () => {
+    const onCall = vi.fn();
+    const broken: LlmProvider = {
+      name: 'p',
+      complete: async () => {
+        throw new ProviderError('p', 400, '');
+      },
+    };
+    await expect(
+      reliableLlm(broken, new FakeLlm(), { cap: new UsageCap(1), retry, onCall }).complete(request),
+    ).rejects.toThrow();
+    expect(onCall).toHaveBeenLastCalledWith({ kind: 'llm', provider: 'p', outcome: 'error' });
+    const capped = reliableLlm(withUsage, new FakeLlm(), { cap: new UsageCap(0), retry, onCall });
+    await capped.complete(request);
+    expect(onCall).toHaveBeenLastCalledWith({ kind: 'llm', provider: 'p', outcome: 'fallback' });
+  });
+
+  it('marque chaque brique de son type', async () => {
+    const onCall = vi.fn();
+    const guard = { cap: new UsageCap(9), retry, onCall };
+    const stt = { name: 's', transcribe: async () => ({ text: 'x' }) };
+    const tts = { name: 't', synthesize: async () => ({ audio: new Uint8Array(), mimeType: 'a' }) };
+    const vision = { name: 'v', describe: async () => ({ text: 'x' }) };
+    await reliableStt(stt, new FakeStt(), guard).transcribe({
+      audio: new Uint8Array(),
+      mimeType: 'audio/webm',
+    });
+    await reliableTts(tts as never, new FakeTts(), guard).synthesize({ text: 'a', voice: 'v' });
+    await reliableVision(vision as never, new FakeVision(), guard).describe({
+      image: new Uint8Array(),
+      mimeType: 'image/png',
+    } as never);
+    expect(onCall.mock.calls.map(([e]) => e.kind)).toEqual(['stt', 'tts', 'vision']);
+  });
+});
