@@ -15,7 +15,7 @@ Ordre : NS-801, puis NS-802 et NS-803, puis NS-804 et NS-805, puis NS-806, NS-80
 
 ## NS-803 Personnage qui parle (M)
 - [x] Logique pure : bouche à deux nombres, chronologie des mots, 11 humeurs, mouvement doux (`shared/character`). (PR1)
-- [ ] Composant `TalkingCharacter` : dessin SVG de Kiki, clignement, sourcils, une seule boucle d'images, arrêt hors écran. (PR2)
+- [x] Composant `TalkingCharacter` : dessin SVG de Kiki, clignement, sourcils, une seule boucle d'images, arrêt hors écran. (PR2)
 - [ ] Repris du personnage de l'accueil et des pièces de stickers, clair et sombre.
 
 ## NS-804 Mots qui s'allument (M)
