@@ -61,7 +61,7 @@ Ordre : A, puis B et D (en parallèle possible), puis C, E, F. 28 PR.
 ## D. Annonces (après NS-701)
 
 ### NS-710 Annonces sur plusieurs canaux (L)
-- [ ] Statut, bannière, notification ; bouton facultatif ; aperçu ; nombre de vues. (Fait : PR1 API, PR2 formulaire ; reste la bannière côté élève et l'envoi des notifications.)
+- [x] Statut, bannière, notification ; bouton facultatif ; aperçu ; nombre de vues.
 - PR1 : modèle et API.
 - PR2 : formulaire.
 - PR3 : bannière côté élève.

@@ -7,6 +7,11 @@ import {
   type NotificationsStore,
 } from './application/notifications.js';
 import {
+  ANNOUNCEMENTS_OUTBOX,
+  type AnnouncementsOutbox,
+  SendAnnouncements,
+} from './application/send-announcements.js';
+import {
   PUSH_SUBSCRIPTIONS_STORE,
   PushSubscriptionsService,
   type PushSubscriptionsStore,
@@ -18,6 +23,7 @@ import {
   type RemindersStore,
 } from './application/send-reminders.js';
 import { PrismaNotificationsStore } from './infrastructure/prisma-notifications.store.js';
+import { PrismaAnnouncementsOutbox } from './infrastructure/prisma-announcements-outbox.store.js';
 import { PrismaPushSubscriptionsStore } from './infrastructure/prisma-push-subscriptions.store.js';
 import { PrismaRemindersStore } from './infrastructure/prisma-reminders.store.js';
 import { NotificationsController } from './interface/notifications.controller.js';
@@ -28,6 +34,7 @@ import { PushSubscriptionsController } from './interface/push-subscriptions.cont
   providers: [
     { provide: NOTIFICATIONS_STORE, useClass: PrismaNotificationsStore },
     { provide: REMINDERS_STORE, useClass: PrismaRemindersStore },
+    { provide: ANNOUNCEMENTS_OUTBOX, useClass: PrismaAnnouncementsOutbox },
     { provide: PUSH_SUBSCRIPTIONS_STORE, useClass: PrismaPushSubscriptionsStore },
     {
       provide: PushSubscriptionsService,
@@ -41,10 +48,20 @@ import { PushSubscriptionsController } from './interface/push-subscriptions.cont
     },
     {
       provide: RemindersScheduler,
-      inject: [REMINDERS_STORE, PUSH_SUBSCRIPTIONS_STORE, ENV],
-      useFactory: (store: RemindersStore, subscriptions: PushSubscriptionsStore, env: Env) => {
-        const send = new SendReminders(store, { sender: createPushSender(env), subscriptions });
-        return new RemindersScheduler((now) => send.execute(now), env.REMINDERS_INTERVAL_SECONDS);
+      inject: [REMINDERS_STORE, ANNOUNCEMENTS_OUTBOX, PUSH_SUBSCRIPTIONS_STORE, ENV],
+      useFactory: (
+        store: RemindersStore,
+        outbox: AnnouncementsOutbox,
+        subscriptions: PushSubscriptionsStore,
+        env: Env,
+      ) => {
+        const push = { sender: createPushSender(env), subscriptions };
+        const reminders = new SendReminders(store, push);
+        const announcements = new SendAnnouncements(outbox, push);
+        return new RemindersScheduler(
+          async (now) => (await reminders.execute(now)) + (await announcements.execute(now)),
+          env.REMINDERS_INTERVAL_SECONDS,
+        );
       },
     },
   ],
