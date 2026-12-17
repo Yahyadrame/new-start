@@ -20,6 +20,8 @@ const service = {
 Object.assign(service, {
   feed: vi.fn().mockResolvedValue({ items: [], unread: 0 }),
   markRead: vi.fn().mockResolvedValue(undefined),
+  banner: vi.fn().mockResolvedValue(null),
+  view: vi.fn().mockResolvedValue(undefined),
 });
 const verifier = { verify: async (t: string) => (t.startsWith('tok-') ? t.slice(4) : null) };
 const lookup = { isAdmin: async (id: string) => id === 'boss' };
@@ -69,6 +71,24 @@ describe('fil du compte officiel', () => {
       204,
     );
     expect(extra.markRead).toHaveBeenCalledWith('awa');
+  });
+});
+
+describe('bannière et vues', () => {
+  it('401 sans jeton ; sinon rend la bannière et compte la vue', async () => {
+    expect((await request(app.getHttpServer()).get('/announcements/banner')).status).toBe(401);
+    expect((await request(app.getHttpServer()).get('/announcements/banner').set(awa)).status).toBe(
+      200,
+    );
+    expect(
+      (await request(app.getHttpServer()).post(`/announcements/${id}/view`).set(awa)).status,
+    ).toBe(204);
+    expect(
+      (service as unknown as Record<string, ReturnType<typeof vi.fn>>).view,
+    ).toHaveBeenCalledWith('awa', id);
+    expect(
+      (await request(app.getHttpServer()).post('/announcements/pas-un-uuid/view').set(awa)).status,
+    ).toBe(400);
   });
 });
 

@@ -10,6 +10,8 @@ const store = () =>
     update: vi.fn().mockResolvedValue(true),
     readSince: vi.fn().mockResolvedValue(new Date('2026-12-10T00:00:00Z')),
     markRead: vi.fn().mockResolvedValue(undefined),
+    banner: vi.fn().mockResolvedValue(null),
+    addView: vi.fn().mockResolvedValue(true),
   }) satisfies AnnouncementsStore;
 
 const journal = { record: vi.fn().mockResolvedValue(undefined) };
@@ -97,13 +99,26 @@ describe('AnnouncementsService', () => {
   it('fil : la plus ancienne d’abord, non lues = parues depuis la dernière lecture', async () => {
     const s = store();
     s.active.mockResolvedValue([
-      { id: 'neuve', startsAt: '2026-12-11T00:00:00.000Z' },
-      { id: 'vue', startsAt: '2026-12-09T00:00:00.000Z' },
+      { id: 'neuve', startsAt: '2026-12-11T00:00:00.000Z', channels: ['status', 'banner'] },
+      { id: 'vue', startsAt: '2026-12-09T00:00:00.000Z', channels: ['status'] },
+      { id: 'bannière', startsAt: '2026-12-11T00:00:00.000Z', channels: ['banner'] },
     ]);
     const feed = await new AnnouncementsService(s, journal).feed('u1');
     expect(feed.items.map((a) => a.id)).toEqual(['vue', 'neuve']);
     expect(feed.unread).toBe(1);
     expect(s.readSince).toHaveBeenCalledWith('u1');
+  });
+
+  it('bannière : rend celle du magasin ; vue : compte une vue, 404 si l’annonce n’existe pas', async () => {
+    const s = store();
+    const now = new Date('2026-12-12T10:00:00Z');
+    const svc = new AnnouncementsService(s, journal);
+    expect(await svc.banner(now)).toBeNull();
+    expect(s.banner).toHaveBeenCalledWith(now);
+    await expect(svc.view('u1', 'a')).resolves.toBeUndefined();
+    expect(s.addView).toHaveBeenCalledWith('a', 'u1');
+    s.addView.mockResolvedValue(false);
+    await expect(svc.view('u1', 'x')).rejects.toMatchObject({ status: 404 });
   });
 
   it('marque le fil comme lu maintenant', async () => {

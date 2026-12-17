@@ -1,5 +1,10 @@
 import { HttpException } from '@nestjs/common';
-import type { AnnouncementFeed, AnnouncementInput, AnnouncementItem } from '@newstart/shared';
+import type {
+  AdminAnnouncementItem,
+  AnnouncementFeed,
+  AnnouncementInput,
+  AnnouncementItem,
+} from '@newstart/shared';
 
 import type { AdminJournal } from '../../../shared/journal/admin-journal.js';
 
@@ -9,7 +14,11 @@ export interface AnnouncementsStore {
   /** Les annonces dont la période couvre `now`, la plus récente d'abord. */
   active(now: Date): Promise<AnnouncementItem[]>;
   /** Toutes les annonces, la plus récente d'abord. */
-  all(): Promise<AnnouncementItem[]>;
+  all(): Promise<AdminAnnouncementItem[]>;
+  /** L'annonce la plus récente en cours qui passe par la bannière. */
+  banner(now: Date): Promise<AnnouncementItem | null>;
+  /** Compte une vue (une par personne) ; faux si l'annonce n'existe pas. */
+  addView(announcementId: string, userId: string): Promise<boolean>;
   create(input: AnnouncementInput): Promise<AnnouncementItem>;
   /** Faux si l'annonce n'existe pas. */
   update(id: string, input: AnnouncementInput): Promise<boolean>;
@@ -50,10 +59,19 @@ export class AnnouncementsService {
       this.store.active(now),
       this.store.readSince(userId),
     ]);
+    const status = newestFirst.filter((a) => a.channels.includes('status'));
     return {
-      items: [...newestFirst].reverse(),
-      unread: newestFirst.filter((a) => new Date(a.startsAt) > since).length,
+      items: [...status].reverse(),
+      unread: status.filter((a) => new Date(a.startsAt) > since).length,
     };
+  }
+
+  banner(now = new Date()) {
+    return this.store.banner(now);
+  }
+
+  async view(userId: string, id: string): Promise<void> {
+    if (!(await this.store.addView(id, userId))) throw notFound();
   }
 
   markRead(userId: string, now = new Date()) {

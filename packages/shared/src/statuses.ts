@@ -83,16 +83,28 @@ export type AdminLogItem = {
   createdAt: string;
 };
 
+/** Où une annonce paraît : le fil du compte officiel, une bannière dans l'appli, une notification. */
+export const ANNOUNCEMENT_CHANNELS = ['status', 'banner', 'notification'] as const;
+export type AnnouncementChannel = (typeof ANNOUNCEMENT_CHANNELS)[number];
+
+/** Le bouton facultatif d'une annonce : un libellé et une page de l'appli (chemin interne). */
+export type AnnouncementButton = { label: string; path: string };
+
 /** Une annonce de l'équipe, affichée en tête de l'onglet Statuts. */
 export type AnnouncementItem = {
   id: string;
   title: string;
   body: string;
+  channels: AnnouncementChannel[];
+  button: AnnouncementButton | null;
   /** Début de l'affichage, ISO 8601. */
   startsAt: string;
   /** Fin de l'affichage, ISO 8601 ; `null` = jusqu'à suppression. */
   endsAt: string | null;
 };
+
+/** Une annonce vue par l'équipe : avec le nombre de personnes qui l'ont vue. */
+export type AdminAnnouncementItem = AnnouncementItem & { views: number };
 
 /** `GET /announcements/feed` : le fil du compte officiel, du plus ancien au plus récent. */
 export type AnnouncementFeed = {
@@ -106,6 +118,18 @@ export const announcementInput = z.object({
   body: text(280),
   startsAt: z.iso.datetime().nullish(),
   endsAt: z.iso.datetime().nullish(),
+  /** Absent = « status » à la création, inchangé à la modification. */
+  channels: z.array(z.enum(ANNOUNCEMENT_CHANNELS)).min(1).max(3).optional(),
+  /** Un chemin de l'appli (« /games »), jamais une adresse externe. */
+  button: z
+    .object({
+      label: text(24),
+      path: z
+        .string()
+        .regex(/^\/(?!\/)[\w\-/?=&#.]*$/)
+        .max(120),
+    })
+    .nullish(),
 });
 export type AnnouncementInput = z.infer<typeof announcementInput>;
 
