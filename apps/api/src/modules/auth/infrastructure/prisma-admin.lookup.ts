@@ -10,6 +10,10 @@ export class PrismaAdminLookup implements AdminLookup {
     @Inject(TwoFactor) private readonly twoFactor: TwoFactor,
   ) {}
 
+  async twoFactorEnrolled(userId: string): Promise<boolean> {
+    return (await this.twoFactor.status(userId)).enabled;
+  }
+
   twoFactorCleared(userId: string): Promise<boolean> {
     return this.twoFactor.isCleared(userId);
   }

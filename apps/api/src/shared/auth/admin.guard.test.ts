@@ -1,10 +1,12 @@
 import type { ExecutionContext } from '@nestjs/common';
 import { describe, expect, it, vi } from 'vitest';
-import { AdminGuard, SkipTwoFactor } from './admin.guard.js';
+import { AdminGuard, RequireTwoFactor, SkipTwoFactor } from './admin.guard.js';
 
 const Plain = () => undefined;
 const Open = () => undefined;
 SkipTwoFactor()(Open);
+const Personal = () => undefined;
+RequireTwoFactor()(Personal);
 const ctx = (userId?: string, host: object = Plain) =>
   ({
     switchToHttp: () => ({ getRequest: () => ({ headers: {}, userId }) }),
@@ -56,6 +58,17 @@ describe('AdminGuard', () => {
       const l = lookup(false);
       await expect(new AdminGuard(l).canActivate(ctx('u1', Open))).resolves.toBe(true);
       expect(l.twoFactorCleared).not.toHaveBeenCalled();
+    });
+
+    it('exige une double authentification active pour les pages de données personnelles', async () => {
+      const l = { ...lookup(true), twoFactorEnrolled: vi.fn().mockResolvedValue(false) };
+      await expect(new AdminGuard(l).canActivate(ctx('u1', Personal))).rejects.toMatchObject({
+        status: 403,
+        response: { code: 'TWO_FACTOR_SETUP' },
+      });
+      await expect(new AdminGuard(l).canActivate(ctx('u1'))).resolves.toBe(true);
+      l.twoFactorEnrolled.mockResolvedValue(true);
+      await expect(new AdminGuard(l).canActivate(ctx('u1', Personal))).resolves.toBe(true);
     });
   });
 });
