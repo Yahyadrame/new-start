@@ -1,0 +1,44 @@
+/* Page de maintenance : même panneau noir que l'accueil, dans les deux thèmes. */
+.panel {
+  background: #000;
+  color: #fff;
+  --color-accent-text: var(--color-accent);
+}
+.stage {
+  position: relative;
+  width: min(100%, 50dvh);
+  margin-inline: auto;
+  aspect-ratio: 390 / 318;
+}
+.hero {
+  position: absolute;
+  bottom: 0;
+  left: 9%;
+  width: 82%;
+  mask-image: linear-gradient(#000 82%, transparent);
+  animation: float 6s ease-in-out infinite;
+}
+.coach {
+  position: absolute;
+  top: 8%;
+  left: 2%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid #333;
+  border-radius: 18px;
+  border-bottom-left-radius: 6px;
+  background: #1b1b1b;
+  font-size: 12px;
+  animation: float 5s ease-in-out infinite;
+}
+.dots {
+  display: flex;
+  gap: 4px;
+}
+@keyframes float {
+  50% {
+    transform: translateY(-6px);
+  }
+}
