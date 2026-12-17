@@ -1010,6 +1010,10 @@
     "label": "Annonce de l'équipe",
     "close": "Fermer l'annonce"
   },
+  "maintenance": {
+    "title": "Petite pause",
+    "body": "On met New Start à jour. Reviens dans quelques minutes, tes conversations t'attendent."
+  },
   "offline": {
     "title": "Pas de connexion.",
     "hint": "Certaines pages ne se chargeront pas.",
@@ -1280,7 +1284,13 @@
       "adminsEmpty": "Aucun administrateur.",
       "twoFactorOn": "Double authentification active",
       "twoFactorOff": "Double authentification non réglée",
-      "noContact": "Aucun contact"
+      "noContact": "Aucun contact",
+      "maintenance": "Maintenance",
+      "maintenanceIntro": "Quand la pause est active, les élèves voient une page « Retour dans quelques minutes ». La console reste ouverte.",
+      "maintenanceLabel": "Mettre New Start en pause",
+      "maintenanceOn": "Pause en cours : les élèves ne peuvent plus utiliser l'appli.",
+      "maintenanceOff": "L'appli est ouverte à tout le monde.",
+      "maintenanceSaveError": "Le changement n'a pas été enregistré. Réessaie."
     },
     "content": {
       "title": "Contenus",

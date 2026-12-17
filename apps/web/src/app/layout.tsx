@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
 import type { ReactNode } from 'react';
+import { MaintenanceGate } from '../features/maintenance';
 import { ServerGate } from '../features/server-status';
 import { SplashScreen } from '../features/splash';
 import { OfflineBanner } from '../shared/network';
@@ -48,7 +49,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body>
         <SplashScreen />
         <OfflineBanner />
-        <ServerGate apiUrl={process.env['NEXT_PUBLIC_API_URL']}>{children}</ServerGate>
+        <ServerGate apiUrl={process.env['NEXT_PUBLIC_API_URL']}>
+          <MaintenanceGate>{children}</MaintenanceGate>
+        </ServerGate>
       </body>
     </html>
   );
