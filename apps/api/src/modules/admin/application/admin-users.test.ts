@@ -15,6 +15,7 @@ const make = (rows: UserRow[]) => {
     list: vi.fn().mockResolvedValue(rows),
     find: vi.fn().mockResolvedValue(rows),
     count: vi.fn().mockResolvedValue(99),
+    countSuspended: vi.fn().mockResolvedValue(2),
     profile: vi.fn().mockResolvedValue(null),
     setSuspended: vi.fn().mockResolvedValue('done'),
   } satisfies AdminUsersStore;
@@ -42,6 +43,7 @@ describe('AdminUsersService', () => {
     });
     expect(JSON.stringify(page)).not.toContain('awa@example.test');
     expect(page.total).toBe(99);
+    expect(page.suspended).toBe(2);
   });
 
   it('rend null sans identifiant ni jour d’activité', async () => {

@@ -37,4 +37,10 @@ export type AdminUserProfile = AdminUserItem & {
   days: { day: string; messages: number; games: number; spokenSeconds: number }[];
 };
 
-export type AdminUsersPage = { items: AdminUserItem[]; nextCursor: string | null; total: number };
+export type AdminUsersPage = {
+  items: AdminUserItem[];
+  nextCursor: string | null;
+  total: number;
+  /** Comptes suspendus parmi tous les inscrits. */
+  suspended: number;
+};

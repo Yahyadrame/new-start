@@ -29,6 +29,7 @@ export interface AdminUsersStore {
   /** Les comptes qui ont exactement cet identifiant (e-mail en minuscules ou numéro). */
   find(subject: string): Promise<UserRow[]>;
   count(): Promise<number>;
+  countSuspended(): Promise<number>;
   /**
    * Suspend ou réactive le compte ; une suspension coupe aussi ses sessions.
    * `admin` : on ne suspend pas un compte de l'équipe.
@@ -105,11 +106,26 @@ export class AdminUsersService {
   async list({ q, cursor }: AdminUsersQuery): Promise<AdminUsersPage> {
     if (q) {
       const rows = await this.store.find(normalize(q));
-      return { items: rows.map(toItem), nextCursor: null, total: rows.length };
+      const items = rows.map(toItem);
+      return {
+        items,
+        nextCursor: null,
+        total: rows.length,
+        suspended: items.filter((item) => item.suspended).length,
+      };
     }
-    const [rows, total] = await Promise.all([this.store.list(PAGE, cursor), this.store.count()]);
+    const [rows, total, suspended] = await Promise.all([
+      this.store.list(PAGE, cursor),
+      this.store.count(),
+      this.store.countSuspended(),
+    ]);
     const items = rows.slice(0, PAGE).map(toItem);
-    return { items, nextCursor: rows.length > PAGE ? (items.at(-1)?.id ?? null) : null, total };
+    return {
+      items,
+      nextCursor: rows.length > PAGE ? (items.at(-1)?.id ?? null) : null,
+      total,
+      suspended,
+    };
   }
 
   /** Le profil d'un compte : jamais un message, une correction, un carnet ni un média. */

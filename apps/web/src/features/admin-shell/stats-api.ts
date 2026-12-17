@@ -1,5 +1,15 @@
 import { ensureSession } from '../../shared/auth/session';
 
+/** Une réponse d'erreur de l'API, avec son code stable (`TWO_FACTOR_SETUP`, `NOT_FOUND`…). */
+export class AdminApiError extends Error {
+  constructor(
+    readonly status: number,
+    readonly code: string | null,
+  ) {
+    super(`admin ${status}`);
+  }
+}
+
 /** Une lecture de l'API d'administration, avec le jeton de la session. */
 export async function getAdmin<T>(path: string): Promise<T> {
   const session = await ensureSession();
@@ -7,7 +17,10 @@ export async function getAdmin<T>(path: string): Promise<T> {
   const res = await fetch(`/api/admin/${path}`, {
     headers: { authorization: `Bearer ${session.accessToken}` },
   });
-  if (!res.ok) throw new Error(`admin ${res.status}`);
+  if (!res.ok) {
+    const body = (await res.json().catch(() => null)) as { code?: string } | null;
+    throw new AdminApiError(res.status, body?.code ?? null);
+  }
   return (await res.json()) as T;
 }
 

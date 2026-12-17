@@ -142,6 +142,25 @@ export async function signedIn(page: Page, role: 'USER' | 'ADMIN' = 'USER') {
       }),
     ),
   );
+  await page.route('**/api/admin/users?*', (r) =>
+    r.fulfill(
+      json({
+        items: [
+          {
+            id: 'u1',
+            contact: 'a•••@gmail.com',
+            level: 'A2',
+            lastActiveDay: '2026-12-16',
+            createdAt: '2026-12-01T08:00:00Z',
+            suspended: false,
+          },
+        ],
+        nextCursor: null,
+        total: 1248,
+        suspended: 3,
+      }),
+    ),
+  );
   await page.route('**/api/admin/security', (r) =>
     r.fulfill(json({ enabled: false, verified: false, required: false })),
   );

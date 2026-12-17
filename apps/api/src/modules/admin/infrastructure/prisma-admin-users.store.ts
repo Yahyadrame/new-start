@@ -73,6 +73,10 @@ export class PrismaAdminUsersStore implements AdminUsersStore {
     });
   }
 
+  countSuspended() {
+    return this.db.user.count({ where: { suspendedAt: { not: null } } });
+  }
+
   count() {
     return this.db.user.count();
   }
