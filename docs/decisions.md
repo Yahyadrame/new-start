@@ -366,3 +366,4 @@ Choix du porteur du projet, sur les recommandations du plan `docs/plan-animation
 - Le prénom du personnage reste à choisir (3 propositions à faire).
 - Tout est codé (SVG, CSS, Motion), sans vidéo ni image lourde. Rien de payant. Les paiements restent hors périmètre.
 - Les voix de la série ne changent pas avant d'avoir écouté 3 répliques Kokoro.
+- Le dossier `design/` (maquettes HTML et prototypes) est exclu de l'analyse SonarQube : ce n'est pas du code livré. `apps/` et `packages/` restent analysés (choix du porteur, 17/12).
