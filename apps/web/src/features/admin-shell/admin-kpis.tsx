@@ -4,9 +4,9 @@ import type { AdminStatsBreakdown, AdminStatsDay, AdminStatsOverview } from '@ne
 import { Button, cn, Skeleton } from '@newstart/ui';
 import { BookOpen, ChartLine, MessageSquare, Users, type LucideIcon } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
-import { ensureSession } from '../../shared/auth/session';
 import fr from '../../shared/i18n/fr.json';
 import { AdminCharts } from './admin-charts';
+import { getStats } from './stats-api';
 
 const t = fr.adminShell.home;
 
@@ -62,19 +62,10 @@ export function toKpis(overview: AdminStatsOverview, days: AdminStatsDay[]): Kpi
 type Stats = { kpis: Kpi[]; days: AdminStatsDay[]; levels: Record<string, number> };
 
 async function load(): Promise<Stats> {
-  const session = await ensureSession();
-  if (!session) throw new Error('session');
-  const get = async <T,>(path: string) => {
-    const res = await fetch(`/api/admin/stats/${path}`, {
-      headers: { authorization: `Bearer ${session.accessToken}` },
-    });
-    if (!res.ok) throw new Error(`stats ${res.status}`);
-    return (await res.json()) as T;
-  };
   const [overview, days, { levels }] = await Promise.all([
-    get<AdminStatsOverview>('overview'),
-    get<AdminStatsDay[]>('daily?days=14'),
-    get<AdminStatsBreakdown>('breakdown'),
+    getStats<AdminStatsOverview>('overview'),
+    getStats<AdminStatsDay[]>('daily?days=14'),
+    getStats<AdminStatsBreakdown>('breakdown'),
   ]);
   return { kpis: toKpis(overview, days), days, levels };
 }

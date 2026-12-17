@@ -123,7 +123,24 @@ export async function signedIn(page: Page, role: 'USER' | 'ADMIN' = 'USER') {
     ),
   );
   await page.route('**/api/admin/stats/breakdown', (r) =>
-    r.fulfill(json({ levels: { A1: 31, A2: 28, B1: 22, B2: 13, C1: 6 } })),
+    r.fulfill(
+      json({
+        levels: { A1: 31, A2: 28, B1: 22, B2: 13, C1: 6 },
+        goals: { WORK: 44, STUDIES: 31, TRAVEL: 25 },
+        locales: { fr: 81, wo: 12, en: 7 },
+        ages: { '18-': 22, '19-25': 46, '26-35': 23, '36+': 9, unknown: 0 },
+        episodes: { s1e01: 74 },
+      }),
+    ),
+  );
+  await page.route('**/api/admin/stats/retention?*', (r) =>
+    r.fulfill(
+      json({
+        d1: { users: 50, returned: 21 },
+        d7: { users: 40, returned: 8 },
+        weeks: [{ week: '2026-11-30', users: 40, returned: 8 }],
+      }),
+    ),
   );
   await page.route('**/api/admin/announcements', (r) =>
     r.fulfill(
