@@ -34,7 +34,7 @@ Ordre : A, puis B et D (en parallèle possible), puis C, E, F. 28 PR.
 - PR2 : rétention et répartitions.
 
 ### NS-705 Tableau de bord (M)
-- [ ] Chiffres clés par période, courbes, rétention ; états vide et erreur, aucun chiffre inventé.
+- [x] Chiffres clés par période, courbes, rétention ; états vide et erreur, aucun chiffre inventé.
 - PR1 : cartes et période.
 - PR2 : courbes.
 - PR3 : rétention et répartitions.

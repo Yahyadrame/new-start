@@ -146,7 +146,7 @@ export function AdminCharts({
     <div className="grid gap-3.5 xl:grid-cols-3">
       <Curve
         title={t.activePeople}
-        chip={t.fortnight}
+        chip={t.periodDays.replace('{n}', String(days.length))}
         unit={t.actives}
         values={days.map(({ day, active }) => [day, active])}
         className="xl:col-span-2"

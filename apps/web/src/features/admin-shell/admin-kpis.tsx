@@ -21,10 +21,17 @@ type Kpi = {
 const sum = (values: number[]) => values.reduce((a, b) => a + b, 0);
 const percent = (now: number, before: number) => (before ? ((now - before) / before) * 100 : null);
 
-/** `days` : les 14 derniers jours, du plus ancien à aujourd'hui. */
-export function toKpis(overview: AdminStatsOverview, days: AdminStatsDay[]): Kpi[] {
-  const week = days.slice(-7);
-  const before = days.slice(-14, -7);
+export const PERIODS = [7, 14, 30] as const;
+type Period = (typeof PERIODS)[number];
+
+/** `days` : les `period` derniers jours, puis ceux d'avant, du plus ancien à aujourd'hui. */
+export function toKpis(
+  overview: AdminStatsOverview,
+  days: AdminStatsDay[],
+  period: Period = 7,
+): Kpi[] {
+  const week = days.slice(-period);
+  const before = days.slice(-2 * period, -period);
   const total = (key: 'signups' | 'messages' | 'episodes', rows: AdminStatsDay[]) =>
     sum(rows.map((row) => row[key]));
   const newUsers = total('signups', week);
@@ -61,13 +68,13 @@ export function toKpis(overview: AdminStatsOverview, days: AdminStatsDay[]): Kpi
 
 type Stats = { kpis: Kpi[]; days: AdminStatsDay[]; levels: Record<string, number> };
 
-async function load(): Promise<Stats> {
+async function load(period: Period): Promise<Stats> {
   const [overview, days, { levels }] = await Promise.all([
     getStats<AdminStatsOverview>('overview'),
-    getStats<AdminStatsDay[]>('daily?days=14'),
+    getStats<AdminStatsDay[]>(`daily?days=${2 * period}`),
     getStats<AdminStatsBreakdown>('breakdown'),
   ]);
-  return { kpis: toKpis(overview, days), days, levels };
+  return { kpis: toKpis(overview, days, period), days: days.slice(-period), levels };
 }
 
 function Sparkline({ values }: { values: number[] }) {
@@ -97,13 +104,14 @@ function Sparkline({ values }: { values: number[] }) {
 const grid = 'grid gap-3.5 sm:grid-cols-2 xl:grid-cols-4';
 const card = 'rounded-2xl border border-line bg-surface-1 p-4';
 
-/** Les chiffres clés comparés aux 7 jours précédents, puis les graphiques. */
+/** Les chiffres clés comparés à la période précédente (7, 14 ou 30 jours), puis les graphiques. */
 export function AdminKpis() {
   const [state, setState] = useState<Stats | 'loading' | 'error'>('loading');
+  const [period, setPeriod] = useState<Period>(7);
   const refresh = useCallback(() => {
     setState('loading');
-    load().then(setState, () => setState('error'));
-  }, []);
+    load(period).then(setState, () => setState('error'));
+  }, [period]);
   useEffect(refresh, [refresh]);
 
   if (state === 'error')
@@ -125,6 +133,18 @@ export function AdminKpis() {
     );
   return (
     <div className="space-y-3.5">
+      <div role="group" aria-label={t.periodLabel} className="flex gap-2">
+        {PERIODS.map((n) => (
+          <Button
+            key={n}
+            variant={n === period ? 'primary' : 'outline'}
+            aria-pressed={n === period}
+            onClick={() => setPeriod(n)}
+          >
+            {t.periodDays.replace('{n}', String(n))}
+          </Button>
+        ))}
+      </div>
       <ul className={grid}>
         {state.kpis.map(({ label, Icon, value, delta, series }) => (
           <li key={label} className={card}>
@@ -141,7 +161,7 @@ export function AdminKpis() {
                   {delta > 0 ? '+' : ''}
                   {delta.toLocaleString('fr-FR', { maximumFractionDigits: 1 })} %
                 </span>{' '}
-                {t.since}
+                {t.since.replace('{n}', String(period))}
               </p>
             )}
             <Sparkline values={series} />
