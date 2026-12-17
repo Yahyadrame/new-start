@@ -6,7 +6,7 @@ import { NameLinesService } from './application/name-lines.js';
 import { SceneTranslateService } from './application/scene-translate.js';
 import { SceneService } from './application/scene.js';
 import { SERIES_STORE, SeriesService, type SeriesStore } from './application/series.js';
-import { loadEpisodes } from './infrastructure/episode-content.js';
+import { loadEpisodes } from '../../shared/content/episode-content.js';
 import { PrismaSeriesStore } from './infrastructure/prisma-series.store.js';
 import { SeriesController } from './interface/series.controller.js';
 

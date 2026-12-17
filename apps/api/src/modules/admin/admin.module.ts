@@ -26,6 +26,14 @@ import {
 } from './application/admin-agents.js';
 import { PrismaAdminAgentsStore } from './infrastructure/prisma-admin-agents.store.js';
 import { AdminAgentsController } from './interface/admin-agents.controller.js';
+import { loadEpisodes } from '../../shared/content/episode-content.js';
+import {
+  ADMIN_CONTENT_STORE,
+  AdminContentService,
+  type AdminContentStore,
+} from './application/admin-content.js';
+import { PrismaAdminContentStore } from './infrastructure/prisma-admin-content.store.js';
+import { AdminContentController } from './interface/admin-content.controller.js';
 import { AdminSecurityController } from './interface/admin-security.controller.js';
 import { AdminLogController } from './interface/admin-log.controller.js';
 import { AdminStatsController } from './interface/admin-stats.controller.js';
@@ -42,8 +50,19 @@ import { AdminStatusesController } from './interface/admin-statuses.controller.j
     AdminSecurityController,
     AdminUsersController,
     AdminAgentsController,
+    AdminContentController,
   ],
   providers: [
+    { provide: ADMIN_CONTENT_STORE, useClass: PrismaAdminContentStore },
+    {
+      provide: AdminContentService,
+      inject: [ADMIN_CONTENT_STORE],
+      useFactory: (store: AdminContentStore) =>
+        new AdminContentService(
+          store,
+          [...loadEpisodes().values()].map(({ id, title }) => ({ id, title })),
+        ),
+    },
     { provide: ADMIN_AGENTS_STORE, useClass: PrismaAdminAgentsStore },
     {
       provide: AdminAgentsService,
