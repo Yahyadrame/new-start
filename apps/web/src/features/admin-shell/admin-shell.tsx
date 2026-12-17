@@ -1,5 +1,6 @@
 'use client';
 
+import type { TwoFactorStatus } from '@newstart/shared';
 import { Button, cn, Sheet, SheetContent, SheetTitle, SheetTrigger, Skeleton } from '@newstart/ui';
 import {
   ChartColumn,
@@ -12,6 +13,7 @@ import {
   PanelLeft,
   Plus,
   Search,
+  Settings,
   Sun,
   type LucideIcon,
 } from 'lucide-react';
@@ -25,6 +27,7 @@ import fr from '../../shared/i18n/fr.json';
 import { applyTheme, storeTheme } from '../../shared/theme';
 import { QUICK_ACTIONS } from './actions';
 import { QuickSearch } from './quick-search';
+import { needsTwoFactor, TwoFactorGate } from './two-factor';
 
 const t = fr.adminShell;
 
@@ -48,7 +51,10 @@ const NAV: { group: string; items: NavItem[] }[] = [
   },
   {
     group: t.groups.manage,
-    items: [{ href: '/admin/log', label: t.nav.journal, Icon: History }],
+    items: [
+      { href: '/admin/log', label: t.nav.journal, Icon: History },
+      { href: '/admin/settings', label: t.nav.settings, Icon: Settings },
+    ],
   },
 ];
 
@@ -65,6 +71,18 @@ const readMini = () => {
 };
 
 type Access = 'loading' | 'admin' | 'denied';
+
+/** Sans réponse claire, on n'ajoute pas de barrière ici : la vraie garde est celle de l'API. */
+async function loadSecurity(token: string): Promise<Partial<TwoFactorStatus>> {
+  try {
+    const res = await fetch('/api/admin/security', {
+      headers: { authorization: `Bearer ${token}` },
+    });
+    return res.ok ? ((await res.json()) as Partial<TwoFactorStatus>) : {};
+  } catch {
+    return {};
+  }
+}
 
 async function loadAccess(token: string): Promise<Access> {
   try {
@@ -231,6 +249,8 @@ export function AdminShell({ children }: { children: ReactNode }) {
   const [mini, setMini] = useState(() => typeof window !== 'undefined' && readMini());
   const [searching, setSearching] = useState(false);
   const [drafts, setDrafts] = useState(0);
+  const [security, setSecurity] = useState<Partial<TwoFactorStatus>>({});
+  const [checked, setChecked] = useState(0);
   const title = PAGES.find(({ href }) => isCurrent(pathname, href))?.label ?? t.brand;
   const create = () => {
     setOpen(false);
@@ -263,13 +283,18 @@ export function AdminShell({ children }: { children: ReactNode }) {
     void (async () => {
       const session = await ensureSession();
       if (!session) return router.replace('/');
-      const next = await loadAccess(session.accessToken);
+      const [next, status] = await Promise.all([
+        loadAccess(session.accessToken),
+        loadSecurity(session.accessToken),
+      ]);
       // Sans cela, « Voir l'application » renverrait aussitôt ici.
       if (next === 'admin') rememberAppVisit(session.user.id);
+      if (next !== 'admin') return setAccess(next);
+      setSecurity(status);
       setAccess(next);
-      if (next === 'admin') setDrafts(await loadDrafts(session.accessToken));
+      if (!needsTwoFactor(status)) setDrafts(await loadDrafts(session.accessToken));
     })();
-  }, [router]);
+  }, [router, checked]);
 
   if (access === 'loading') {
     return (
@@ -287,6 +312,10 @@ export function AdminShell({ children }: { children: ReactNode }) {
         </Button>
       </main>
     );
+  }
+
+  if (needsTwoFactor(security)) {
+    return <TwoFactorGate status={security} onDone={() => setChecked((n) => n + 1)} />;
   }
 
   return (

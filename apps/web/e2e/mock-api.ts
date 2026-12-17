@@ -142,6 +142,9 @@ export async function signedIn(page: Page, role: 'USER' | 'ADMIN' = 'USER') {
       }),
     ),
   );
+  await page.route('**/api/admin/security', (r) =>
+    r.fulfill(json({ enabled: false, verified: false, required: false })),
+  );
   await page.route('**/api/admin/log?*', (r) =>
     r.fulfill(
       json({
