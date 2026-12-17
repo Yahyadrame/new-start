@@ -1,6 +1,8 @@
 import { HttpException } from '@nestjs/common';
 import type { AnnouncementFeed, AnnouncementInput, AnnouncementItem } from '@newstart/shared';
 
+import type { AdminJournal } from '../../../shared/journal/admin-journal.js';
+
 export const ANNOUNCEMENTS_STORE = Symbol('ANNOUNCEMENTS_STORE');
 
 export interface AnnouncementsStore {
@@ -11,8 +13,8 @@ export interface AnnouncementsStore {
   create(input: AnnouncementInput): Promise<AnnouncementItem>;
   /** Faux si l'annonce n'existe pas. */
   update(id: string, input: AnnouncementInput): Promise<boolean>;
-  /** Faux si l'annonce n'existe pas. */
-  remove(id: string): Promise<boolean>;
+  /** Le titre de l'annonce supprimée, ou null si elle n'existe pas. */
+  remove(id: string): Promise<string | null>;
   /** Dernière lecture du fil, ou la création du compte s'il n'a jamais été ouvert. */
   readSince(userId: string): Promise<Date>;
   markRead(userId: string, at: Date): Promise<void>;
@@ -25,7 +27,14 @@ const endsBefore = ({ endsAt }: AnnouncementInput, start: Date) =>
   !!endsAt && new Date(endsAt) <= start;
 
 export class AnnouncementsService {
-  constructor(private readonly store: AnnouncementsStore) {}
+  constructor(
+    private readonly store: AnnouncementsStore,
+    private readonly journal: Pick<AdminJournal, 'record'>,
+  ) {}
+
+  private note(adminId: string, what: string, title: string, id: string) {
+    return this.journal.record(adminId, 'announcement', `Annonce « ${title} » ${what}`, id);
+  }
 
   active(now = new Date()) {
     return this.store.active(now);
@@ -51,23 +60,28 @@ export class AnnouncementsService {
     return this.store.markRead(userId, now);
   }
 
-  async create(input: AnnouncementInput) {
+  async create(adminId: string, input: AnnouncementInput) {
     const now = new Date();
     const start = input.startsAt ? new Date(input.startsAt) : now;
     if (endsBefore(input, start > now ? start : now)) {
       throw invalid('La fin doit être dans le futur, après le début.');
     }
-    return this.store.create(input);
+    const item = await this.store.create(input);
+    await this.note(adminId, 'publiée', input.title, item.id);
+    return item;
   }
 
   /** Une fin passée est acceptée : c'est la façon de terminer une annonce. */
-  async update(id: string, input: AnnouncementInput): Promise<void> {
+  async update(adminId: string, id: string, input: AnnouncementInput): Promise<void> {
     const start = input.startsAt ? new Date(input.startsAt) : new Date();
     if (endsBefore(input, start)) throw invalid('La fin doit être après le début.');
     if (!(await this.store.update(id, input))) throw notFound();
+    await this.note(adminId, 'modifiée', input.title, id);
   }
 
-  async remove(id: string): Promise<void> {
-    if (!(await this.store.remove(id))) throw notFound();
+  async remove(adminId: string, id: string): Promise<void> {
+    const title = await this.store.remove(id);
+    if (title === null) throw notFound();
+    await this.note(adminId, 'supprimée', title, id);
   }
 }

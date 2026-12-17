@@ -52,19 +52,26 @@ export class AdminAnnouncementsController {
   }
 
   @Post()
-  create(@Body() body: unknown) {
-    return this.announcements.create(parseBody(announcementInput, body));
+  create(@CurrentUserId() userId: string, @Body() body: unknown) {
+    return this.announcements.create(userId, parseBody(announcementInput, body));
   }
 
   @Patch(':id')
   @HttpCode(204)
-  async update(@Param('id', ParseUUIDPipe) id: string, @Body() body: unknown): Promise<void> {
-    await this.announcements.update(id, parseBody(announcementInput, body));
+  async update(
+    @CurrentUserId() userId: string,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() body: unknown,
+  ): Promise<void> {
+    await this.announcements.update(userId, id, parseBody(announcementInput, body));
   }
 
   @Delete(':id')
   @HttpCode(204)
-  async remove(@Param('id', ParseUUIDPipe) id: string): Promise<void> {
-    await this.announcements.remove(id);
+  async remove(
+    @CurrentUserId() userId: string,
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<void> {
+    await this.announcements.remove(userId, id);
   }
 }

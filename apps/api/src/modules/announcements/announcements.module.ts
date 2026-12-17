@@ -4,6 +4,7 @@ import {
   AnnouncementsService,
   type AnnouncementsStore,
 } from './application/announcements.js';
+import { AdminJournal } from '../../shared/journal/admin-journal.js';
 import { PrismaAnnouncementsStore } from './infrastructure/prisma-announcements.store.js';
 import {
   AdminAnnouncementsController,
@@ -13,11 +14,13 @@ import {
 @Module({
   controllers: [AnnouncementsController, AdminAnnouncementsController],
   providers: [
+    AdminJournal,
     { provide: ANNOUNCEMENTS_STORE, useClass: PrismaAnnouncementsStore },
     {
       provide: AnnouncementsService,
-      inject: [ANNOUNCEMENTS_STORE],
-      useFactory: (store: AnnouncementsStore) => new AnnouncementsService(store),
+      inject: [ANNOUNCEMENTS_STORE, AdminJournal],
+      useFactory: (store: AnnouncementsStore, journal: AdminJournal) =>
+        new AnnouncementsService(store, journal),
     },
   ],
 })

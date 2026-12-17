@@ -94,7 +94,7 @@ describe('/admin/announcements', () => {
       .set(boss)
       .send({ title: 'Salut', body: 'Nouvelle série', endsAt: '2999-01-01T00:00:00Z' });
     expect(created.status).toBe(201);
-    expect(service.create).toHaveBeenCalledWith({
+    expect(service.create).toHaveBeenCalledWith('boss', {
       title: 'Salut',
       body: 'Nouvelle série',
       endsAt: '2999-01-01T00:00:00Z',
@@ -102,14 +102,14 @@ describe('/admin/announcements', () => {
     expect(
       (await request(app.getHttpServer()).delete(`/admin/announcements/${id}`).set(boss)).status,
     ).toBe(204);
-    expect(service.remove).toHaveBeenCalledWith(id);
+    expect(service.remove).toHaveBeenCalledWith('boss', id);
   });
 
   it('modifie pour un administrateur, 400 si le corps est invalide', async () => {
     const body = { title: 'Salut', body: 'Corrigée', startsAt: '2999-01-01T00:00:00Z' };
     const url = `/admin/announcements/${id}`;
     expect((await request(app.getHttpServer()).patch(url).set(boss).send(body)).status).toBe(204);
-    expect(service.update).toHaveBeenCalledWith(id, body);
+    expect(service.update).toHaveBeenCalledWith('boss', id, body);
     expect((await request(app.getHttpServer()).patch(url).set(boss).send({})).status).toBe(400);
   });
 
