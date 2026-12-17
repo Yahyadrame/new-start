@@ -1012,7 +1012,9 @@
   },
   "maintenance": {
     "title": "Petite pause",
-    "body": "On met New Start à jour. Reviens dans quelques minutes, tes conversations t'attendent."
+    "body": "On met New Start à jour. Reviens dans quelques minutes, tes conversations t'attendent.",
+    "hint": "Cette page se rouvre toute seule dès que c'est prêt.",
+    "logoAlt": "New Start"
   },
   "offline": {
     "title": "Pas de connexion.",
