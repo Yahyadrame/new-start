@@ -1215,6 +1215,12 @@
       "announcements": "Annonces"
     },
     "create": "Créer",
+    "bell": {
+      "label": "À faire",
+      "labelCount": "À faire, {n} en attente",
+      "nothing": "Rien ne vous attend.",
+      "error": "La liste ne s’est pas chargée."
+    },
     "search": {
       "button": "Rechercher",
       "label": "Recherche rapide",

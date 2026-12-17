@@ -30,6 +30,7 @@ import { ensureSession } from '../../shared/auth/session';
 import fr from '../../shared/i18n/fr.json';
 import { applyTheme, storeTheme } from '../../shared/theme';
 import { QUICK_ACTIONS } from './actions';
+import { AdminBell } from './admin-bell';
 import { QuickSearch } from './quick-search';
 import { needsTwoFactor, TwoFactorGate } from './two-factor';
 
@@ -377,15 +378,18 @@ export function AdminShell({ children }: { children: ReactNode }) {
             <span className="flex-1 text-left text-text-muted">{t.search.button}</span>
             <kbd className="rounded-full bg-surface-2 px-2 font-sans text-xs">Ctrl K</kbd>
           </Button>
-          <Button
-            variant="outline"
-            size="icon"
-            className="ml-auto rounded-xl bg-surface-1 md:ml-0"
-            aria-label={t.theme}
-            onClick={toggleTheme}
-          >
-            <Sun aria-hidden="true" />
-          </Button>
+          <div className="ml-auto flex gap-3 md:ml-0">
+            <AdminBell />
+            <Button
+              variant="outline"
+              size="icon"
+              className="rounded-xl bg-surface-1"
+              aria-label={t.theme}
+              onClick={toggleTheme}
+            >
+              <Sun aria-hidden="true" />
+            </Button>
+          </div>
         </header>
         {children}
       </div>
