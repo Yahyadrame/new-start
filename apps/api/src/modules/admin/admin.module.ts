@@ -11,6 +11,12 @@ import {
   type AdminStatsStore,
 } from './application/admin-stats.js';
 import { PrismaAdminStatsStore } from './infrastructure/prisma-admin-stats.store.js';
+import { MaintenanceController } from '../../shared/maintenance/maintenance.controller.js';
+import {
+  MaintenanceService,
+  PrismaMaintenanceStore,
+} from '../../shared/maintenance/maintenance.js';
+import { AdminMaintenanceService } from './application/admin-maintenance.js';
 import { AdminJournal } from '../../shared/journal/admin-journal.js';
 import {
   ADMIN_USERS_STORE,
@@ -88,6 +94,7 @@ import { AdminStatusesController } from './interface/admin-statuses.controller.j
     AdminPlansController,
     AdminTodoController,
     AdminSettingsController,
+    MaintenanceController,
   ],
   providers: [
     { provide: ADMIN_TODO_STORE, useClass: PrismaAdminTodoStore },
@@ -95,6 +102,18 @@ import { AdminStatusesController } from './interface/admin-statuses.controller.j
       provide: AdminTodoService,
       inject: [ADMIN_TODO_STORE],
       useFactory: (store: AdminTodoStore) => new AdminTodoService(store),
+    },
+    PrismaMaintenanceStore,
+    {
+      provide: MaintenanceService,
+      inject: [PrismaMaintenanceStore],
+      useFactory: (store: PrismaMaintenanceStore) => new MaintenanceService(store),
+    },
+    {
+      provide: AdminMaintenanceService,
+      inject: [MaintenanceService, AdminJournal],
+      useFactory: (m: MaintenanceService, journal: AdminJournal) =>
+        new AdminMaintenanceService(m, journal),
     },
     { provide: ADMIN_SETTINGS_STORE, useClass: PrismaAdminSettingsStore },
     {
