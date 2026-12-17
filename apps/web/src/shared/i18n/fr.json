@@ -1301,6 +1301,28 @@
       "changeFailed": "{name} n’a pas pu être modifié.",
       "error": "Les contacts ne se sont pas chargés."
     },
+    "aiUsage": {
+      "calls": "Appels réussis",
+      "failures": "Échecs",
+      "fallbacks": "Réponses de secours",
+      "cost": "Coût estimé",
+      "noPrice": "Tarifs non saisis",
+      "cap": "Plafond du mois : {n} appels.",
+      "callsByDay": "Appels par jour",
+      "callsUnit": "appels",
+      "providers": "Fournisseurs",
+      "provider": "Fournisseur",
+      "kind": "Type",
+      "tokens": "Tokens",
+      "none": "Aucun appel enregistré sur la période.",
+      "error": "L'usage de l'IA ne s'est pas chargé.",
+      "kinds": {
+        "llm": "Texte",
+        "stt": "Voix vers texte",
+        "tts": "Texte vers voix",
+        "vision": "Image"
+      }
+    },
     "users": {
       "title": "Inscrits",
       "total": "Total",
@@ -1372,6 +1394,7 @@
     "stats": {
       "activity": "Activité",
       "learning": "Apprentissage",
+      "ai": "Usage de l'IA",
       "activeByDay": "Actifs par jour",
       "messagesByDay": "Messages par jour",
       "signupsByDay": "Nouveaux inscrits par jour",

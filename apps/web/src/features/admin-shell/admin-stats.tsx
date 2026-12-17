@@ -4,6 +4,7 @@ import type { AdminStatsBreakdown, AdminStatsDay, AdminStatsRetention } from '@n
 import { Button, Skeleton, Tabs, TabsContent, TabsList, TabsTrigger } from '@newstart/ui';
 import { useCallback, useEffect, useState } from 'react';
 import fr from '../../shared/i18n/fr.json';
+import { AdminAiUsageCard } from './admin-ai-usage';
 import { Bars, Curve, levelRows, toShares } from './admin-charts';
 import { getStats } from './stats-api';
 
@@ -130,6 +131,9 @@ export function AdminStats() {
           <TabsTrigger value="learning" className={tab}>
             {t.learning}
           </TabsTrigger>
+          <TabsTrigger value="ai" className={tab}>
+            {t.ai}
+          </TabsTrigger>
         </TabsList>
         <TabsContent value="activity" className="grid gap-3.5 xl:grid-cols-2">
           <Curve
@@ -190,6 +194,9 @@ export function AdminStats() {
               .sort(([a], [b]) => a.localeCompare(b))
               .map(([id, count]) => [episodeLabel(id), count])}
           />
+        </TabsContent>
+        <TabsContent value="ai">
+          <AdminAiUsageCard />
         </TabsContent>
       </Tabs>
     </main>
