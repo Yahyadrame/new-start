@@ -19,6 +19,7 @@ export interface AiOptions {
   fetch?: FetchLike;
   retry?: RetryOptions;
   onFallback?: FallbackOptions['onFallback'];
+  onCall?: FallbackOptions['onCall'];
   now?: () => Date;
 }
 
@@ -52,6 +53,7 @@ export function createAiProviders(env: AiEnv, options: AiOptions = {}): AiProvid
     cap,
     ...(options.retry ? { retry: options.retry } : {}),
     ...(options.onFallback ? { onFallback: options.onFallback } : {}),
+    ...(options.onCall ? { onCall: options.onCall } : {}),
   };
 
   const llmChoice = env.LLM_PROVIDER;

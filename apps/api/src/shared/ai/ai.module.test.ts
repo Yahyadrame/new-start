@@ -3,11 +3,18 @@ import { Test } from '@nestjs/testing';
 import type { AiProviders } from '@newstart/ai';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ENV } from '../../config/env.js';
+import { PrismaService } from '../prisma/prisma.service.js';
 import { AI, AiModule, aiStatus, reportAi } from './ai.module.js';
 
 async function build(env: object) {
   @Global()
-  @Module({ providers: [{ provide: ENV, useValue: env }], exports: [ENV] })
+  @Module({
+    providers: [
+      { provide: ENV, useValue: env },
+      { provide: PrismaService, useValue: { aiUsage: { upsert: vi.fn() } } },
+    ],
+    exports: [ENV, PrismaService],
+  })
   class FakeConfig {}
   const module = await Test.createTestingModule({ imports: [FakeConfig, AiModule] }).compile();
   return module.get<AiProviders>(AI);
