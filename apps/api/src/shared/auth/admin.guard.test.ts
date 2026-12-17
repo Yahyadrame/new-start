@@ -1,9 +1,15 @@
 import type { ExecutionContext } from '@nestjs/common';
 import { describe, expect, it, vi } from 'vitest';
-import { AdminGuard } from './admin.guard.js';
+import { AdminGuard, SkipTwoFactor } from './admin.guard.js';
 
-const ctx = (userId?: string) =>
-  ({ switchToHttp: () => ({ getRequest: () => ({ headers: {}, userId }) }) }) as ExecutionContext;
+const Plain = {};
+const Open = {};
+SkipTwoFactor()(Open);
+const ctx = (userId?: string, host: object = Plain) =>
+  ({
+    switchToHttp: () => ({ getRequest: () => ({ headers: {}, userId }) }),
+    getClass: () => host,
+  }) as unknown as ExecutionContext;
 const guard = (isAdmin: boolean) => {
   const lookup = { isAdmin: vi.fn().mockResolvedValue(isAdmin) };
   return { guard: new AdminGuard(lookup), lookup };
@@ -27,5 +33,29 @@ describe('AdminGuard', () => {
     const { guard: g, lookup } = guard(true);
     await expect(g.canActivate(ctx())).rejects.toMatchObject({ status: 403 });
     expect(lookup.isAdmin).not.toHaveBeenCalled();
+  });
+
+  describe('double authentification', () => {
+    const lookup = (cleared: boolean) => ({
+      isAdmin: vi.fn().mockResolvedValue(true),
+      twoFactorCleared: vi.fn().mockResolvedValue(cleared),
+    });
+
+    it('refuse un admin qui n’a pas passé le code (403 TWO_FACTOR_REQUIRED)', async () => {
+      await expect(new AdminGuard(lookup(false)).canActivate(ctx('u1'))).rejects.toMatchObject({
+        status: 403,
+        response: { code: 'TWO_FACTOR_REQUIRED' },
+      });
+    });
+
+    it('laisse passer un admin qui l’a passé', async () => {
+      await expect(new AdminGuard(lookup(true)).canActivate(ctx('u1'))).resolves.toBe(true);
+    });
+
+    it('laisse les routes de réglage accessibles sans code', async () => {
+      const l = lookup(false);
+      await expect(new AdminGuard(l).canActivate(ctx('u1', Open))).resolves.toBe(true);
+      expect(l.twoFactorCleared).not.toHaveBeenCalled();
+    });
   });
 });

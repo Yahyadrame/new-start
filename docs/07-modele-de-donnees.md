@@ -9,6 +9,7 @@ Base : PostgreSQL 16. ORM : Prisma. Identifiants : UUID v7 (triables dans le tem
 | `User`                            | Compte, prénom, objectif, niveau, rôle (USER ou ADMIN), réglages                                          | 1–n Conversation, Subscription, ReviewCard |
 | `AuthIdentity`                    | Téléphone ou Google rattaché à un compte                                              | n–1 User                                   |
 | `AdminLog`                        | Journal des actions de l'équipe (statuts, annonces, comptes), avec sa cible | n–1 User (facultatif) |
+| `AdminTotp`                        | Double authentification de l'équipe : secret chiffré, essais ratés, blocage | 1–1 User |
 | `RefreshToken`                    | Jetons de rafraîchissement (hachés)                                                   | n–1 User                                   |
 | `Agent`                           | Contact IA : nom, thème, persona, voix, premier message, suggestions                  | 1–n Conversation                           |
 | `Topic`                           | Thème (Amour, Études, Sport…)                                                         | 1–n Agent                                  |

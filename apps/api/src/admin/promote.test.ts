@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { normalizeSubject, runCli, setRole } from './promote.js';
+import { normalizeSubject, resetTwoFactor, runCli, setRole } from './promote.js';
 
 describe('normalizeSubject', () => {
   it('met un e-mail en minuscules et garde un numéro tel quel', () => {
@@ -12,7 +12,13 @@ describe('setRole', () => {
   const make = (identity: { userId: string } | null) => {
     const update = vi.fn().mockResolvedValue({});
     const findFirst = vi.fn().mockResolvedValue(identity);
-    return { update, findFirst, db: { authIdentity: { findFirst }, user: { update } } };
+    const adminTotp = { deleteMany: vi.fn().mockResolvedValue({}) };
+    return {
+      update,
+      findFirst,
+      adminTotp,
+      db: { authIdentity: { findFirst }, user: { update }, adminTotp },
+    };
   };
 
   it('promeut le compte trouvé par son e-mail', async () => {
@@ -35,11 +41,13 @@ describe('setRole', () => {
 describe('runCli', () => {
   const make = (identity: { userId: string } | null) => {
     const update = vi.fn().mockResolvedValue({});
+    const deleteMany = vi.fn().mockResolvedValue({});
     const db = {
       authIdentity: { findFirst: vi.fn().mockResolvedValue(identity) },
       user: { update },
+      adminTotp: { deleteMany },
     };
-    return { db, update, log: vi.fn() };
+    return { db, update, deleteMany, log: vi.fn() };
   };
 
   it('donne le rôle admin par défaut et rend 0', async () => {
@@ -68,5 +76,31 @@ describe('runCli', () => {
     expect(await runCli(['awa@example.test', 'chef'], db, log)).toBe(1);
     expect(update).not.toHaveBeenCalled();
     expect(log).toHaveBeenCalledWith(expect.stringContaining('Usage'));
+  });
+});
+
+describe('resetTwoFactor', () => {
+  it('efface la double authentification du compte trouvé', async () => {
+    const adminTotp = { deleteMany: vi.fn().mockResolvedValue({}) };
+    const db = {
+      authIdentity: { findFirst: vi.fn().mockResolvedValue({ userId: 'u1' }) },
+      user: { update: vi.fn() },
+      adminTotp,
+    };
+    expect(await resetTwoFactor(db, ' Awa@Example.test ')).toBe(true);
+    expect(adminTotp.deleteMany).toHaveBeenCalledWith({ where: { userId: 'u1' } });
+    expect(await runCli(['awa@example.test', 'reset-2fa'], db, vi.fn())).toBe(0);
+  });
+
+  it('rend faux sans rien effacer quand aucun compte ne correspond', async () => {
+    const adminTotp = { deleteMany: vi.fn() };
+    const db = {
+      authIdentity: { findFirst: vi.fn().mockResolvedValue(null) },
+      user: { update: vi.fn() },
+      adminTotp,
+    };
+    expect(await resetTwoFactor(db, 'x@example.test')).toBe(false);
+    expect(await runCli(['x@example.test', 'reset-2fa'], db, vi.fn())).toBe(1);
+    expect(adminTotp.deleteMany).not.toHaveBeenCalled();
   });
 });

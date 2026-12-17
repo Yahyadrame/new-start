@@ -1,5 +1,6 @@
 import {
   HttpException,
+  SetMetadata,
   Inject,
   Injectable,
   type CanActivate,
@@ -9,7 +10,15 @@ import type { AuthedRequest } from './access.guard.js';
 
 /** Ce que la garde attend de la base : le compte est-il administrateur ? */
 export const ADMIN_LOOKUP = Symbol('ADMIN_LOOKUP');
-export type AdminLookup = { isAdmin(userId: string): Promise<boolean> };
+export type AdminLookup = {
+  isAdmin(userId: string): Promise<boolean>;
+  /** Faux si la double authentification est réglée (ou exigée) et pas encore passée. */
+  twoFactorCleared?(userId: string): Promise<boolean>;
+};
+
+const SKIP_TWO_FACTOR = 'skipTwoFactor';
+/** Pour les routes qui servent justement à passer la double authentification. */
+export const SkipTwoFactor = () => SetMetadata(SKIP_TWO_FACTOR, true);
 
 /**
  * Réserve une route aux administrateurs. À placer après `AccessGuard`, qui pose `userId` :
@@ -24,6 +33,13 @@ export class AdminGuard implements CanActivate {
     if (!userId || !(await this.lookup.isAdmin(userId))) {
       throw new HttpException(
         { code: 'FORBIDDEN', message: "Cette page est réservée à l'équipe." },
+        403,
+      );
+    }
+    const skip = Reflect.getMetadata(SKIP_TWO_FACTOR, ctx.getClass());
+    if (!skip && this.lookup.twoFactorCleared && !(await this.lookup.twoFactorCleared(userId))) {
+      throw new HttpException(
+        { code: 'TWO_FACTOR_REQUIRED', message: 'Entrez le code de votre application.' },
         403,
       );
     }

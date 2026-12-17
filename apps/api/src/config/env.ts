@@ -51,6 +51,10 @@ const schema = z.object({
   ),
   // Clé qui protège les codes de connexion (HMAC). Sans elle, une clé est tirée à chaque démarrage.
   OTP_SECRET: z.preprocess(emptyToUndefined, z.string().min(32).optional()),
+  // Exige la double authentification de toute l'équipe : sans elle, un admin non réglé n'entre plus (voir NS-703).
+  ADMIN_2FA_REQUIRED: z
+    .preprocess(emptyToUndefined, z.enum(['true', 'false']).default('false'))
+    .transform((v) => v === 'true'),
   // Clé privée ES256 (PEM PKCS8, retours à la ligne écrits \n) qui signe les jetons d'accès. Vide : clé tirée au démarrage.
   JWT_PRIVATE_KEY: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
   // IA : fournisseur par brique (groq, gemini) et clés. Vide, inconnu ou clé manquante : adaptateur factice.
