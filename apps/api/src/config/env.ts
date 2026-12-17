@@ -1,3 +1,4 @@
+import { aiPrices } from '@newstart/shared';
 import { z } from 'zod';
 
 export const ENV = Symbol('ENV');
@@ -102,6 +103,22 @@ const schema = z.object({
       .optional(),
   ),
   AI_MAX_CALLS_PER_MONTH: z.preprocess(emptyToUndefined, z.string().optional()),
+  // Tarifs des fournisseurs d'IA, en JSON : { "fournisseur": { "llm": { "inputPerMillion": 0, "outputPerMillion": 0 } } }.
+  // Vide = aucun coût affiché dans la console. Les valeurs viennent du site de chaque fournisseur : elles ne sont jamais écrites dans le code.
+  AI_PRICES: z.preprocess(
+    emptyToUndefined,
+    z
+      .string()
+      .refine((v) => {
+        try {
+          return aiPrices.safeParse(JSON.parse(v)).success;
+        } catch {
+          return false;
+        }
+      })
+      .optional(),
+  ),
+  AI_PRICES_CURRENCY: z.preprocess(emptyToUndefined, z.string().min(1).max(8).default('USD')),
   // Origines web autorisées à appeler l'API (CORS), séparées par des virgules. Vide = aucune.
   CORS_ORIGINS: z
     .string()

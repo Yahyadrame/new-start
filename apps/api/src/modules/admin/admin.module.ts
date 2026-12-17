@@ -34,6 +34,17 @@ import {
 } from './application/admin-content.js';
 import { PrismaAdminContentStore } from './infrastructure/prisma-admin-content.store.js';
 import { AdminContentController } from './interface/admin-content.controller.js';
+import { aiPrices } from '@newstart/shared';
+import { ENV, type Env } from '../../config/env.js';
+import {
+  ADMIN_AI_USAGE_CONFIG,
+  ADMIN_AI_USAGE_STORE,
+  AdminAiUsageService,
+  type AdminAiUsageConfig,
+  type AdminAiUsageStore,
+} from './application/admin-ai-usage.js';
+import { PrismaAdminAiUsageStore } from './infrastructure/prisma-admin-ai-usage.store.js';
+import { AdminAiUsageController } from './interface/admin-ai-usage.controller.js';
 import { AdminSecurityController } from './interface/admin-security.controller.js';
 import { AdminLogController } from './interface/admin-log.controller.js';
 import { AdminStatsController } from './interface/admin-stats.controller.js';
@@ -51,8 +62,25 @@ import { AdminStatusesController } from './interface/admin-statuses.controller.j
     AdminUsersController,
     AdminAgentsController,
     AdminContentController,
+    AdminAiUsageController,
   ],
   providers: [
+    { provide: ADMIN_AI_USAGE_STORE, useClass: PrismaAdminAiUsageStore },
+    {
+      provide: ADMIN_AI_USAGE_CONFIG,
+      inject: [ENV],
+      useFactory: (env: Env): AdminAiUsageConfig => ({
+        prices: env.AI_PRICES ? aiPrices.parse(JSON.parse(env.AI_PRICES)) : {},
+        currency: env.AI_PRICES_CURRENCY,
+        monthlyCap: env.AI_MAX_CALLS_PER_MONTH ? Number(env.AI_MAX_CALLS_PER_MONTH) : null,
+      }),
+    },
+    {
+      provide: AdminAiUsageService,
+      inject: [ADMIN_AI_USAGE_STORE, ADMIN_AI_USAGE_CONFIG],
+      useFactory: (store: AdminAiUsageStore, config: AdminAiUsageConfig) =>
+        new AdminAiUsageService(store, config),
+    },
     { provide: ADMIN_CONTENT_STORE, useClass: PrismaAdminContentStore },
     {
       provide: AdminContentService,

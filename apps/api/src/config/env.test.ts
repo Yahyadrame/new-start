@@ -101,6 +101,20 @@ describe('parseEnv', () => {
       AI_MAX_CALLS_PER_MONTH: '10',
     });
   });
+  it('AI_PRICES : vide = pas de coût, JSON valide gardé, tarif mal formé refusé', () => {
+    const parsed = parseEnv({ ...base, AI_PRICES: '' });
+    expect(parsed.AI_PRICES).toBeUndefined();
+    expect(parsed.AI_PRICES_CURRENCY).toBe('USD');
+    const prices = '{"groq":{"llm":{"inputPerMillion":1}}}';
+    expect(parseEnv({ ...base, AI_PRICES: prices, AI_PRICES_CURRENCY: 'EUR' })).toMatchObject({
+      AI_PRICES: prices,
+      AI_PRICES_CURRENCY: 'EUR',
+    });
+    expect(() => parseEnv({ ...base, AI_PRICES: 'pas du json' })).toThrow('AI_PRICES');
+    expect(() => parseEnv({ ...base, AI_PRICES: '{"g":{"llm":{"perCall":-1}}}' })).toThrow(
+      'AI_PRICES',
+    );
+  });
   it('OTEL_EXPORTER_OTLP_ENDPOINT : vide = éteint, barre finale retirée, non URL refusée', () => {
     expect(
       parseEnv({ ...base, OTEL_EXPORTER_OTLP_ENDPOINT: '' }).OTEL_EXPORTER_OTLP_ENDPOINT,
