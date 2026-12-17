@@ -14,7 +14,8 @@ Ordre : NS-801, puis NS-802 et NS-803, puis NS-804 et NS-805, puis NS-806, NS-80
 - [ ] Jauge de la série de bonnes réponses et écran de fin (avec NS-808). « Raté » est devenu « Presque » (PR1).
 
 ## NS-803 Personnage qui parle (M)
-- [ ] Composant `TalkingCharacter` : bouche à deux nombres, clignement, sourcils, humeurs (écoute, content, rire, oups, réflexion).
+- [x] Logique pure : bouche à deux nombres, chronologie des mots, 11 humeurs, mouvement doux (`shared/character`). (PR1)
+- [ ] Composant `TalkingCharacter` : dessin SVG de Kiki, clignement, sourcils, une seule boucle d'images, arrêt hors écran. (PR2)
 - [ ] Repris du personnage de l'accueil et des pièces de stickers, clair et sombre.
 
 ## NS-804 Mots qui s'allument (M)
