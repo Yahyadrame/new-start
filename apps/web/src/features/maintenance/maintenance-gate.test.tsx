@@ -31,18 +31,22 @@ it("montre la page de pause quand l'API l'annonce", async () => {
   render(<MaintenanceGate>contenu</MaintenanceGate>);
   await settle();
   expect(screen.queryByText('contenu')).toBeNull();
-  expect(screen.getByText(fr.maintenance.title)).toBeTruthy();
+  expect(screen.getByText(fr.maintenance.title[0] as string)).toBeTruthy();
   expect(screen.getByText(fr.maintenance.hint)).toBeTruthy();
   expect(screen.getByAltText(fr.maintenance.logoAlt)).toBeTruthy();
+  expect(screen.getByText(fr.maintenance.coach)).toBeTruthy();
 });
 
-it('laisse la console ouverte pendant la pause', async () => {
-  path = '/admin/settings';
-  vi.stubGlobal('fetch', answer(true));
-  render(<MaintenanceGate>contenu</MaintenanceGate>);
-  await settle();
-  expect(screen.getByText('contenu')).toBeTruthy();
-});
+it.each(['/admin/settings', '/', '/login', '/signup'])(
+  'laisse %s ouvert pendant la maintenance',
+  async (open) => {
+    path = open;
+    vi.stubGlobal('fetch', answer(true));
+    render(<MaintenanceGate>contenu</MaintenanceGate>);
+    await settle();
+    expect(screen.getByText('contenu')).toBeTruthy();
+  },
+);
 
 it('laisse passer quand la réponse est illisible', async () => {
   vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('réseau')));

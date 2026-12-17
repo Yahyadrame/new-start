@@ -3,11 +3,12 @@
 import { usePathname } from 'next/navigation';
 import { type ReactNode, useEffect, useState } from 'react';
 import fr from '../../shared/i18n/fr.json';
+import styles from './maintenance.module.css';
 
 const EVERY_MS = 30_000;
 const t = fr.maintenance;
-/** La console et la connexion restent accessibles pendant la pause. */
-const OPEN = ['/admin', '/login'];
+/** Accueil, inscription, connexion, pages légales et console restent accessibles pendant la maintenance. */
+const OPEN = ['/admin', '/login', '/signup', '/terms', '/privacy'];
 
 /** Pendant la pause, les élèves voient une page d'attente ; une réponse illisible laisse passer. */
 export function MaintenanceGate({ children }: { children: ReactNode }) {
@@ -31,29 +32,45 @@ export function MaintenanceGate({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const open = OPEN.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+  const open = pathname === '/' || OPEN.some((p) => pathname === p || pathname.startsWith(`${p}/`));
   if (!paused || open) return <>{children}</>;
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col items-start justify-center gap-4 px-5 py-8">
-      <img src="/logo-icon.svg" alt={t.logoAlt} width={56} height={56} />
+    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center gap-4 px-5 py-6">
+      <div className="flex items-center gap-2.5">
+        <img src="/logo-icon.svg" alt={t.logoAlt} width={40} height={40} />
+        <span className="font-display text-xl font-bold tracking-[-0.02em]">{t.brand}</span>
+      </div>
       <div role="status" className="flex flex-col gap-4">
-        <div className="rounded-[18px] rounded-bl-[6px] bg-surface-1 px-4 py-3.5">
-          <h1 className="font-display text-[24px] font-bold tracking-[-0.02em]">{t.title}</h1>
-          <p className="mt-1.5 text-text-muted">{t.body}</p>
+        <div className={`${styles.panel} -mx-2 rounded-[32px] pb-5`}>
+          <div className={styles.stage}>
+            <img src="/welcome/hero.webp" alt="" width={740} height={680} className={styles.hero} />
+            <div className={styles.coach}>
+              <img
+                src="/welcome/robot.webp"
+                alt=""
+                width={26}
+                height={26}
+                className="rounded-full"
+              />
+              <span lang="en">{t.coach}</span>
+              <span aria-hidden="true" className={styles.dots}>
+                {[0, 1, 2].map((i) => (
+                  <span
+                    key={i}
+                    className="typing-dot size-1.5 rounded-full bg-white"
+                    style={{ animationDelay: `${i * 0.15}s` }}
+                  />
+                ))}
+              </span>
+            </div>
+          </div>
+          <h1 className="text-center font-display text-[clamp(2rem,10vw,2.75rem)] leading-[1.05] font-bold tracking-[-0.03em]">
+            <span className="block">{t.title[0]}</span>
+            <span className="block text-accent-text">{t.title[1]}</span>
+          </h1>
         </div>
-        <div
-          aria-hidden="true"
-          className="flex w-fit gap-1.5 rounded-[18px] rounded-bl-[6px] bg-surface-1 px-4 py-3.5"
-        >
-          {[0, 1, 2].map((i) => (
-            <span
-              key={i}
-              className="typing-dot size-2 rounded-full bg-text-muted"
-              style={{ animationDelay: `${i * 0.15}s` }}
-            />
-          ))}
-        </div>
-        <p className="text-[13px] text-text-muted">{t.hint}</p>
+        <p className="text-center text-[15px] text-text-muted">{t.body}</p>
+        <p className="text-center text-[13px] text-text-muted">{t.hint}</p>
       </div>
     </main>
   );

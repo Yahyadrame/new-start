@@ -1011,10 +1011,12 @@
     "close": "Fermer l'annonce"
   },
   "maintenance": {
-    "title": "Petite pause",
-    "body": "On met New Start à jour. Reviens dans quelques minutes, tes conversations t'attendent.",
+    "brand": "new start",
+    "title": ["Maintenance en cours.", "On revient vite."],
+    "body": "On améliore New Start. Tes conversations t'attendent.",
+    "coach": "Back in a few minutes!",
     "hint": "Cette page se rouvre toute seule dès que c'est prêt.",
-    "logoAlt": "New Start"
+    "logoAlt": "Logo new start"
   },
   "offline": {
     "title": "Pas de connexion.",
@@ -1288,9 +1290,9 @@
       "twoFactorOff": "Double authentification non réglée",
       "noContact": "Aucun contact",
       "maintenance": "Maintenance",
-      "maintenanceIntro": "Quand la pause est active, les élèves voient une page « Retour dans quelques minutes ». La console reste ouverte.",
-      "maintenanceLabel": "Mettre New Start en pause",
-      "maintenanceOn": "Pause en cours : les élèves ne peuvent plus utiliser l'appli.",
+      "maintenanceIntro": "Quand la maintenance est active, les élèves voient une page « On revient vite ». L'accueil, la connexion et la console restent ouverts.",
+      "maintenanceLabel": "Activer la maintenance",
+      "maintenanceOn": "Maintenance en cours : les élèves ne peuvent plus utiliser l'appli.",
       "maintenanceOff": "L'appli est ouverte à tout le monde.",
       "maintenanceSaveError": "Le changement n'a pas été enregistré. Réessaie."
     },
