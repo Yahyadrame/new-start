@@ -6,6 +6,7 @@ const row = (id: string, identities: UserRow['identities'] = []): UserRow => ({
   level: 'A2',
   lastActiveDay: new Date('2026-12-16T00:00:00Z'),
   createdAt: new Date('2026-12-01T08:00:00Z'),
+  suspendedAt: null,
   identities,
 });
 
@@ -15,8 +16,10 @@ const make = (rows: UserRow[]) => {
     find: vi.fn().mockResolvedValue(rows),
     count: vi.fn().mockResolvedValue(99),
     profile: vi.fn().mockResolvedValue(null),
+    setSuspended: vi.fn().mockResolvedValue('done'),
   } satisfies AdminUsersStore;
-  return { store, service: new AdminUsersService(store) };
+  const journal = { record: vi.fn().mockResolvedValue(undefined) };
+  return { store, journal, service: new AdminUsersService(store, journal) };
 };
 
 describe('AdminUsersService', () => {
@@ -35,6 +38,7 @@ describe('AdminUsersService', () => {
       level: 'A2',
       lastActiveDay: '2026-12-16',
       createdAt: '2026-12-01T08:00:00.000Z',
+      suspended: false,
     });
     expect(JSON.stringify(page)).not.toContain('awa@example.test');
     expect(page.total).toBe(99);
@@ -102,5 +106,36 @@ describe('AdminUsersService.profile', () => {
 
   it('404 pour un compte inconnu', async () => {
     await expect(make([]).service.profile('x')).rejects.toMatchObject({ status: 404 });
+  });
+});
+
+describe('AdminUsersService : suspension', () => {
+  const now = new Date('2026-12-17T10:00:00Z');
+
+  it('suspend, puis réactive, et note chaque action avec sa cible', async () => {
+    const { service, store, journal } = make([]);
+    await service.suspend('a1', 'u1', now);
+    await service.reactivate('a1', 'u1');
+    expect(store.setSuspended.mock.calls).toEqual([
+      ['u1', now],
+      ['u1', null],
+    ]);
+    expect(journal.record.mock.calls).toEqual([
+      ['a1', 'account', 'Compte suspendu', 'u1'],
+      ['a1', 'account', 'Compte réactivé', 'u1'],
+    ]);
+  });
+
+  it('404 sans compte, 409 pour un compte de l’équipe, rien au journal', async () => {
+    const { service, store, journal } = make([]);
+    store.setSuspended.mockResolvedValueOnce('missing').mockResolvedValueOnce('admin');
+    await expect(service.suspend('a1', 'x', now)).rejects.toMatchObject({ status: 404 });
+    await expect(service.suspend('a1', 'boss', now)).rejects.toMatchObject({ status: 409 });
+    expect(journal.record).not.toHaveBeenCalled();
+  });
+
+  it('montre qu’un compte est suspendu dans la liste', async () => {
+    const { service } = make([{ ...row('u1'), suspendedAt: now }]);
+    expect((await service.list({})).items[0]?.suspended).toBe(true);
   });
 });

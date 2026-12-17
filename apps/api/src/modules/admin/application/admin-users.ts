@@ -5,6 +5,7 @@ import type {
   AdminUsersPage,
   AdminUsersQuery,
 } from '@newstart/shared';
+import type { AdminJournal } from '../../../shared/journal/admin-journal.js';
 import { ageBracket } from './age-bracket.js';
 import { CONTACT_ORDER, maskContact } from '../../../shared/mask.js';
 
@@ -17,6 +18,7 @@ export type UserRow = {
   level: Cefr;
   lastActiveDay: Date | null;
   createdAt: Date;
+  suspendedAt: Date | null;
   identities: { provider: string; subject: string }[];
 };
 
@@ -27,6 +29,11 @@ export interface AdminUsersStore {
   /** Les comptes qui ont exactement cet identifiant (e-mail en minuscules ou numéro). */
   find(subject: string): Promise<UserRow[]>;
   count(): Promise<number>;
+  /**
+   * Suspend ou réactive le compte ; une suspension coupe aussi ses sessions.
+   * `admin` : on ne suspend pas un compte de l'équipe.
+   */
+  setSuspended(id: string, at: Date | null): Promise<'done' | 'missing' | 'admin'>;
   /** Le compte et son activité depuis `since` ; null s'il n'existe pas. */
   profile(id: string, since: Date): Promise<ProfileRow | null>;
 }
@@ -57,6 +64,7 @@ const toItem = (row: UserRow): AdminUserItem => {
     level: row.level,
     lastActiveDay: row.lastActiveDay?.toISOString().slice(0, 10) ?? null,
     createdAt: row.createdAt.toISOString(),
+    suspended: !!row.suspendedAt,
   };
 };
 
@@ -66,7 +74,33 @@ const normalize = (q: string) => (q.includes('@') ? q.toLowerCase() : q.replace(
 const DAY_MS = 86_400_000;
 
 export class AdminUsersService {
-  constructor(private readonly store: AdminUsersStore) {}
+  constructor(
+    private readonly store: AdminUsersStore,
+    private readonly journal: Pick<AdminJournal, 'record'>,
+  ) {}
+
+  /** Coupe les sessions du compte et lui refuse la connexion, jusqu'à la réactivation. */
+  async suspend(adminId: string, id: string, now = new Date()): Promise<void> {
+    await this.change(adminId, id, now, 'Compte suspendu');
+  }
+
+  async reactivate(adminId: string, id: string): Promise<void> {
+    await this.change(adminId, id, null, 'Compte réactivé');
+  }
+
+  private async change(adminId: string, id: string, at: Date | null, what: string) {
+    const result = await this.store.setSuspended(id, at);
+    if (result === 'missing') {
+      throw new HttpException({ code: 'NOT_FOUND', message: 'Ce compte est introuvable.' }, 404);
+    }
+    if (result === 'admin') {
+      throw new HttpException(
+        { code: 'CANNOT_SUSPEND_ADMIN', message: 'Un compte de l’équipe ne se suspend pas ici.' },
+        409,
+      );
+    }
+    await this.journal.record(adminId, 'account', what, id);
+  }
 
   async list({ q, cursor }: AdminUsersQuery): Promise<AdminUsersPage> {
     if (q) {

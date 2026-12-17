@@ -7,8 +7,15 @@ const make = () => {
     findMany: vi.fn().mockResolvedValue([]),
     findUnique: vi.fn().mockResolvedValue(null),
     count: vi.fn().mockResolvedValue(3),
+    update: vi.fn().mockResolvedValue({}),
   };
-  return { user, store: new PrismaAdminUsersStore({ user } as unknown as PrismaService) };
+  const refreshToken = { updateMany: vi.fn().mockResolvedValue({}) };
+  const db = {
+    user,
+    refreshToken,
+    $transaction: (run: (tx: object) => unknown) => run({ user, refreshToken }),
+  };
+  return { user, refreshToken, store: new PrismaAdminUsersStore(db as unknown as PrismaService) };
 };
 
 describe('PrismaAdminUsersStore', () => {
@@ -25,6 +32,7 @@ describe('PrismaAdminUsersStore', () => {
       'identities',
       'lastActiveDay',
       'level',
+      'suspendedAt',
     ]);
   });
 
@@ -58,6 +66,7 @@ describe('PrismaAdminUsersStore', () => {
       'photoConsentAt',
       'smsOptIn',
       'streakDays',
+      'suspendedAt',
       'voiceConsentAt',
       'xp',
     ]);
@@ -71,5 +80,33 @@ describe('PrismaAdminUsersStore', () => {
       expect(args.select).not.toHaveProperty(forbidden);
     }
     expect(args.select.activities.where).toEqual({ day: { gte: since } });
+  });
+
+  it('suspend : met la date et révoque les sessions ouvertes', async () => {
+    const { user, refreshToken, store } = make();
+    user.findUnique.mockResolvedValue({ role: 'USER' });
+    const at = new Date('2026-12-17T10:00:00Z');
+    expect(await store.setSuspended('u1', at)).toBe('done');
+    expect(user.update).toHaveBeenCalledWith({ where: { id: 'u1' }, data: { suspendedAt: at } });
+    expect(refreshToken.updateMany).toHaveBeenCalledWith({
+      where: { userId: 'u1', revokedAt: null },
+      data: { revokedAt: at },
+    });
+  });
+
+  it('réactive sans toucher aux jetons', async () => {
+    const { user, refreshToken, store } = make();
+    user.findUnique.mockResolvedValue({ role: 'USER' });
+    expect(await store.setSuspended('u1', null)).toBe('done');
+    expect(user.update).toHaveBeenCalledWith({ where: { id: 'u1' }, data: { suspendedAt: null } });
+    expect(refreshToken.updateMany).not.toHaveBeenCalled();
+  });
+
+  it('refuse un compte de l’équipe ou inconnu, sans rien écrire', async () => {
+    const { user, store } = make();
+    user.findUnique.mockResolvedValueOnce({ role: 'ADMIN' }).mockResolvedValueOnce(null);
+    expect(await store.setSuspended('boss', new Date())).toBe('admin');
+    expect(await store.setSuspended('x', new Date())).toBe('missing');
+    expect(user.update).not.toHaveBeenCalled();
   });
 });

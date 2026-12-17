@@ -1,6 +1,16 @@
-import { Controller, Get, Inject, Param, ParseUUIDPipe, Query, UseGuards } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  HttpCode,
+  Inject,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  Query,
+  UseGuards,
+} from '@nestjs/common';
 import { adminUsersQuery } from '@newstart/shared';
-import { AccessGuard } from '../../../shared/auth/access.guard.js';
+import { AccessGuard, CurrentUserId } from '../../../shared/auth/access.guard.js';
 import { AdminGuard, RequireTwoFactor } from '../../../shared/auth/admin.guard.js';
 import { parseBody } from '../../../shared/http/validate.js';
 import { AdminUsersService } from '../application/admin-users.js';
@@ -15,6 +25,24 @@ export class AdminUsersController {
   @Get(':id')
   profile(@Param('id', ParseUUIDPipe) id: string) {
     return this.users.profile(id);
+  }
+
+  @Post(':id/suspend')
+  @HttpCode(204)
+  async suspend(
+    @CurrentUserId() adminId: string,
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<void> {
+    await this.users.suspend(adminId, id);
+  }
+
+  @Post(':id/reactivate')
+  @HttpCode(204)
+  async reactivate(
+    @CurrentUserId() adminId: string,
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<void> {
+    await this.users.reactivate(adminId, id);
   }
 
   @Get()

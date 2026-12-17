@@ -37,6 +37,14 @@ export class PrismaAccountStore implements AccountStore {
     return count === 1;
   }
 
+  async isSuspended(userId: string) {
+    const user = await this.db.user.findUnique({
+      where: { id: userId },
+      select: { suspendedAt: true },
+    });
+    return !!user?.suspendedAt;
+  }
+
   findUser(provider: string, subject: string) {
     return this.db.user.findFirst({
       where: { identities: { some: { provider, subject } } },

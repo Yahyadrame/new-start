@@ -37,6 +37,8 @@ export interface AccountStore {
   ): Promise<UserSummary | null>;
   /** Rattache une identité (ex. Google) à un compte ; sans effet si elle existe déjà. */
   linkIdentity(userId: string, provider: string, subject: string): Promise<void>;
+  /** Vrai si l'équipe a suspendu ce compte. */
+  isSuspended(userId: string): Promise<boolean>;
   saveRefreshToken(row: {
     userId: string;
     tokenHash: string;
@@ -57,6 +59,15 @@ const fail = (status: number, code: string, message: string) =>
 const same = (a: string, b: string) =>
   a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
 
+export const suspended = () =>
+  new HttpException(
+    {
+      code: 'ACCOUNT_SUSPENDED',
+      message: 'Ce compte est suspendu. Écris-nous pour en savoir plus.',
+    },
+    403,
+  );
+
 /** Ouvre une session : jeton d'accès signé et jeton de rafraîchissement enregistré (nouvelle famille). */
 export async function issueSession(
   store: AccountStore,
@@ -64,6 +75,7 @@ export async function issueSession(
   user: UserSummary,
   now: Date,
 ): Promise<Session> {
+  if (await store.isSuspended(user.id)) throw suspended();
   const refreshToken = newRefreshToken();
   await store.saveRefreshToken({
     userId: user.id,

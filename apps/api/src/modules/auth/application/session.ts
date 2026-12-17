@@ -6,7 +6,7 @@ import {
   REFRESH_TTL_MS,
   type AccessSigner,
 } from '../domain/tokens.js';
-import type { Session, UserSummary } from './verify-otp.js';
+import { suspended, type Session, type UserSummary } from './verify-otp.js';
 
 export const SESSION_STORE = Symbol('SESSION_STORE');
 
@@ -31,6 +31,7 @@ export interface SessionStore {
     expiresAt: Date;
   }): Promise<void>;
   findUserById(id: string): Promise<UserSummary | null>;
+  isSuspended(userId: string): Promise<boolean>;
 }
 
 const unauthorized = () =>
@@ -58,6 +59,7 @@ export class SessionService {
     }
     const user = stored.expiresAt > now ? await this.store.findUserById(stored.userId) : null;
     if (!user) throw unauthorized();
+    if (await this.store.isSuspended(user.id)) throw suspended();
     const refreshToken = newRefreshToken();
     await this.store.addToken({
       userId: user.id,

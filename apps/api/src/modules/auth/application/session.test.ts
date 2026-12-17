@@ -5,7 +5,10 @@ import { SessionService, type SessionStore, type StoredToken } from './session.j
 const NOW = new Date('2026-11-15T12:00:00Z');
 const user = { id: 'u1', firstName: 'Awa', goal: 'WORK', level: 'A1' };
 
-function setup(token: Partial<StoredToken> | null, opts: { user?: boolean } = {}) {
+function setup(
+  token: Partial<StoredToken> | null,
+  opts: { user?: boolean; suspended?: boolean } = {},
+) {
   const tokens = new Map<string, StoredToken>();
   if (token) {
     tokens.set(hashRefreshToken('old'), {
@@ -34,6 +37,7 @@ function setup(token: Partial<StoredToken> | null, opts: { user?: boolean } = {}
       added.push(row);
     },
     findUserById: async () => (opts.user === false ? null : user),
+    isSuspended: async () => !!opts.suspended,
   };
   return {
     added,
@@ -57,6 +61,14 @@ describe('SessionService.refresh', () => {
     expect(added[0]).toMatchObject({ familyId: 'f1', tokenHash: hashRefreshToken(s.refreshToken) });
     expect(added[0]?.expiresAt.getTime()).toBe(NOW.getTime() + 30 * 86_400_000);
     expect(tokens.get(hashRefreshToken('old'))?.revokedAt).toEqual(NOW);
+  });
+  it('refuse de renouveler la session d’un compte suspendu', async () => {
+    const { svc, added } = setup({}, { suspended: true });
+    await expect(svc.refresh('old')).rejects.toMatchObject({
+      status: 403,
+      response: { code: 'ACCOUNT_SUSPENDED' },
+    });
+    expect(added).toHaveLength(0);
   });
   it('refuse un jeton inconnu', async () => {
     expect(await code(setup(null).svc.refresh('old'))).toBe('INVALID_REFRESH_TOKEN');

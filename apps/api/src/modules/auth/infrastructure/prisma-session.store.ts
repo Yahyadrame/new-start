@@ -32,6 +32,14 @@ export class PrismaSessionStore implements SessionStore {
     await this.db.refreshToken.create({ data: row });
   }
 
+  async isSuspended(userId: string) {
+    const user = await this.db.user.findUnique({
+      where: { id: userId },
+      select: { suspendedAt: true },
+    });
+    return !!user?.suspendedAt;
+  }
+
   findUserById(id: string) {
     return this.db.user.findUnique({
       where: { id },

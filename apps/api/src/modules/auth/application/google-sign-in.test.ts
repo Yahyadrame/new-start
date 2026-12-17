@@ -16,11 +16,12 @@ const user: UserSummary = { id: 'u1', firstName: 'Awa', goal: 'WORK', level: 'A1
 const profile = { firstName: 'Awa', phone: '+221771234567' } as SignupProfile;
 const who = { sub: 'g-1', email: 'awa@test.dev' };
 
-function setup(found: Record<string, UserSummary>, taken = false) {
+function setup(found: Record<string, UserSummary>, taken = false, suspended = false) {
   const store = {
     findUser: vi.fn(async (p: string, s: string) => found[`${p}:${s}`] ?? null),
     createUser: vi.fn(async () => (taken ? null : user)),
     linkIdentity: vi.fn(async () => {}),
+    isSuspended: vi.fn(async () => suspended),
     saveRefreshToken: vi.fn(async () => {}),
   } as unknown as AccountStore;
   const verifier: GoogleVerifier = async (t) => (t === 'ok' ? who : null);
@@ -39,6 +40,11 @@ describe('GoogleSignIn', () => {
     expect(store.saveRefreshToken).toHaveBeenCalled();
   });
 
+  it('refuse un compte suspendu', async () => {
+    const s = setup({ 'google:g-1': user }, false, true);
+    await expect(s.run().execute({ idToken: 'ok' })).rejects.toMatchObject({ status: 403 });
+    expect(s.store.saveRefreshToken).not.toHaveBeenCalled();
+  });
   it('relie Google au compte qui a le même e-mail vérifié', async () => {
     const { store, run } = setup({ 'email:awa@test.dev': user });
     await run().execute({ idToken: 'ok' });
