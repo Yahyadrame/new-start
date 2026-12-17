@@ -144,4 +144,12 @@ describe('seedCatalogue', () => {
     expect(calls).toHaveLength(133);
     for (const [args] of calls) expect(args.update).toEqual(args.create);
   });
+  it('ne réécrit jamais l’activation : la console la règle (NS-711)', async () => {
+    const { db } = fakeDb();
+    await seedCatalogue(db, FILE);
+    for (const [args] of vi.mocked(db.agent.upsert).mock.calls) {
+      expect(args.update).not.toHaveProperty('isActive');
+      expect(args.create).not.toHaveProperty('isActive');
+    }
+  });
 });
