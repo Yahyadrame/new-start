@@ -24,10 +24,8 @@ export function MissingWordGame({
   /** L'XP gagné, une fois connu. */
   xp: number | null;
 }>) {
-  const { index, question, picked, answered, score, startedAt, choose, next } = useQuizRound<
-    string,
-    MissingWordQuestion
-  >(questions, onFinish);
+  const { index, question, picked, answered, score, streak, startedAt, choose, next } =
+    useQuizRound<string, MissingWordQuestion>(questions, onFinish);
   if (!question) {
     return (
       <GameEnd
@@ -54,6 +52,7 @@ export function MissingWordGame({
       question={question}
       picked={picked}
       answered={answered}
+      streak={streak}
       onChoose={choose}
       onNext={next}
     />

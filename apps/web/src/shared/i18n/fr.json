@@ -751,6 +751,7 @@
     },
     "right": "Juste.",
     "wrong": "Raté.",
+    "reaction": { "nice": "Nice!", "almost": "Almost!", "streak": "{n} in a row!" },
     "next": "Question suivante",
     "finish": "Voir mon score",
     "end": {
