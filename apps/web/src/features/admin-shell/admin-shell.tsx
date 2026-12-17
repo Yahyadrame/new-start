@@ -4,6 +4,7 @@ import { Button, cn, Sheet, SheetContent, SheetTitle, SheetTrigger, Skeleton } f
 import {
   ChartColumn,
   Eye,
+  History,
   LayoutDashboard,
   Megaphone,
   Menu,
@@ -44,6 +45,10 @@ const NAV: { group: string; items: NavItem[] }[] = [
       { href: '/admin/statuses', label: t.nav.statuses, Icon: Newspaper },
       { href: '/admin/announcements', label: t.nav.announcements, Icon: Megaphone },
     ],
+  },
+  {
+    group: t.groups.manage,
+    items: [{ href: '/admin/log', label: t.nav.journal, Icon: History }],
   },
 ];
 

@@ -1,5 +1,4 @@
 import type {
-  AdminLogItem,
   AdminStatusGenerate,
   AdminStatusesPage,
   AdminStatusesQuery,
@@ -33,11 +32,6 @@ export async function fetchAdminStatuses(
   if (query.q) params.set('q', query.q);
   const res = await check(await fetch(`/api/admin/statuses?${params}`, { headers: auth(token) }));
   return (await res.json()) as AdminStatusesPage;
-}
-
-export async function fetchAdminLog(token: string): Promise<AdminLogItem[]> {
-  const res = await check(await fetch('/api/admin/statuses/log', { headers: auth(token) }));
-  return (await res.json()) as AdminLogItem[];
 }
 
 /** Envoie le texte d'un fichier CSV ; l'API refuse tout le fichier si une ligne est invalide. */

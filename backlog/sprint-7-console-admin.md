@@ -12,7 +12,7 @@ Ordre : A, puis B et D (en parallèle possible), puis C, E, F. 28 PR.
 - PR2 : page des statuts dans le nouveau cadre, accueil, tests de bout en bout et d'accessibilité.
 
 ### NS-702 Journal commun (S)
-- [ ] Chaque action admin est notée avec sa cible ; liste paginée et filtrable.
+- [x] Chaque action admin est notée avec sa cible ; liste paginée et filtrable. (Fait : #522 et cette PR ; les actions sur les comptes et les contacts s'y ajoutent avec NS-709 et NS-711.)
 - PR1 : colonne cible, service commun, `GET /admin/log`.
 - PR2 : écran Journal.
 

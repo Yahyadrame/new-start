@@ -1,7 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   AdminStatusesError,
-  fetchAdminLog,
   fetchAdminStatuses,
   generateStatuses,
   importStatuses,
@@ -35,15 +34,6 @@ describe('fetchAdminStatuses', () => {
   it('lève AdminStatusesError avec le code HTTP', async () => {
     vi.stubGlobal('fetch', fail(403));
     await expect(fetchAdminStatuses('tok', { page: 1 })).rejects.toMatchObject({ status: 403 });
-  });
-});
-
-describe('fetchAdminLog', () => {
-  it('lit le journal', async () => {
-    const fetchMock = ok([{ id: 'l1' }]);
-    vi.stubGlobal('fetch', fetchMock);
-    expect(await fetchAdminLog('tok')).toEqual([{ id: 'l1' }]);
-    expect(fetchMock).toHaveBeenCalledWith('/api/admin/statuses/log', { headers: auth });
   });
 });
 

@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import fr from '../../shared/i18n/fr.json';
 
@@ -6,7 +6,6 @@ const replace = vi.fn();
 const ensureSession = vi.fn();
 const api = {
   fetchAdminStatuses: vi.fn(),
-  fetchAdminLog: vi.fn(),
   importStatuses: vi.fn(),
   setStatusItemState: vi.fn(),
   setStatusItemsState: vi.fn(),
@@ -54,29 +53,6 @@ beforeEach(() => {
       item('i3', 'ARCHIVED', 'owe'),
     ]),
   );
-  api.fetchAdminLog.mockResolvedValue([
-    {
-      id: 'l1',
-      admin: 'Awa',
-      action: 'import',
-      detail: '2 ajoutées sur 2 lues',
-      createdAt: '2026-12-12T10:00:00Z',
-    },
-    {
-      id: 'l2',
-      admin: null,
-      action: 'state',
-      detail: 'i9 : ARCHIVED',
-      createdAt: '2026-12-12T09:00:00Z',
-    },
-    {
-      id: 'l3',
-      admin: 'Awa',
-      action: 'generate',
-      detail: '4 brouillons ajoutés',
-      createdAt: '2026-12-12T08:00:00Z',
-    },
-  ]);
   api.setStatusItemState.mockResolvedValue(undefined);
   api.importStatuses.mockResolvedValue({ read: 15, added: 12 });
   api.setStatusItemsState.mockResolvedValue({ updated: 2 });
@@ -131,19 +107,8 @@ describe('AdminStatusesScreen, chargement', () => {
     expect(tab(t.tabs.ARCHIVED)).toBeTruthy();
     expect(screen.getByRole('region', { name: t.cards.DRAFT })).toBeTruthy();
     expect(screen.getByText('borrow en français')).toBeTruthy();
-    expect(screen.queryByRole('region', { name: t.log.title })).toBeNull();
     expect(screen.queryByLabelText(t.import.label)).toBeNull();
     expect(lastCall()).toEqual({ state: 'DRAFT', q: '', page: 1 });
-  });
-
-  it('range le journal dans son onglet', async () => {
-    await open();
-    goToTab(t.tabs.log);
-    const log = screen.getByRole('region', { name: t.log.title });
-    expect(within(log).getByText(`${t.log.import} · Awa`)).toBeTruthy();
-    expect(within(log).getByText(`${t.log.state} · ${t.log.unknown}`)).toBeTruthy();
-    expect(within(log).getByText(`${t.log.generate} · Awa`)).toBeTruthy();
-    expect(screen.queryByText('« borrow »')).toBeNull();
   });
 
   it('donne le contact, le niveau et les vues (pas de vues sur un brouillon)', async () => {
@@ -163,11 +128,8 @@ describe('AdminStatusesScreen, chargement', () => {
 
   it('dit quand rien ne correspond', async () => {
     api.fetchAdminStatuses.mockResolvedValue(page([]));
-    api.fetchAdminLog.mockResolvedValue([]);
     render(<AdminStatusesScreen />);
     expect(await screen.findByText(t.empty)).toBeTruthy();
-    goToTab(t.tabs.log);
-    expect(screen.getByText(t.log.empty)).toBeTruthy();
   });
 });
 

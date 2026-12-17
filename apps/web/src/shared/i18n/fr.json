@@ -850,7 +850,7 @@
     "title": "Banque de statuts",
     "profileRow": {
       "title": "Administration",
-      "hint": "Banque de statuts, import et journal"
+      "hint": "Banque de statuts et import"
     },
     "forbidden": "Cette page est réservée à l'équipe.",
     "error": "La banque ne se charge pas pour le moment. Réessaie dans un instant.",
@@ -858,8 +858,7 @@
       "DRAFT": "À relire",
       "APPROVED": "Publiés",
       "ARCHIVED": "Archivés",
-      "add": "Ajouter",
-      "log": "Journal"
+      "add": "Ajouter"
     },
     "filtersLabel": "Rubriques des statuts",
     "searchLabel": "Chercher dans les textes",
@@ -879,14 +878,6 @@
       "done": "{added} ajoutées sur {read} lues.",
       "error": "L'import a échoué.",
       "drop": "Déposez votre fichier CSV ici"
-    },
-    "log": {
-      "title": "Journal",
-      "empty": "Aucune action pour le moment.",
-      "import": "Import",
-      "state": "Changement d'état",
-      "generate": "Génération IA",
-      "unknown": "Compte supprimé"
     },
     "announcements": {
       "title": "Annonces",
@@ -1179,11 +1170,13 @@
     "subtitle": "Administration",
     "groups": {
       "pilot": "Pilotage",
-      "content": "Contenus"
+      "content": "Contenus",
+      "manage": "Gestion"
     },
     "nav": {
       "home": "Tableau de bord",
       "stats": "Statistiques",
+      "journal": "Journal",
       "statuses": "Statuts",
       "announcements": "Annonces"
     },
@@ -1210,6 +1203,25 @@
     "denied": "Réservé à l'équipe.",
     "viewApp": "Voir l’application",
     "backToApp": "Retour à l'appli",
+    "journal": {
+      "title": "Journal",
+      "filtersLabel": "Filtrer par type d’action",
+      "all": "Tout",
+      "empty": "Aucune action pour le moment.",
+      "more": "Voir plus",
+      "by": "par",
+      "unknown": "compte supprimé",
+      "error": "Le journal ne s’est pas chargé.",
+      "actions": {
+        "import": "Statuts importés",
+        "state": "Statuts",
+        "generate": "Génération IA",
+        "announcement": "Annonces",
+        "account": "Comptes",
+        "contact": "Contacts",
+        "security": "Sécurité"
+      }
+    },
     "stats": {
       "activity": "Activité",
       "learning": "Apprentissage",
