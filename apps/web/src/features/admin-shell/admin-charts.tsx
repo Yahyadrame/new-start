@@ -29,7 +29,15 @@ export const levelRows = (levels: Record<string, number>) =>
   );
 
 /** Des barres horizontales en pourcentages. */
-export function Bars({ label, rows }: { label: string; rows: [string, number][] }) {
+export function Bars({
+  label,
+  rows,
+  unit = ' %',
+}: {
+  label: string;
+  rows: [string, number][];
+  unit?: string | undefined;
+}) {
   // Comme sur la maquette, la plus grande valeur remplit la ligne.
   const max = Math.max(1, ...rows.map(([, share]) => share));
   return (
@@ -43,10 +51,85 @@ export function Bars({ label, rows }: { label: string; rows: [string, number][] 
               style={{ width: `${(share / max) * 100}%` }}
             />
           </span>
-          <span className="text-right font-semibold">{share} %</span>
+          <span className="text-right font-semibold">
+            {share}
+            {unit}
+          </span>
         </li>
       ))}
     </ul>
+  );
+}
+
+/** Une courbe jour par jour, doublée d'un tableau pour les lecteurs d'écran. */
+export function Curve({
+  title,
+  chip,
+  unit,
+  values,
+  className = '',
+}: {
+  title: string;
+  chip?: string;
+  unit: string;
+  values: [day: string, value: number][];
+  className?: string;
+}) {
+  const points = values.map(([day, value]) => ({ day: dayLabel(day), value }));
+  return (
+    <section className={`${card} ${className}`}>
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <h2 className="font-display font-semibold">{title}</h2>
+        {chip && <span className="rounded-full bg-surface-2 px-2.5 py-0.5 text-xs">{chip}</span>}
+      </div>
+      <AreaChart
+        responsive
+        data={points}
+        title={title}
+        className="h-52 w-full"
+        margin={{ top: 4, right: 8 }}
+      >
+        <CartesianGrid vertical={false} stroke="var(--color-line)" />
+        <XAxis dataKey="day" interval={1} tick={axis} tickLine={false} axisLine={false} />
+        <YAxis width={32} allowDecimals={false} tick={axis} tickLine={false} axisLine={false} />
+        <Tooltip
+          contentStyle={{
+            background: 'var(--color-bg)',
+            border: '1px solid var(--color-line)',
+            borderRadius: 8,
+            fontSize: 12,
+          }}
+        />
+        <Area
+          dataKey="value"
+          name={unit}
+          stroke="var(--color-viz)"
+          strokeWidth={2}
+          fill="var(--color-viz)"
+          fillOpacity={0.12}
+          dot={{ r: 3, fill: 'var(--color-viz)' }}
+        />
+      </AreaChart>
+      <details className="mt-2">
+        <summary className="cursor-pointer py-3.5 text-xs text-text-muted">{t.asTable}</summary>
+        <table className="w-full text-left text-sm">
+          <thead className="text-text-muted">
+            <tr>
+              <th className="py-1 font-medium">{t.day}</th>
+              <th className="py-1 font-medium">{unit}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {points.map(({ day, value }) => (
+              <tr key={day} className="border-t border-line">
+                <td className="py-1">{day}</td>
+                <td className="py-1">{value}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </details>
+    </section>
   );
 }
 
@@ -58,63 +141,16 @@ export function AdminCharts({
   days: AdminStatsDay[];
   levels: Record<string, number>;
 }) {
-  const points = days.map(({ day, active }) => ({ day: dayLabel(day), active }));
   const shares = levelRows(levels);
   return (
     <div className="grid gap-3.5 xl:grid-cols-3">
-      <section className={`${card} xl:col-span-2`}>
-        <div className="mb-3 flex items-center justify-between gap-2">
-          <h2 className="font-display font-semibold">{t.activePeople}</h2>
-          <span className="rounded-full bg-surface-2 px-2.5 py-0.5 text-xs">{t.fortnight}</span>
-        </div>
-        <AreaChart
-          responsive
-          data={points}
-          title={t.activePeople}
-          className="h-52 w-full"
-          margin={{ top: 4, right: 8 }}
-        >
-          <CartesianGrid vertical={false} stroke="var(--color-line)" />
-          <XAxis dataKey="day" interval={1} tick={axis} tickLine={false} axisLine={false} />
-          <YAxis width={32} allowDecimals={false} tick={axis} tickLine={false} axisLine={false} />
-          <Tooltip
-            contentStyle={{
-              background: 'var(--color-bg)',
-              border: '1px solid var(--color-line)',
-              borderRadius: 8,
-              fontSize: 12,
-            }}
-          />
-          <Area
-            dataKey="active"
-            name={t.actives}
-            stroke="var(--color-viz)"
-            strokeWidth={2}
-            fill="var(--color-viz)"
-            fillOpacity={0.12}
-            dot={{ r: 3, fill: 'var(--color-viz)' }}
-          />
-        </AreaChart>
-        <details className="mt-2">
-          <summary className="cursor-pointer py-3.5 text-xs text-text-muted">{t.asTable}</summary>
-          <table className="w-full text-left text-sm">
-            <thead className="text-text-muted">
-              <tr>
-                <th className="py-1 font-medium">{t.day}</th>
-                <th className="py-1 font-medium">{t.actives}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {points.map(({ day, active }) => (
-                <tr key={day} className="border-t border-line">
-                  <td className="py-1">{day}</td>
-                  <td className="py-1">{active}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </details>
-      </section>
+      <Curve
+        title={t.activePeople}
+        chip={t.fortnight}
+        unit={t.actives}
+        values={days.map(({ day, active }) => [day, active])}
+        className="xl:col-span-2"
+      />
       <section className={card}>
         <h2 className="mb-3 font-display font-semibold">{t.levels}</h2>
         <Bars label={t.levels} rows={shares} />
