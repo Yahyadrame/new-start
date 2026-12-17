@@ -11,6 +11,8 @@ import {
   type AdminStatsStore,
 } from './application/admin-stats.js';
 import { PrismaAdminStatsStore } from './infrastructure/prisma-admin-stats.store.js';
+import { AdminJournal } from '../../shared/journal/admin-journal.js';
+import { AdminLogController } from './interface/admin-log.controller.js';
 import { AdminStatsController } from './interface/admin-stats.controller.js';
 import { AI } from '../../shared/ai/ai.module.js';
 import { StatusGenerator } from './application/status-generator.js';
@@ -18,8 +20,9 @@ import { PrismaAdminStatusesStore } from './infrastructure/prisma-admin-statuses
 import { AdminStatusesController } from './interface/admin-statuses.controller.js';
 
 @Module({
-  controllers: [AdminStatusesController, AdminStatsController],
+  controllers: [AdminStatusesController, AdminStatsController, AdminLogController],
   providers: [
+    AdminJournal,
     { provide: ADMIN_STATS_STORE, useClass: PrismaAdminStatsStore },
     {
       provide: AdminStatsService,

@@ -59,14 +59,20 @@ describe('PrismaAnnouncementsStore', () => {
     expect(await store.update('x', { title: 'T', body: 'B' })).toBe(false);
   });
 
-  it('remove : vrai seulement si une ligne a été supprimée', async () => {
+  it('remove : rend le titre seulement si une ligne a été supprimée', async () => {
+    const findUnique = vi
+      .fn()
+      .mockResolvedValueOnce({ title: 'Titre' })
+      .mockResolvedValueOnce({ title: 'Titre' })
+      .mockResolvedValueOnce(null);
     const deleteMany = vi
       .fn()
       .mockResolvedValueOnce({ count: 1 })
       .mockResolvedValueOnce({ count: 0 });
-    const store = make({ deleteMany });
-    expect(await store.remove('a')).toBe(true);
-    expect(await store.remove('b')).toBe(false);
+    const store = make({ findUnique, deleteMany });
+    expect(await store.remove('a')).toBe('Titre');
+    expect(await store.remove('b')).toBeNull();
+    expect(await store.remove('c')).toBeNull();
   });
 
   it('readSince : la dernière lecture, sinon la création du compte', async () => {

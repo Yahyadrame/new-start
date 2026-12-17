@@ -52,8 +52,10 @@ export class PrismaAnnouncementsStore implements AnnouncementsStore {
   }
 
   async remove(id: string) {
+    const row = await this.db.announcement.findUnique({ where: { id }, select: { title: true } });
+    if (!row) return null;
     const { count } = await this.db.announcement.deleteMany({ where: { id } });
-    return count > 0;
+    return count > 0 ? row.title : null;
   }
 
   async readSince(userId: string) {
