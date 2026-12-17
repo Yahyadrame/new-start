@@ -28,6 +28,20 @@ export class AnnouncementsController {
     return this.announcements.active();
   }
 
+  @Get('banner')
+  banner() {
+    return this.announcements.banner();
+  }
+
+  @Post(':id/view')
+  @HttpCode(204)
+  async view(
+    @CurrentUserId() userId: string,
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<void> {
+    await this.announcements.view(userId, id);
+  }
+
   @Get('feed')
   feed(@CurrentUserId() userId: string) {
     return this.announcements.feed(userId);

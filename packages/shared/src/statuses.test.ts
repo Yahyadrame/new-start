@@ -122,3 +122,24 @@ describe('adminStatusGenerate', () => {
     expect(adminStatusGenerate.safeParse({ ...ok, count: 0 }).success).toBe(false);
   });
 });
+
+describe('announcementInput : canaux et bouton', () => {
+  const base = { title: 'T', body: 'B' };
+  it('accepte des canaux connus et un bouton vers une page de l’appli', () => {
+    const parsed = announcementInput.parse({
+      ...base,
+      channels: ['banner'],
+      button: { label: 'Jouer', path: '/games?x=1' },
+    });
+    expect(parsed.channels).toEqual(['banner']);
+  });
+  it('refuse un canal inconnu, aucun canal, et un bouton vers l’extérieur', () => {
+    expect(announcementInput.safeParse({ ...base, channels: ['sms'] }).success).toBe(false);
+    expect(announcementInput.safeParse({ ...base, channels: [] }).success).toBe(false);
+    for (const path of ['https://x.sn', '//x.sn', 'games', 'javascript:alert(1)']) {
+      expect(announcementInput.safeParse({ ...base, button: { label: 'Go', path } }).success).toBe(
+        false,
+      );
+    }
+  });
+});
