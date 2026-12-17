@@ -94,3 +94,16 @@ it('retire la double authentification avec un code', async () => {
   await vi.waitFor(() => expect(onChange).toHaveBeenCalled());
   expect(calls[0]?.url).toBe('/api/admin/security/disable');
 });
+
+it('rend « session » sans appeler l’API quand la session a disparu', async () => {
+  const { postAdmin } = await import('./stats-api');
+  const session = await import('../../shared/auth/session');
+  vi.spyOn(session, 'ensureSession').mockResolvedValueOnce(null);
+  const fetchMock = vi.fn();
+  vi.stubGlobal('fetch', fetchMock);
+  expect(await postAdmin('security/verify', { code: '123456' })).toEqual({
+    data: null,
+    error: 'session',
+  });
+  expect(fetchMock).not.toHaveBeenCalled();
+});
