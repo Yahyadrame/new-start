@@ -1178,6 +1178,7 @@
       "home": "Tableau de bord",
       "stats": "Statistiques",
       "users": "Inscrits",
+      "agents": "Contacts IA",
       "journal": "Journal",
       "settings": "Réglages",
       "statuses": "Statuts",
@@ -1231,6 +1232,24 @@
       "tabsLabel": "Réglages",
       "security": "Sécurité",
       "display": "Affichage"
+    },
+    "agents": {
+      "title": "Contacts IA",
+      "contacts": "Contacts",
+      "active": "Actifs",
+      "conversations": "Conversations",
+      "name": "Contact",
+      "category": "Catégorie",
+      "level": "Niveau",
+      "share": "Part des conversations",
+      "enabled": "Actif",
+      "enable": "Activer",
+      "disable": "Désactiver",
+      "premium": "Premium",
+      "topics": "Thèmes",
+      "adult": "18 ans et plus",
+      "changeFailed": "{name} n’a pas pu être modifié.",
+      "error": "Les contacts ne se sont pas chargés."
     },
     "users": {
       "title": "Inscrits",

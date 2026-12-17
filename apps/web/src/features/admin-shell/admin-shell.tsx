@@ -12,6 +12,7 @@ import {
   Newspaper,
   PanelLeft,
   Plus,
+  Bot,
   Search,
   Settings,
   Users,
@@ -46,6 +47,7 @@ const NAV: { group: string; items: NavItem[] }[] = [
   {
     group: t.groups.content,
     items: [
+      { href: '/admin/agents', label: t.nav.agents, Icon: Bot },
       { href: '/admin/statuses', label: t.nav.statuses, Icon: Newspaper },
       { href: '/admin/announcements', label: t.nav.announcements, Icon: Megaphone },
     ],

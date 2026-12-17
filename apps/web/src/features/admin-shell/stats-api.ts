@@ -25,14 +25,15 @@ export async function getAdmin<T>(path: string): Promise<T> {
 }
 
 /** Un envoi à l'API d'administration. Rend le code d'erreur de l'API, ou null si tout va bien. */
-export async function postAdmin<T = null>(
+export async function sendAdmin<T = null>(
+  method: 'POST' | 'PATCH',
   path: string,
   body?: object,
 ): Promise<{ data: T; error: null } | { data: null; error: string }> {
   const session = await ensureSession();
   if (!session) return { data: null, error: 'session' };
   const res = await fetch(`/api/admin/${path}`, {
-    method: 'POST',
+    method,
     headers: {
       authorization: `Bearer ${session.accessToken}`,
       ...(body ? { 'content-type': 'application/json' } : {}),
@@ -45,6 +46,9 @@ export async function postAdmin<T = null>(
     ? { data: json as T, error: null }
     : { data: null, error: json?.code ?? `http ${res.status}` };
 }
+
+export const postAdmin = <T = null>(path: string, body?: object) =>
+  sendAdmin<T>('POST', path, body);
 
 /** Les chiffres : `GET /admin/stats/…`. */
 export const getStats = <T>(path: string) => getAdmin<T>(`stats/${path}`);

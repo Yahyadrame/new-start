@@ -142,6 +142,26 @@ export async function signedIn(page: Page, role: 'USER' | 'ADMIN' = 'USER') {
       }),
     ),
   );
+  await page.route('**/api/admin/agents', (r) =>
+    r.fulfill(
+      json({
+        agents: [
+          {
+            slug: 'jade',
+            name: 'Jade',
+            initials: 'JA',
+            category: 'Quotidien',
+            level: 'B1',
+            isActive: true,
+            isPremium: false,
+            conversations: 30,
+          },
+        ],
+        topics: [{ slug: 'love', nameFr: 'Amour', adultOnly: true, agents: 8 }],
+        totalConversations: 40,
+      }),
+    ),
+  );
   await page.route('**/api/admin/users?*', (r) =>
     r.fulfill(
       json({
