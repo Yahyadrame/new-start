@@ -45,6 +45,13 @@ import {
 } from './application/admin-ai-usage.js';
 import { PrismaAdminAiUsageStore } from './infrastructure/prisma-admin-ai-usage.store.js';
 import { AdminAiUsageController } from './interface/admin-ai-usage.controller.js';
+import {
+  ADMIN_PLANS_STORE,
+  AdminPlansService,
+  type AdminPlansStore,
+} from './application/admin-plans.js';
+import { PrismaAdminPlansStore } from './infrastructure/prisma-admin-plans.store.js';
+import { AdminPlansController } from './interface/admin-plans.controller.js';
 import { AdminSecurityController } from './interface/admin-security.controller.js';
 import { AdminLogController } from './interface/admin-log.controller.js';
 import { AdminStatsController } from './interface/admin-stats.controller.js';
@@ -63,8 +70,15 @@ import { AdminStatusesController } from './interface/admin-statuses.controller.j
     AdminAgentsController,
     AdminContentController,
     AdminAiUsageController,
+    AdminPlansController,
   ],
   providers: [
+    { provide: ADMIN_PLANS_STORE, useClass: PrismaAdminPlansStore },
+    {
+      provide: AdminPlansService,
+      inject: [ADMIN_PLANS_STORE],
+      useFactory: (store: AdminPlansStore) => new AdminPlansService(store),
+    },
     { provide: ADMIN_AI_USAGE_STORE, useClass: PrismaAdminAiUsageStore },
     {
       provide: ADMIN_AI_USAGE_CONFIG,

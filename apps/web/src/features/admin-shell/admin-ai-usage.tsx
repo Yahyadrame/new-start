@@ -75,7 +75,13 @@ export function AdminAiUsageCard() {
         {data.providers.length === 0 ? (
           <p className="text-text-muted">{t.none}</p>
         ) : (
-          <div className="overflow-x-auto">
+          <div
+            className="overflow-x-auto"
+            role="region"
+            aria-label={t.providers}
+            // Un tableau qui défile doit se parcourir au clavier.
+            tabIndex={0}
+          >
             <table className="w-full text-left text-sm whitespace-nowrap">
               <caption className="sr-only">{t.providers}</caption>
               <thead className="text-text-muted">

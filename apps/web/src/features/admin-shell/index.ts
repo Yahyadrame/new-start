@@ -4,5 +4,6 @@ export { AdminStats } from './admin-stats';
 export { AdminLog } from './admin-log';
 export { AdminSettings } from './admin-settings';
 export { AdminAgents } from './admin-agents';
+export { AdminRevenue } from './admin-revenue';
 export { AdminContent } from './admin-content';
 export { AdminUsers } from './admin-users';
