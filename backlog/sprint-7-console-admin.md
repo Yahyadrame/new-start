@@ -17,7 +17,7 @@ Ordre : A, puis B et D (en parallèle possible), puis C, E, F. 28 PR.
 - PR2 : écran Journal.
 
 ### NS-703 Double authentification (L)
-- [ ] Sans code valide, toute route admin répond 403 ; 5 essais au plus ; réinitialisation par commande.
+- [x] Sans code valide, toute route admin répond 403 ; 5 essais au plus ; réinitialisation par commande. (Fait : #524, #525 et cette PR. Facultative par défaut, `ADMIN_2FA_REQUIRED=true` l'exige de tous ; clé affichée à saisir, sans QR code.)
 - PR1 : codes TOTP et chiffrement du secret.
 - PR2 : routes, session et garde.
 - PR3 : écrans et commande de réinitialisation.

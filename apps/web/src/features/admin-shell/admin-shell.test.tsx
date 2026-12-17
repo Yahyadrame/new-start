@@ -166,4 +166,17 @@ describe('AdminShell', () => {
     fireEvent.click(await screen.findByRole('button', { name: t.create }));
     expect(await screen.findByRole('dialog')).toBeTruthy();
   });
+
+  it('demande le code à un admin réglé qui ne l’a pas encore donné', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({ role: 'ADMIN', enabled: true, verified: false }),
+      }),
+    );
+    render(<AdminShell>contenu</AdminShell>);
+    expect(await screen.findByLabelText(t.security.codeLabel)).toBeTruthy();
+    expect(screen.queryByText('contenu')).toBeNull();
+  });
 });

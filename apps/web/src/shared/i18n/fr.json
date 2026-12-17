@@ -1177,6 +1177,7 @@
       "home": "Tableau de bord",
       "stats": "Statistiques",
       "journal": "Journal",
+      "settings": "Réglages",
       "statuses": "Statuts",
       "announcements": "Annonces"
     },
@@ -1203,6 +1204,32 @@
     "denied": "Réservé à l'équipe.",
     "viewApp": "Voir l’application",
     "backToApp": "Retour à l'appli",
+    "security": {
+      "title": "Double authentification",
+      "intro": "Un code à 6 chiffres, donné par une application d’authentification, protège l’accès à la console.",
+      "activate": "Activer",
+      "keyIntro": "Dans votre application d’authentification, ajoutez un compte avec cette clé :",
+      "openApp": "Ouvrir dans l’application",
+      "firstCode": "Code affiché dans l’application",
+      "confirm": "Confirmer",
+      "on": "Elle est active : un code est demandé à chaque connexion.",
+      "remove": "Retirer",
+      "codeLabel": "Code à 6 chiffres",
+      "verify": "Valider",
+      "gateTitle": "Entrez votre code",
+      "errors": {
+        "TWO_FACTOR_INVALID": "Ce code n’est pas bon.",
+        "TWO_FACTOR_LOCKED": "Trop d’essais. Réessayez dans quelques minutes.",
+        "TWO_FACTOR_UNAVAILABLE": "La double authentification n’est pas configurée sur le serveur.",
+        "TWO_FACTOR_ALREADY": "Elle est déjà active.",
+        "other": "Le code n’a pas pu être vérifié. Réessayez."
+      }
+    },
+    "settings": {
+      "tabsLabel": "Réglages",
+      "security": "Sécurité",
+      "display": "Affichage"
+    },
     "journal": {
       "title": "Journal",
       "filtersLabel": "Filtrer par type d’action",
