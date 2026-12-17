@@ -25,3 +25,4 @@ export * from './stats.js';
 export * from './admin-log.js';
 export * from './admin-security.js';
 export * from './admin-users.js';
+export * from './admin-agents.js';

@@ -19,6 +19,13 @@ import {
 } from './application/admin-users.js';
 import { PrismaAdminUsersStore } from './infrastructure/prisma-admin-users.store.js';
 import { AdminUsersController } from './interface/admin-users.controller.js';
+import {
+  ADMIN_AGENTS_STORE,
+  AdminAgentsService,
+  type AdminAgentsStore,
+} from './application/admin-agents.js';
+import { PrismaAdminAgentsStore } from './infrastructure/prisma-admin-agents.store.js';
+import { AdminAgentsController } from './interface/admin-agents.controller.js';
 import { AdminSecurityController } from './interface/admin-security.controller.js';
 import { AdminLogController } from './interface/admin-log.controller.js';
 import { AdminStatsController } from './interface/admin-stats.controller.js';
@@ -34,8 +41,16 @@ import { AdminStatusesController } from './interface/admin-statuses.controller.j
     AdminLogController,
     AdminSecurityController,
     AdminUsersController,
+    AdminAgentsController,
   ],
   providers: [
+    { provide: ADMIN_AGENTS_STORE, useClass: PrismaAdminAgentsStore },
+    {
+      provide: AdminAgentsService,
+      inject: [ADMIN_AGENTS_STORE, AdminJournal],
+      useFactory: (store: AdminAgentsStore, journal: AdminJournal) =>
+        new AdminAgentsService(store, journal),
+    },
     { provide: ADMIN_USERS_STORE, useClass: PrismaAdminUsersStore },
     {
       provide: AdminUsersService,
