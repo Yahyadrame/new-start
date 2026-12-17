@@ -11,7 +11,7 @@ Ordre : NS-801, puis NS-802 et NS-803, puis NS-804 et NS-805, puis NS-806, NS-80
 
 ## NS-802 Juste ou raté vivant dans les jeux (M)
 - [x] Verdict animé (la bonne réponse rebondit, la mauvaise secoue doucement), son court qui respecte le son coupé et mot de Kiki en anglais (« Nice! », « Almost! », « 3 in a row! »), dans les 4 jeux à choix. (PR1)
-- [ ] Jauge de la série de bonnes réponses et écran de fin (avec NS-808). Le texte « Raté » devient « Presque » seulement si le porteur le confirme.
+- [ ] Jauge de la série de bonnes réponses et écran de fin (avec NS-808). « Raté » est devenu « Presque » (PR1).
 
 ## NS-803 Personnage qui parle (M)
 - [ ] Composant `TalkingCharacter` : bouche à deux nombres, clignement, sourcils, humeurs (écoute, content, rire, oups, réflexion).

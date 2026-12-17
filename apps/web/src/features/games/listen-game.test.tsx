@@ -55,7 +55,7 @@ describe('ListenGame', () => {
     );
     expect(screen.queryByText('I was chilling yesterday.')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'b' }));
-    expect(screen.getByRole('status').textContent).toContain('Raté. chilling.');
+    expect(screen.getByRole('status').textContent).toContain('Presque. chilling.');
     expect(screen.getByText('I was chilling yesterday.')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Voir mon score' }));
     expect(onFinish).toHaveBeenCalledWith({ correct: 0, missedIds: [1] });

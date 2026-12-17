@@ -32,7 +32,7 @@ describe('Verdict', () => {
   it('secoue doucement quand c’est raté', () => {
     const { container } = render(
       <Verdict correct={false} streak={0}>
-        Raté.
+        Presque.
       </Verdict>,
     );
     expect(container.firstElementChild?.className).toBe('verdict-shake');
