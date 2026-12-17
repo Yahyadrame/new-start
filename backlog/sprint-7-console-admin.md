@@ -70,7 +70,7 @@ Ordre : A, puis B et D (en parallèle possible), puis C, E, F. 28 PR.
 ## E. Contenus (après NS-701)
 
 ### NS-711 Contacts IA (S)
-- [ ] Liste, statistiques, activation ; le seed ne réécrit plus l'activation.
+- [x] Liste, statistiques, activation ; le seed ne réécrit plus l'activation.
 - Une PR.
 
 ### NS-712 Mots, expressions et série en lecture (S)
