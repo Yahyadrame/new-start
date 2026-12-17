@@ -1,3 +1,5 @@
+import { z } from 'zod';
+
 /** Les limites d'usage telles que le serveur les applique (lecture seule). */
 export type AdminLimits = {
   messagesPerDay: number;
@@ -14,3 +16,8 @@ export type AdminAdminItem = {
   contact: string | null;
   twoFactorEnabled: boolean;
 };
+
+/** `PUT /admin/settings/maintenance` : allume ou éteint la pause pour les élèves. */
+export const adminMaintenanceBody = z.object({ enabled: z.boolean() });
+
+export type AdminMaintenance = { enabled: boolean };
