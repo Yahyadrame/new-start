@@ -351,3 +351,7 @@ Choix du porteur du projet :
 ## 2026-12-16 — Arrivée de l'administrateur (NS-714)
 
 Choix du porteur du projet : un compte administrateur arrive directement sur `/admin`, à la connexion comme à l'ouverture de l'appli, et garde un bouton « Voir l'application ». Deux comptes restent conseillés (un pour gérer, un pour utiliser l'appli).
+
+## 2026-12-17 : nuit en autonomie sur la console d'administration
+
+- Le porteur autorise, pour la console, les commits, les envois, les PR et les fusions quand la CI est verte, sans le consulter. Restent exclus : pousser sur `main` sans PR, dépenser, créer un compte, poser un secret.
