@@ -2,8 +2,8 @@ import type { ExecutionContext } from '@nestjs/common';
 import { describe, expect, it, vi } from 'vitest';
 import { AdminGuard, SkipTwoFactor } from './admin.guard.js';
 
-const Plain = {};
-const Open = {};
+const Plain = () => undefined;
+const Open = () => undefined;
 SkipTwoFactor()(Open);
 const ctx = (userId?: string, host: object = Plain) =>
   ({
