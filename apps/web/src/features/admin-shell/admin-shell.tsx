@@ -283,11 +283,13 @@ export function AdminShell({ children }: { children: ReactNode }) {
     void (async () => {
       const session = await ensureSession();
       if (!session) return router.replace('/');
-      const next = await loadAccess(session.accessToken);
+      const [next, status] = await Promise.all([
+        loadAccess(session.accessToken),
+        loadSecurity(session.accessToken),
+      ]);
       // Sans cela, « Voir l'application » renverrait aussitôt ici.
       if (next === 'admin') rememberAppVisit(session.user.id);
       if (next !== 'admin') return setAccess(next);
-      const status = await loadSecurity(session.accessToken);
       setSecurity(status);
       setAccess(next);
       if (!needsTwoFactor(status)) setDrafts(await loadDrafts(session.accessToken));
