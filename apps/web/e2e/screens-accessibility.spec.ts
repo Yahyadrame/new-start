@@ -20,6 +20,7 @@ for (const [path, heading] of [
   ['/statuses', 'Statuts'],
   ['/admin', 'Tableau de bord'],
   ['/admin/stats', 'Statistiques'],
+  ['/admin/log', 'Journal'],
   ['/admin/statuses', 'Statuts'],
   ['/admin/announcements', 'Annonces'],
   ['/explore', 'Explorer'],

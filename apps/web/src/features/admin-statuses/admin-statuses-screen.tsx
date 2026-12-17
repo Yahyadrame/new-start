@@ -1,11 +1,6 @@
 'use client';
 
-import {
-  ADMIN_PAGE_SIZE,
-  type AdminLogItem,
-  type AdminStatusesPage,
-  type StatusState,
-} from '@newstart/shared';
+import { ADMIN_PAGE_SIZE, type AdminStatusesPage, type StatusState } from '@newstart/shared';
 import {
   Avatar,
   AvatarFallback,
@@ -33,7 +28,6 @@ import fr from '../../shared/i18n/fr.json';
 import { AdminGenerate } from './admin-generate';
 import {
   AdminStatusesError,
-  fetchAdminLog,
   fetchAdminStatuses,
   importStatuses,
   setStatusItemState,
@@ -44,7 +38,7 @@ const t = fr.adminStatuses;
 
 /** Un onglet par état de la banque, dans l'ordre du travail à faire, puis l'ajout et le journal. */
 const LISTS = ['DRAFT', 'APPROVED', 'ARCHIVED'] as const satisfies readonly StatusState[];
-type Tab = StatusState | 'add' | 'log';
+type Tab = StatusState | 'add';
 
 /** Les boutons d'une ligne selon l'état. « Écarter » permet de refuser un brouillon. */
 const ACTIONS: Record<StatusState, { to: StatusState; label: string; ghost?: boolean }[]> = {
@@ -66,9 +60,6 @@ const btn = 'rounded-[10px] px-3.5';
 /** Initiales du contact ; « NS » quand l'entrée vaut pour tous. */
 const initials = (name: string | null) => (name ?? 'New Start').slice(0, name ? 2 : 1);
 
-const when = (iso: string) =>
-  new Date(iso).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' });
-
 type Notice = { ok: boolean; text: string };
 
 /** Gestion de la banque de statuts, en onglets : listes par état, ajout, journal. Réservée à l'équipe. */
@@ -84,7 +75,6 @@ export function AdminStatusesScreen() {
   const [page, setPage] = useState(1);
   const [reload, setReload] = useState(0);
   const [data, setData] = useState<AdminStatusesPage | null>(null);
-  const [log, setLog] = useState<AdminLogItem[] | null>(null);
   const [error, setError] = useState<'forbidden' | 'load' | null>(null);
   const [notice, setNotice] = useState<Notice | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
@@ -94,12 +84,7 @@ export function AdminStatusesScreen() {
       const session = await ensureSession();
       if (!session) return router.replace('/');
       try {
-        const [list, entries] = await Promise.all([
-          fetchAdminStatuses(session.accessToken, { state: filter, q, page }),
-          fetchAdminLog(session.accessToken),
-        ]);
-        setData(list);
-        setLog(entries);
+        setData(await fetchAdminStatuses(session.accessToken, { state: filter, q, page }));
         setError(null);
       } catch (e) {
         setError(e instanceof AdminStatusesError && e.status === 403 ? 'forbidden' : 'load');
@@ -107,7 +92,7 @@ export function AdminStatusesScreen() {
     })();
   }, [router, filter, q, page, reload]);
 
-  /** Lance une action avec le jeton, puis recharge la liste et le journal. */
+  /** Lance une action avec le jeton, puis recharge la liste. */
   async function act(run: (token: string) => Promise<unknown>) {
     setNotice(null);
     const session = await ensureSession();
@@ -126,8 +111,8 @@ export function AdminStatusesScreen() {
   const changeTab = (next: string) => {
     setTab(next as Tab);
     setNotice(null);
-    // « Ajouter » et « Journal » gardent la dernière liste chargée.
-    if (next === 'add' || next === 'log') return;
+    // « Ajouter » garde la dernière liste chargée.
+    if (next === 'add') return;
     setFilter(next as StatusState);
     setPage(1);
   };
@@ -206,9 +191,6 @@ export function AdminStatusesScreen() {
             <TabsTrigger value="add" className={tabClass}>
               {t.tabs.add}
             </TabsTrigger>
-            <TabsTrigger value="log" className={tabClass}>
-              {t.tabs.log}
-            </TabsTrigger>
           </TabsList>
 
           <TabsContent value={tab} className="flex flex-col gap-5">
@@ -248,28 +230,7 @@ export function AdminStatusesScreen() {
                 <AdminGenerate onDone={() => setReload((n) => n + 1)} />
               </div>
             )}
-            {tab === 'log' && (
-              <section aria-labelledby="admin-log" className="flex flex-col gap-2">
-                <h2 id="admin-log" className="text-base font-semibold">
-                  {t.log.title}
-                </h2>
-                {log?.length === 0 && <p className="text-sm text-text-muted">{t.log.empty}</p>}
-                <ol className="flex flex-col gap-2">
-                  {log?.map((l) => (
-                    <li key={l.id} className="rounded-2xl bg-surface-1 p-3 text-sm">
-                      <p className="font-medium">
-                        {t.log[l.action]} · {l.admin ?? t.log.unknown}
-                      </p>
-                      <p className="text-text-muted">{l.detail}</p>
-                      <time dateTime={l.createdAt} className="text-xs text-text-muted">
-                        {when(l.createdAt)}
-                      </time>
-                    </li>
-                  ))}
-                </ol>
-              </section>
-            )}
-            {tab !== 'add' && tab !== 'log' && (
+            {tab !== 'add' && (
               <section aria-labelledby="admin-list" className={card}>
                 <div className="flex flex-wrap items-center justify-between gap-3 pb-3">
                   <h2 id="admin-list" className="text-base font-semibold">

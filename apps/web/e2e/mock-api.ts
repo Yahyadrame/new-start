@@ -142,6 +142,23 @@ export async function signedIn(page: Page, role: 'USER' | 'ADMIN' = 'USER') {
       }),
     ),
   );
+  await page.route('**/api/admin/log?*', (r) =>
+    r.fulfill(
+      json({
+        items: [
+          {
+            id: 'l1',
+            admin: 'Admin',
+            action: 'announcement',
+            detail: 'Annonce « Bonjour » publiée',
+            target: null,
+            createdAt: '2026-12-17T10:00:00Z',
+          },
+        ],
+        nextCursor: null,
+      }),
+    ),
+  );
   await page.route('**/api/admin/announcements', (r) =>
     r.fulfill(
       json(
