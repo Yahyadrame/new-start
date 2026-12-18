@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useState } from 'react';
 import { useReducedMotion } from '../../shared/motion/motion';
 import { addTicker } from '../../shared/character/ticker';
 import { timeLine, wordAt } from '../../shared/character/visemes';
@@ -45,12 +45,13 @@ export function KaraokeLine({
     <p lang="en" className={className}>
       {words.map((word, i) => (
         // L'ordre des mots ne change jamais pendant une réplique : l'indice sert de clé.
-        <span
-          key={i}
-          className={i === active ? 'rounded-md bg-accent px-1 text-on-accent' : 'px-1'}
-        >
-          {word}
-        </span>
+        <Fragment key={i}>
+          {/* L'espace permet le retour à la ligne ; -mx-1 évite que le texte bouge. */}
+          {i > 0 && ' '}
+          <span className={i === active ? '-mx-1 rounded-md bg-accent px-1 text-on-accent' : ''}>
+            {word}
+          </span>
+        </Fragment>
       ))}
     </p>
   );
