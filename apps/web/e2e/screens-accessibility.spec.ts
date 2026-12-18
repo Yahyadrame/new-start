@@ -29,7 +29,7 @@ for (const [path, heading] of [
   ['/admin/statuses', 'Statuts'],
   ['/admin/announcements', 'Annonces'],
   ['/explore', 'Explorer'],
-  ['/progress', 'Progrès'],
+  ['/progress', "Aujourd'hui"],
   ['/play', 'Jouer'],
   ['/chats/jade', 'Conversation'],
   ['/play?tab=series', 'Série'],

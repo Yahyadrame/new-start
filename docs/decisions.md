@@ -371,3 +371,7 @@ Choix du porteur du projet, sur les recommandations du plan `docs/plan-animation
 ## 2026-12-18 : bouche de Kiki (NS-805)
 
 - Choix du porteur : la bouche suit les sons de chaque mot, répartis dans sa durée relevée par Groq. Les sons viennent du dictionnaire CMU (`cmu-pronouncing-dictionary`, gratuit, dépendance de développement de `packages/ai`, absente de l'appli). Écarté : le volume de la voix, ou les lettres seules.
+
+## 2026-12-18 : écran « Aujourd'hui » (NS-809)
+
+Choix du porteur du projet : l'onglet « Aujourd'hui » remplace « Progrès » dans la barre du bas et contient aussi les progrès.
