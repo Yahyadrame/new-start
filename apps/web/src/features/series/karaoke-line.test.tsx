@@ -47,6 +47,12 @@ describe('KaraokeLine', () => {
     expect(screen.getByText('Can').className).not.toContain('bg-accent');
   });
 
+  it('garde les espaces entre les mots, pour que les longues phrases passent à la ligne', () => {
+    const { container } = render(<KaraokeLine text="Can I get a coffee?" progress={() => 0} />);
+    act(() => tick(1, 0.016));
+    expect(container.textContent).toBe('Can I get a coffee?');
+  });
+
   it("revient au texte simple quand la voix s'arrête, et coupe sa boucle en partant", () => {
     let at = 0.5;
     const { unmount } = render(<KaraokeLine text="one two three" progress={() => at} />);
