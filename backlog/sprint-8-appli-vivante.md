@@ -28,7 +28,7 @@ Ordre : NS-801, puis NS-802 et NS-803, puis NS-804 et NS-805, puis NS-806, NS-80
 
 ## NS-806 Lecteur de série au format vidéo (L)
 - [ ] Lecteur 16:9, décor en trois couches, caméra douce, personnage qui parle et autre qui écoute, sous-titres, vitesse, répéter la réplique, plein écran paysage.
-- PR1 : lecteur et décor du café. PR2 : caméra et plein écran. PR3 : deuxième décor.
+- PR1 : lecteur et décor du café. PR2 : caméra et plein écran. PR3 : deuxième décor (la rue, avec Jade).
 
 ## NS-807 Moment « À toi » (M)
 - [ ] Après la réplique, l'élève répète ; l'écran affiche « J'ai entendu… » et le personnage réagit (rit gentiment, corrige).

@@ -59,4 +59,10 @@ describe('TalkingCharacter', () => {
       render(<TalkingCharacter who="sam" />).container.querySelector('[data-phones]'),
     ).toBeNull();
   });
+
+  it('coiffe Jade d’un chignon, sans casque ni tablier', () => {
+    const { container } = render(<TalkingCharacter who="jade" />);
+    expect(container.querySelector('[data-phones]')).toBeNull();
+    expect(container.querySelector('[data-hairfront] circle')?.getAttribute('cy')).toBe('30');
+  });
 });

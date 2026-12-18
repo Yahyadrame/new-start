@@ -44,7 +44,21 @@ const SAM: typeof C = {
   accent: '#2f4a3b',
 };
 
-const LOOKS = { toi: C, sam: SAM };
+/** Jade, la coloc : chignon et pull vert d'eau. */
+const JADE: typeof C = {
+  skin: '#f0c4a0',
+  skinL: '#ffdcc2',
+  skinD: '#c48f6a',
+  hair: '#3a261c',
+  hairL: '#6a4634',
+  top: '#86b293',
+  topL: '#a8cfb4',
+  iris: '#3b2618',
+  lip: '#c4706a',
+  accent: '#86b293',
+};
+
+const LOOKS = { toi: C, sam: SAM, jade: JADE };
 export type Who = keyof typeof LOOKS;
 
 export function TalkingCharacter({
@@ -65,6 +79,7 @@ export function TalkingCharacter({
 }>) {
   const C = LOOKS[who];
   const sam = who === 'sam';
+  const jade = who === 'jade';
   const id = useId().replaceAll(':', '');
   const svgRef = useRef<SVGSVGElement>(null);
   const live = useRef({ mood, yaw, speech, since: 0 });
@@ -160,7 +175,15 @@ export function TalkingCharacter({
       <g data-body="">
         <path d="M86 146h28v40q-14 8-28 0z" fill={C.skinD} />
         <path d="M18 244c2-44 34-66 82-66s80 22 82 66z" fill={g('top')} />
-        {sam ? (
+        {jade ? (
+          <path
+            d="M70 184q30 20 60 0"
+            fill="none"
+            stroke={C.topL}
+            strokeWidth="9"
+            strokeLinecap="round"
+          />
+        ) : sam ? (
           <>
             <path d="M84 180l16 16 16-16" fill="none" stroke="#c9c6bd" strokeWidth="3" />
             <path d="M66 244v-40q0-10 10-12h48q10 2 10 12v40z" fill={C.accent} />
@@ -188,6 +211,12 @@ export function TalkingCharacter({
         <rect x="148" y="176" width="34" height="34" rx="13" fill={g('skin')} />
       </g>
       <g data-head="">
+        {jade && (
+          <g fill={g('hair')}>
+            <path d="M50 96q-8 48 10 62l14-6-4-50z" />
+            <path d="M150 96q8 48-10 62l-14-6 4-50z" />
+          </g>
+        )}
         <g data-ear="l">
           <ellipse cx="50" cy="108" rx="9" ry="13" fill={g('skin')} />
         </g>
@@ -274,7 +303,12 @@ export function TalkingCharacter({
           </g>
         </g>
         <g data-hairfront="">
-          {sam ? (
+          {jade ? (
+            <g fill={g('hair')}>
+              <circle cx="100" cy="30" r="19" />
+              <path d="M48 104q-6-62 52-64q58 2 52 64q-8-26-30-34q-20 16-62 14q-8 6-12 20z" />
+            </g>
+          ) : sam ? (
             <g fill={g('hair')}>
               <path d="M50 98q-6-58 50-60q56 2 50 56q-4-20-22-28q-26 10-60 2q-12 8-18 30z" />
               <path d="M70 50q24-30 62-8q-20-4-30 10z" />
@@ -288,7 +322,7 @@ export function TalkingCharacter({
             </g>
           )}
         </g>
-        {!sam && (
+        {who === 'toi' && (
           <g data-phones="">
             <path
               d="M46 100q0-70 54-70t54 70"
