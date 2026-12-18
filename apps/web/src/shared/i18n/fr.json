@@ -576,7 +576,9 @@
     "error": "Tes notifications ne se chargent pas pour le moment. Réessaie dans un instant."
   },
   "progress": {
-    "title": "Progrès",
+    "title": "Aujourd'hui",
+    "hello": "Nice to see you!",
+    "mine": "Mes progrès",
     "level": "Niveau",
     "barLabel": "Avancement vers le niveau suivant",
     "toNext": "Encore {n} XP pour passer au niveau {level}.",
@@ -605,6 +607,7 @@
     "series": "Série"
   },
   "series": {
+    "today": "Épisode du jour",
     "list": "Semaine 1",
     "day": "Jour {n}",
     "read": "Lire",
@@ -1019,7 +1022,7 @@
     "chats": "Discussions",
     "statuses": "Statuts",
     "play": "Jouer",
-    "progress": "Progrès",
+    "progress": "Aujourd'hui",
     "profile": "Profil",
     "bell": "Notifications",
     "bellShort": "Notifs",

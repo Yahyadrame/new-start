@@ -4,8 +4,9 @@ import type { ProgressSummary } from '@newstart/shared';
 import { Skeleton } from '@newstart/ui';
 import { Flame, Zap } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { ensureSession } from '../../shared/auth/session';
+import { TalkingCharacter } from '../../shared/character/talking-character';
 import fr from '../../shared/i18n/fr.json';
 import { BottomNav, NotificationsBell } from '../../shared/navigation';
 import { fetchProgress } from './progress-api';
@@ -15,8 +16,8 @@ const t = fr.progress;
 const CARD = 'flex flex-col gap-2 rounded-3xl border border-line bg-surface-1 p-4';
 const LABEL = 'text-xs font-semibold tracking-[0.08em] text-text-muted uppercase';
 
-/** Onglet Progrès : niveau, XP total et avancement vers le niveau suivant. */
-export function ProgressScreen() {
+/** Onglet « Aujourd'hui » : le moment du jour, puis les progrès (NS-809). */
+export function ProgressScreen({ today }: Readonly<{ today?: ReactNode }>) {
   const router = useRouter();
   const [summary, setSummary] = useState<ProgressSummary | null>(null);
   const [error, setError] = useState(false);
@@ -41,6 +42,14 @@ export function ProgressScreen() {
         </h1>
         <NotificationsBell />
       </header>
+      <div className="flex items-center gap-3">
+        <TalkingCharacter mood="wave" className="w-24 shrink-0" />
+        <p lang="en" className="font-display text-xl font-bold">
+          {t.hello}
+        </p>
+      </div>
+      {today}
+      <h2 className={`${LABEL} mt-3`}>{t.mine}</h2>
       {error && <p role="alert">{t.error}</p>}
       {!error && !summary && <Skeleton className="h-40 w-full rounded-3xl" />}
       {summary && (
