@@ -1,8 +1,8 @@
 'use client';
 
 import { Button } from '@newstart/ui';
-import { Trophy } from 'lucide-react';
 import { type ReactNode, useEffect, useState } from 'react';
+import { TalkingCharacter } from '../../shared/character/talking-character';
 import fr from '../../shared/i18n/fr.json';
 import { playEndSound } from './end-sound';
 
@@ -38,6 +38,8 @@ export function GameEnd({
 }>) {
   const [duration] = useState(() => (startedAt === undefined ? null : Date.now() - startedAt));
   useEffect(() => playEndSound(), []);
+  // Kiki fête à partir de 60 % de réussite, et reste fier de l'essai sinon (maquette).
+  const good = total > 0 && score / total >= 0.6;
 
   const stats = [
     xp !== null && { label: t.xpLabel, value: t.xp.replace('{n}', String(xp)) },
@@ -50,7 +52,10 @@ export function GameEnd({
 
   return (
     <section className="flex flex-col items-center gap-4 text-center" aria-live="polite">
-      <Trophy aria-hidden="true" className="end-pop size-20 text-primary" />
+      <TalkingCharacter mood={good ? 'cheer' : 'proud'} className="end-pop w-36" />
+      <p lang="en" className="font-display text-xl font-bold">
+        {good ? fr.games.reaction.great : fr.games.reaction.goodTry}
+      </p>
       <h2 className="font-display text-2xl font-bold">{title}</h2>
       <p>{t.score.replace('{score}', String(score)).replace('{total}', String(total))}</p>
       {children}

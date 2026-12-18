@@ -28,4 +28,14 @@ describe('GameEnd', () => {
     expect(screen.getByText('1:05')).toBeTruthy();
     vi.restoreAllMocks();
   });
+
+  it('fait réagir Kiki selon la réussite', () => {
+    const { rerender, container } = render(
+      <GameEnd score={3} total={5} xp={null} onReplay={vi.fn()} />,
+    );
+    expect(screen.getByText('Great job!')).toBeTruthy();
+    expect(container.querySelector('[data-head]')).toBeTruthy();
+    rerender(<GameEnd score={1} total={5} xp={null} onReplay={vi.fn()} />);
+    expect(screen.getByText('Good try!')).toBeTruthy();
+  });
 });
