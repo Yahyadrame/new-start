@@ -1,7 +1,7 @@
 import { render } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { TalkingCharacter } from './talking-character';
-import { timeLine } from './visemes';
+import { mouthAt, timeLine } from './visemes';
 
 const reduced = vi.fn(() => false);
 vi.mock('../motion/motion', () => ({ useReducedMotion: () => reduced() }));
@@ -40,7 +40,7 @@ describe('TalkingCharacter', () => {
     const word = timeline.words[0];
     const mid = ((word?.t0 ?? 0) + (word?.t1 ?? 0)) / 2;
     const quiet = render(<TalkingCharacter />);
-    const talk = render(<TalkingCharacter speech={{ timeline, clock: () => mid }} />);
+    const talk = render(<TalkingCharacter speech={() => mouthAt(timeline, mid)} />);
     expect(mouth(talk.container)).not.toBe(mouth(quiet.container));
   });
 
@@ -49,5 +49,14 @@ describe('TalkingCharacter', () => {
     const { container } = render(<TalkingCharacter mood="happy" />);
     expect(addTicker).not.toHaveBeenCalled();
     expect(mouth(container)).toMatch(/^M/);
+  });
+
+  it('habille Sam autrement que Kiki, sans casque', () => {
+    const kiki = render(<TalkingCharacter />);
+    expect(kiki.container.querySelector('[data-phones]')).toBeTruthy();
+    kiki.unmount();
+    expect(
+      render(<TalkingCharacter who="sam" />).container.querySelector('[data-phones]'),
+    ).toBeNull();
   });
 });

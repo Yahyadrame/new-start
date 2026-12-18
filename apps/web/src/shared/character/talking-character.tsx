@@ -5,7 +5,7 @@ import { useReducedMotion } from '../motion/motion';
 import { MOODS, moodTargets, REST_POSE, stepPose, withSpeech, type Mood, type Pose } from './pose';
 import { findParts, renderPose } from './render-pose';
 import { addTicker } from './ticker';
-import { mouthAt, type Timeline } from './visemes';
+import type { Mouth } from './visemes';
 
 /** Couleurs de Kiki, le personnage de l'accueil : peau brune, cheveux bouclés, casque et sweat noir à liseré vert. */
 const C = {
@@ -27,28 +27,61 @@ const CURLS = Array.from({ length: 13 }, (_, i) => {
   return { x: 100 + 50 * Math.cos(a), y: 86 + 50 * Math.sin(a) };
 });
 
-/** Ce que Kiki dit : la chronologie des mots et l'horloge de la voix (secondes écoulées dans la réplique). */
-export interface Speech {
-  timeline: Timeline;
-  clock: () => number;
-}
+/** La forme de la bouche à cet instant, ou `null` quand la voix se tait. */
+export type Speech = () => Mouth | null;
+
+/** Sam, le serveur du café : les couleurs changent, les pièces du visage restent les mêmes. */
+const SAM: typeof C = {
+  skin: '#e2b08a',
+  skinL: '#f6cfac',
+  skinD: '#b07b56',
+  hair: '#5a321c',
+  hairL: '#8a5434',
+  top: '#ecebe6',
+  topL: '#ffffff',
+  iris: '#3f6b4c',
+  lip: '#b8655a',
+  accent: '#2f4a3b',
+};
+
+const LOOKS = { toi: C, sam: SAM };
+export type Who = keyof typeof LOOKS;
 
 export function TalkingCharacter({
+  who = 'toi',
   mood = 'idle',
+  yaw = 0,
   speech,
   label,
   className,
-}: Readonly<{ mood?: Mood; speech?: Speech; label?: string; className?: string }>) {
+}: Readonly<{
+  who?: Who;
+  mood?: Mood;
+  /** Tourne le visage vers la gauche (-1) ou la droite (1). */
+  yaw?: number;
+  speech?: Speech | undefined;
+  label?: string;
+  className?: string;
+}>) {
+  const C = LOOKS[who];
+  const sam = who === 'sam';
   const id = useId().replaceAll(':', '');
   const svgRef = useRef<SVGSVGElement>(null);
-  const live = useRef({ mood, speech, since: 0 });
+  const live = useRef({ mood, yaw, speech, since: 0 });
   const reduced = useReducedMotion();
 
   useEffect(() => {
-    live.current.mood = mood;
     live.current.speech = speech;
+    live.current.yaw = yaw;
+  }, [speech, yaw]);
+
+  useEffect(() => {
+    live.current.mood = mood;
     live.current.since = 0;
-  }, [mood, speech]);
+  }, [mood]);
+
+  // Sans boucle d'image, chaque humeur est à redessiner ; sinon la pose glisse d'une humeur à l'autre.
+  const still = reduced ? mood : null;
 
   useEffect(() => {
     const svg = svgRef.current;
@@ -56,7 +89,7 @@ export function TalkingCharacter({
     const parts = findParts(svg);
     if (reduced) {
       // Mouvement réduit : l'humeur s'affiche d'un coup, sans boucle.
-      renderPose(parts, moodTargets(mood, 1), 0, 0);
+      renderPose(parts, { ...moodTargets(live.current.mood, 1), yaw: live.current.yaw }, 0, 0);
       return;
     }
     let pose: Pose = REST_POSE;
@@ -73,11 +106,9 @@ export function TalkingCharacter({
       if (!visible) return;
       const now = live.current;
       now.since += dt;
-      let target = moodTargets(now.mood, now.since);
-      const ct = now.speech?.clock() ?? -1;
-      if (now.speech && ct >= 0 && ct <= now.speech.timeline.total + 0.05) {
-        target = withSpeech(target, mouthAt(now.speech.timeline, ct), t);
-      }
+      let target = { ...moodTargets(now.mood, now.since), yaw: now.yaw };
+      const mouth = now.speech?.();
+      if (mouth) target = withSpeech(target, mouth, t);
       pose = stepPose(pose, target, dt);
       blinkAt -= dt;
       let blink = 0;
@@ -91,7 +122,7 @@ export function TalkingCharacter({
       stop();
       observer?.disconnect();
     };
-  }, [reduced, mood]);
+  }, [reduced, still]);
 
   const g = (k: string) => `url(#${id}-${k})`;
   return (
@@ -129,13 +160,28 @@ export function TalkingCharacter({
       <g data-body="">
         <path d="M86 146h28v40q-14 8-28 0z" fill={C.skinD} />
         <path d="M18 244c2-44 34-66 82-66s80 22 82 66z" fill={g('top')} />
-        <path d="M64 186q36 30 72 0" fill="none" stroke="#000" strokeWidth="5" opacity=".35" />
-        <path
-          d="M90 198l-3 30M110 198l3 30"
-          stroke={C.accent}
-          strokeWidth="4"
-          strokeLinecap="round"
-        />
+        {sam ? (
+          <>
+            <path d="M84 180l16 16 16-16" fill="none" stroke="#c9c6bd" strokeWidth="3" />
+            <path d="M66 244v-40q0-10 10-12h48q10 2 10 12v40z" fill={C.accent} />
+            <path
+              d="M72 192l-8-12M128 192l8-12"
+              stroke={C.accent}
+              strokeWidth="5"
+              strokeLinecap="round"
+            />
+          </>
+        ) : (
+          <>
+            <path d="M64 186q36 30 72 0" fill="none" stroke="#000" strokeWidth="5" opacity=".35" />
+            <path
+              d="M90 198l-3 30M110 198l3 30"
+              stroke={C.accent}
+              strokeWidth="4"
+              strokeLinecap="round"
+            />
+          </>
+        )}
       </g>
       <g data-hand="" transform="translate(0 120)">
         <rect x="150" y="206" width="28" height="70" rx="12" fill={g('top')} />
@@ -228,33 +274,42 @@ export function TalkingCharacter({
           </g>
         </g>
         <g data-hairfront="">
-          <g fill={g('hair')}>
-            <ellipse cx="100" cy="60" rx="50" ry="26" />
-            {CURLS.map((c) => (
-              <circle key={c.x} cx={c.x.toFixed(1)} cy={c.y.toFixed(1)} r="14" />
-            ))}
+          {sam ? (
+            <g fill={g('hair')}>
+              <path d="M50 98q-6-58 50-60q56 2 50 56q-4-20-22-28q-26 10-60 2q-12 8-18 30z" />
+              <path d="M70 50q24-30 62-8q-20-4-30 10z" />
+            </g>
+          ) : (
+            <g fill={g('hair')}>
+              <ellipse cx="100" cy="60" rx="50" ry="26" />
+              {CURLS.map((c) => (
+                <circle key={c.x} cx={c.x.toFixed(1)} cy={c.y.toFixed(1)} r="14" />
+              ))}
+            </g>
+          )}
+        </g>
+        {!sam && (
+          <g data-phones="">
+            <path
+              d="M46 100q0-70 54-70t54 70"
+              fill="none"
+              stroke="#1c1c1c"
+              strokeWidth="9"
+              strokeLinecap="round"
+            />
+            <path
+              d="M46 100q0-70 54-70t54 70"
+              fill="none"
+              stroke={C.accent}
+              strokeWidth="2.5"
+              strokeDasharray="40 200"
+              strokeDashoffset="-70"
+              strokeLinecap="round"
+            />
+            <rect x="34" y="88" width="22" height="38" rx="10" fill="#1c1c1c" />
+            <rect x="144" y="88" width="22" height="38" rx="10" fill="#1c1c1c" />
           </g>
-        </g>
-        <g data-phones="">
-          <path
-            d="M46 100q0-70 54-70t54 70"
-            fill="none"
-            stroke="#1c1c1c"
-            strokeWidth="9"
-            strokeLinecap="round"
-          />
-          <path
-            d="M46 100q0-70 54-70t54 70"
-            fill="none"
-            stroke={C.accent}
-            strokeWidth="2.5"
-            strokeDasharray="40 200"
-            strokeDashoffset="-70"
-            strokeLinecap="round"
-          />
-          <rect x="34" y="88" width="22" height="38" rx="10" fill="#1c1c1c" />
-          <rect x="144" y="88" width="22" height="38" rx="10" fill="#1c1c1c" />
-        </g>
+        )}
       </g>
     </svg>
   );

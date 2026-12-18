@@ -1,11 +1,14 @@
 import type { Episode } from '@newstart/shared';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import manifest from './audio-manifest.json';
-import { timeLine } from '../../shared/character/visemes';
+import recordedMouths from './audio-mouths.json';
+import { mouthAt, timeLine, trackMouth, type Mouth } from '../../shared/character/visemes';
 import { nameRecording } from './name-lines';
 
 // Texte anglais → fichier enregistré (`pnpm --filter @newstart/ai audio`).
 const files = manifest as Record<string, string | undefined>;
+
+const mouths = recordedMouths as Record<string, string | undefined>;
 
 const recording = (text: string | undefined) =>
   text ? (nameRecording(text) ?? files[text]) : undefined;
@@ -176,10 +179,22 @@ export function useLinePlayer(texts: readonly string[], speakers?: readonly Spea
     return Math.min(1, (performance.now() - at) / 1000 / total);
   }, [playing, index, texts]);
 
+  /** Bouche de la personne qui parle ; `null` quand rien n'est lu. */
+  const mouth = useCallback((): Mouth | null => {
+    if (!playing) return null;
+    const text = texts[index] ?? '';
+    const track = mouths[text];
+    // Voix enregistrée : la piste suit le fichier. Sinon la bouche est devinée lettre par lettre.
+    if (track && player.current) return trackMouth(track, player.current.currentTime);
+    const line = timeLine(text);
+    return mouthAt(line, progress() * line.total);
+  }, [playing, index, texts, progress]);
+
   return {
     index,
     playing,
     progress,
+    mouth,
     ended,
     rate,
     voiceAvailable: voiceAvailable || !!recording(texts[index]),

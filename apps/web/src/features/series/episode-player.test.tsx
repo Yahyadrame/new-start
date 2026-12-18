@@ -106,4 +106,19 @@ describe('EpisodePlayer', () => {
     click(t.next);
     expect(screen.getByText(`2 sur ${total}`)).toBeTruthy();
   });
+
+  it("montre le café en vidéo à l'épisode 2, avec les sous-titres sur l'image", () => {
+    const cafe = EPISODES[1] as Episode;
+    render(<EpisodePlayer episode={cafe} name="Awa" />);
+    const stage = screen.getByTestId('cafe-stage');
+    expect(stage.textContent).toContain(cafe.lines[0]?.fr);
+    expect(stage.querySelectorAll('[data-head]')).toHaveLength(2);
+    click(t.play);
+    expect(screen.getByRole('button', { name: t.pause })).toBeTruthy();
+  });
+
+  it("garde l'écran habituel pour un épisode sans décor", () => {
+    setup();
+    expect(screen.queryByTestId('cafe-stage')).toBeNull();
+  });
 });
