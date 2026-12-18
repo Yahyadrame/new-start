@@ -204,6 +204,7 @@ export function useLinePlayer(texts: readonly string[], speakers?: readonly Spea
       setPlaying(false);
     },
     replay: play,
+    go,
     next: () => {
       if (index < texts.length - 1) return go(index + 1);
       stop();
