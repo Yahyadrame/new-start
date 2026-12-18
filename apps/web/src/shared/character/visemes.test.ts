@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mouthAt, timeLine, wordAt, type Timeline } from './visemes';
+import { mouthAt, timeLine, trackMouth, wordAt, type Timeline } from './visemes';
 
 function word(tl: Timeline, i: number) {
   const w = tl.words[i];
@@ -56,5 +56,13 @@ describe('wordAt', () => {
     expect(wordAt(tl, -1)).toBe(-1);
     expect(wordAt(tl, word(tl, 1).t0 + 0.01)).toBe(1);
     expect(wordAt(tl, tl.total)).toBe(2);
+  });
+});
+
+describe('trackMouth', () => {
+  it("lit la forme de l'image en cours, et le repos hors de la piste", () => {
+    expect(trackMouth('_a', 0.01)).toEqual([0, 0]);
+    expect(trackMouth('_a', 0.05)).toEqual([0.9, 0.12]);
+    expect(trackMouth('_a', 3)).toEqual([0, 0]);
   });
 });

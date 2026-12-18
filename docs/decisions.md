@@ -367,3 +367,7 @@ Choix du porteur du projet, sur les recommandations du plan `docs/plan-animation
 - Tout est codé (SVG, CSS, Motion), sans vidéo ni image lourde. Rien de payant. Les paiements restent hors périmètre.
 - Les voix de la série ne changent pas avant d'avoir écouté 3 répliques Kokoro.
 - Le dossier `design/` (maquettes HTML et prototypes) est exclu de l'analyse SonarQube : ce n'est pas du code livré. `apps/` et `packages/` restent analysés (choix du porteur, 17/12).
+
+## 2026-12-18 : bouche de Kiki (NS-805)
+
+- Choix du porteur : la bouche suit les sons de chaque mot, répartis dans sa durée relevée par Groq. Les sons viennent du dictionnaire CMU (`cmu-pronouncing-dictionary`, gratuit, dépendance de développement de `packages/ai`, absente de l'appli). Écarté : le volume de la voix, ou les lettres seules.

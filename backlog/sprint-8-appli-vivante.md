@@ -24,7 +24,7 @@ Ordre : NS-801, puis NS-802 et NS-803, puis NS-804 et NS-805, puis NS-806, NS-80
 - [x] Les heures exactes des mots viennent de Groq Whisper, déjà utilisé, avec NS-805. (NS-805 PR1)
 
 ## NS-805 Piste de bouche fabriquée avec les voix (M)
-- [ ] `gen-audio.ts` produit, pour chaque réplique, les ouvertures de bouche et les heures des mots, moins de 5 Ko par épisode.
+- [x] `gen-audio.ts` produit, pour chaque réplique, les ouvertures de bouche et les heures des mots, moins de 5 Ko par épisode. (PR1 heures des mots, PR2 bouche par les sons du dictionnaire CMU)
 
 ## NS-806 Lecteur de série au format vidéo (L)
 - [ ] Lecteur 16:9, décor en trois couches, caméra douce, personnage qui parle et autre qui écoute, sous-titres, vitesse, répéter la réplique, plein écran paysage.

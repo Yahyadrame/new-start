@@ -2,6 +2,7 @@ import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import manifest from './audio-manifest.json';
+import mouths from './audio-mouths.json';
 import words from './audio-words.json';
 
 describe('liste des voix préparées', () => {
@@ -28,5 +29,10 @@ describe('liste des voix préparées', () => {
       (text) => times[text]?.length !== text.split(/\s+/).filter(Boolean).length,
     );
     expect(wrong).toEqual([]);
+  });
+
+  it('chaque voix a sa piste de bouche', () => {
+    const tracks = mouths as Record<string, string | undefined>;
+    expect(Object.keys(manifest).filter((text) => !tracks[text])).toEqual([]);
   });
 });

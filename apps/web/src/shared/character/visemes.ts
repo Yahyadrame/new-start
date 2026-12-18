@@ -76,6 +76,10 @@ export function mouthAt(tl: Timeline, t: number): Mouth {
   return VIS.get(l.charAt(i)) ?? [0.3, 0.2];
 }
 
+/** Bouche d'une voix enregistrée à l'instant `t` : piste d'une lettre par 40 ms (NS-805). */
+export const trackMouth = (track: string, t: number): Mouth =>
+  VIS.get(track.charAt(Math.floor(t * 25))) ?? REST;
+
 /** Indice du mot à allumer à l'instant `t` (-1 avant le premier). */
 export function wordAt(tl: Timeline, t: number): number {
   return tl.words.reduce((found, x, i) => (t >= x.t0 - 0.02 ? i : found), -1);
