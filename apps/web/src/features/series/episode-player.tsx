@@ -5,11 +5,11 @@ import { Button, Select } from '@newstart/ui';
 import { Maximize2, Minimize2, Pause, Play, RotateCcw, SkipBack, SkipForward } from 'lucide-react';
 import { useState, type CSSProperties } from 'react';
 import fr from '../../shared/i18n/fr.json';
-import { CafeStage, hasCafeStage } from './cafe-stage';
 import { EpisodeArt } from './episode-art';
 import { KaraokeLine } from './karaoke-line';
 import { LineBar } from './line-bar';
 import { useFullScreen } from './use-full-screen';
+import { hasVideoStage, VideoStage } from './video-stage';
 import { RATES, type Rate, useLinePlayer } from './use-line-player';
 
 const t = fr.series.player;
@@ -36,7 +36,7 @@ export function EpisodePlayer({ episode, name }: Readonly<{ episode: Episode; na
   const [full, toggleFull] = useFullScreen();
   const line = episode.lines[player.index] as Episode['lines'][number];
   const subtitles = MODES[mode] as (typeof MODES)[number];
-  const video = hasCafeStage(episode);
+  const video = hasVideoStage(episode);
   const text = (
     <>
       <p className={video ? 'text-[11px] font-bold uppercase text-[#ccff00]' : NAME}>
@@ -67,15 +67,15 @@ export function EpisodePlayer({ episode, name }: Readonly<{ episode: Episode; na
       style={full ? ON_VIDEO : undefined}
     >
       {video ? (
-        <CafeStage
-          speaker={line.speaker}
+        <VideoStage
+          episode={episode}
           at={player.index}
           mouth={player.mouth}
           ended={player.ended}
           full={full}
         >
           {text}
-        </CafeStage>
+        </VideoStage>
       ) : (
         <>
           <EpisodeArt day={Number(episode.id.slice(-2))} />

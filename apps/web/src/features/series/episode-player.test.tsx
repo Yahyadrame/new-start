@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import fr from '../../shared/i18n/fr.json';
 import { EPISODES } from './episodes';
-import { cameraShot } from './cafe-stage';
+import { cameraShot, guestAt, hasVideoStage } from './video-stage';
 import { EpisodePlayer } from './episode-player';
 
 // Voix du téléphone : aucune réplique enregistrée ici.
@@ -111,7 +111,7 @@ describe('EpisodePlayer', () => {
   it("montre le café en vidéo à l'épisode 2, avec les sous-titres sur l'image", () => {
     const cafe = EPISODES[1] as Episode;
     render(<EpisodePlayer episode={cafe} name="Awa" />);
-    const stage = screen.getByTestId('cafe-stage');
+    const stage = screen.getByTestId('video-stage');
     expect(stage.textContent).toContain(cafe.lines[0]?.fr);
     expect(stage.querySelectorAll('[data-head]')).toHaveLength(2);
     click(t.play);
@@ -120,7 +120,7 @@ describe('EpisodePlayer', () => {
 
   it("garde l'écran habituel pour un épisode sans décor", () => {
     setup();
-    expect(screen.queryByTestId('cafe-stage')).toBeNull();
+    expect(screen.queryByTestId('video-stage')).toBeNull();
   });
 
   it('en vidéo : la barre saute à une réplique et le plein écran se quitte', () => {
@@ -144,5 +144,24 @@ describe('cameraShot', () => {
     expect(cameraShot('sam', 1, false)).toEqual([715, 322, 1.42]);
     expect(cameraShot('sam', 2, false)).toEqual([480, 260, 1.12]);
     expect(cameraShot('toi', 0, true)).toEqual([480, 270, 1]);
+  });
+});
+
+describe('décors de la série', () => {
+  const lost = EPISODES[5] as Episode;
+
+  it('dessine le café et la rue, pas les scènes dont il manque un visage', () => {
+    expect(EPISODES.filter(hasVideoStage).map((e) => e.id)).toEqual(['s1e02', 's1e06']);
+  });
+
+  it('fait face à « toi » la dernière personne qui a parlé', () => {
+    expect(guestAt(lost.lines, 0)).toBe('jade');
+    expect(guestAt(lost.lines, 6)).toBe('jade');
+    expect(guestAt(lost.lines, lost.lines.length - 1)).toBe('sam');
+  });
+
+  it('joue « Le sac perdu » dans la rue', () => {
+    render(<EpisodePlayer episode={lost} name="Awa" />);
+    expect(screen.getByTestId('video-stage').dataset.set).toBe('adventure');
   });
 });
