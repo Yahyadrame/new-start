@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import fr from '../../shared/i18n/fr.json';
 import { EPISODES } from './episodes';
+import { cameraShot } from './cafe-stage';
 import { EpisodePlayer } from './episode-player';
 
 // Voix du téléphone : aucune réplique enregistrée ici.
@@ -120,5 +121,28 @@ describe('EpisodePlayer', () => {
   it("garde l'écran habituel pour un épisode sans décor", () => {
     setup();
     expect(screen.queryByTestId('cafe-stage')).toBeNull();
+  });
+
+  it('en vidéo : la barre saute à une réplique et le plein écran se quitte', () => {
+    render(<EpisodePlayer episode={EPISODES[1] as Episode} name="Awa" />);
+    click('Réplique 4');
+    expect(screen.getByRole('button', { name: 'Réplique 4' }).getAttribute('aria-current')).toBe(
+      'step',
+    );
+    click(t.fullscreen);
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.getByRole('button', { name: t.fullscreen })).toBeTruthy();
+    click(t.fullscreen);
+    click(t.exitFullscreen);
+    expect(screen.getByText(`4 sur ${(EPISODES[1] as Episode).lines.length}`)).toBeTruthy();
+  });
+});
+
+describe('cameraShot', () => {
+  it('cadre la personne qui parle, élargit une fois sur trois et à la fin', () => {
+    expect(cameraShot('toi', 0, false)).toEqual([275, 301, 1.42]);
+    expect(cameraShot('sam', 1, false)).toEqual([715, 322, 1.42]);
+    expect(cameraShot('sam', 2, false)).toEqual([480, 260, 1.12]);
+    expect(cameraShot('toi', 0, true)).toEqual([480, 270, 1]);
   });
 });

@@ -665,6 +665,10 @@
     "player": {
       "position": "{n} sur {total}",
       "previous": "Réplique précédente",
+      "lines": "Répliques",
+      "line": "Réplique {n}",
+      "fullscreen": "Plein écran",
+      "exitFullscreen": "Quitter le plein écran",
       "next": "Réplique suivante",
       "play": "Lecture",
       "pause": "Pause",
