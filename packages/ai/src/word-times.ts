@@ -3,25 +3,38 @@ import type { SttWord } from './types.js';
 const letters = (word: string) => word.toLowerCase().replace(/[^a-z0-9]/g, '');
 
 /**
- * Début de chaque mot d'une réplique, en millièmes de la durée du fichier (NS-805).
+ * Début et fin de chaque mot d'une réplique, en secondes (NS-805).
  * La transcription ne découpe pas toujours comme le script : on cale lettre par lettre.
  */
-export function wordStarts(
+export function wordSpans(
   text: string,
   heard: readonly SttWord[],
-  duration: number,
-): number[] | undefined {
+): [start: number, end: number][] | undefined {
   const times = heard.flatMap(({ word, start, end }) => {
     const n = letters(word).length;
-    return Array.from({ length: n }, (_, i) => start + ((end - start) * i) / n);
+    const step = (end - start) / n;
+    return Array.from({ length: n }, (_, i) => [start + step * i, start + step * (i + 1)] as const);
   });
-  if (!times.length || !(duration > 0)) return undefined;
+  if (!times.length) return undefined;
   const words = text.split(/\s+/).filter(Boolean);
   const total = letters(words.join('')).length || 1;
+  const at = (before: number) =>
+    Math.min(times.length - 1, Math.floor((before / total) * times.length));
   let before = 0;
   return words.map((word) => {
-    const at = Math.min(times.length - 1, Math.floor((before / total) * times.length));
+    const first = at(before);
     before += letters(word).length;
-    return Math.round(((times[at] as number) / duration) * 1000);
+    const last = Math.max(first, at(before) - (before < total ? 1 : 0));
+    return [
+      (times[first] as readonly [number, number])[0],
+      (times[last] as readonly [number, number])[1],
+    ];
   });
 }
+
+/** Début de chaque mot, en millièmes de la durée du fichier. */
+export const wordStarts = (
+  spans: readonly (readonly [number, number])[],
+  duration: number,
+): number[] | undefined =>
+  duration > 0 ? spans.map(([start]) => Math.round((start / duration) * 1000)) : undefined;
