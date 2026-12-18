@@ -27,11 +27,11 @@ Ordre : NS-801, puis NS-802 et NS-803, puis NS-804 et NS-805, puis NS-806, NS-80
 - [x] `gen-audio.ts` produit, pour chaque réplique, les ouvertures de bouche et les heures des mots, moins de 5 Ko par épisode. (PR1 heures des mots, PR2 bouche par les sons du dictionnaire CMU)
 
 ## NS-806 Lecteur de série au format vidéo (L)
-- [ ] Lecteur 16:9, décor en trois couches, caméra douce, personnage qui parle et autre qui écoute, sous-titres, vitesse, répéter la réplique, plein écran paysage.
+- [x] Lecteur 16:9, décor en trois couches, caméra douce, personnage qui parle et autre qui écoute, sous-titres, vitesse, répéter la réplique, plein écran paysage.
 - PR1 : lecteur et décor du café. PR2 : caméra et plein écran. PR3 : deuxième décor (la rue, avec Jade).
 
 ## NS-807 Moment « À toi » (M)
-- [ ] Après la réplique, l'élève répète ; l'écran affiche « J'ai entendu… » et le personnage réagit (rit gentiment, corrige).
+- [x] Après la réplique, l'élève répète ; l'écran affiche « J'ai entendu… » et le personnage réagit (rit gentiment, corrige).
 
 ## NS-808 Fin de partie vivante (S)
 - [ ] Le personnage réagit, les progrès réels s'affichent (XP, ce qui a été revu), sans faux chiffres.

@@ -362,3 +362,21 @@ describe('useLinePlayer avec des fichiers préparés', () => {
     vi.restoreAllMocks();
   });
 });
+
+describe('tour de l’élève', () => {
+  it('attend après la réplique marquée puis reprend', () => {
+    const { result } = renderHook(() => useLinePlayer(texts, undefined, [true, false, true]));
+    act(() => result.current.play());
+    finish();
+    expect(result.current.held).toBe(true);
+    expect(result.current.index).toBe(0);
+    act(() => result.current.resume());
+    expect(result.current.held).toBe(false);
+    expect(last().text).toBe('two');
+    finish();
+    finish();
+    expect(result.current.held).toBe(true);
+    act(() => result.current.resume());
+    expect(result.current.ended).toBe(true);
+  });
+});

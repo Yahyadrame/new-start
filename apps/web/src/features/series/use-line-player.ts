@@ -33,7 +33,13 @@ const secondVoice = (voices: readonly SpeechSynthesisVoice[]) => {
 const SILENCE = 1000;
 
 /** Lit des répliques une à une : fichier préparé, sinon voix du navigateur (NS-403). */
-export function useLinePlayer(texts: readonly string[], speakers?: readonly Speaker[]) {
+export function useLinePlayer(
+  texts: readonly string[],
+  speakers?: readonly Speaker[],
+  /** Répliques après lesquelles la lecture attend l'élève. */
+  holds?: readonly boolean[],
+) {
+  const [held, setHeld] = useState<number | null>(null);
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [ended, setEnded] = useState(false);
@@ -57,9 +63,12 @@ export function useLinePlayer(texts: readonly string[], speakers?: readonly Spea
     synth()?.cancel();
   }, []);
 
-  // Fin d'une réplique : silence puis la suivante.
+  // Fin d'une réplique : silence puis la suivante, sauf si c'est à l'élève de parler.
   const advance = (at: number) => {
-    if (at < texts.length - 1) {
+    if (holds?.[at]) {
+      setPlaying(false);
+      setHeld(at);
+    } else if (at < texts.length - 1) {
       timer.current = setTimeout(() => {
         setIndex(at + 1);
         speak(at + 1, speedRef.current);
@@ -127,6 +136,7 @@ export function useLinePlayer(texts: readonly string[], speakers?: readonly Spea
   };
 
   const go = (at: number) => {
+    setHeld(null);
     setIndex(at);
     setEnded(false);
     if (playing) speak(at, rate);
@@ -148,6 +158,7 @@ export function useLinePlayer(texts: readonly string[], speakers?: readonly Spea
   }, [stop]);
 
   const play = () => {
+    setHeld(null);
     setEnded(false);
     speak(index, rate);
     // iOS ne débloque que pendant un toucher : on amorce aussi l'autre source de son.
@@ -190,8 +201,19 @@ export function useLinePlayer(texts: readonly string[], speakers?: readonly Spea
     return mouthAt(line, progress() * line.total);
   }, [playing, index, texts, progress]);
 
+  /** Après le tour de l'élève, depuis un toucher : la réplique suivante part. */
+  const resume = () => {
+    setHeld(null);
+    if (index >= texts.length - 1) return setEnded(true);
+    setIndex(index + 1);
+    speak(index + 1, rate);
+  };
+
   return {
     index,
+    /** La vidéo attend que l'élève redise la réplique. */
+    held: held === index && !playing,
+    resume,
     playing,
     progress,
     mouth,

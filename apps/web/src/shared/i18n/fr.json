@@ -662,6 +662,14 @@
         "decline": "Pas maintenant"
       }
     },
+    "turn": {
+      "title": "À toi",
+      "heard": "J'ai entendu",
+      "nice": "Nice!",
+      "almost": "Almost!",
+      "skip": "Passer",
+      "next": "Continuer"
+    },
     "player": {
       "position": "{n} sur {total}",
       "previous": "Réplique précédente",

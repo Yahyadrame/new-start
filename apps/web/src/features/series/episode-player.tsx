@@ -10,6 +10,8 @@ import { KaraokeLine } from './karaoke-line';
 import { LineBar } from './line-bar';
 import { useFullScreen } from './use-full-screen';
 import { hasVideoStage, VideoStage } from './video-stage';
+import { YourTurn } from './your-turn';
+import type { Mood } from '../../shared/character/pose';
 import { RATES, type Rate, useLinePlayer } from './use-line-player';
 
 const t = fr.series.player;
@@ -31,7 +33,10 @@ export function EpisodePlayer({ episode, name }: Readonly<{ episode: Episode; na
   const player = useLinePlayer(
     texts,
     episode.lines.map((line) => line.speaker),
+    // Seulement en vidéo : ailleurs, l'étape « Répéter » suffit.
+    hasVideoStage(episode) ? episode.lines.map((line) => !!line.practice) : undefined,
   );
+  const [reaction, setReaction] = useState<Mood>();
   const [mode, setMode] = useState(0);
   const [full, toggleFull] = useFullScreen();
   const line = episode.lines[player.index] as Episode['lines'][number];
@@ -73,6 +78,7 @@ export function EpisodePlayer({ episode, name }: Readonly<{ episode: Episode; na
           mouth={player.mouth}
           ended={player.ended}
           full={full}
+          reaction={player.held ? reaction : undefined}
         >
           {text}
         </VideoStage>
@@ -81,6 +87,19 @@ export function EpisodePlayer({ episode, name }: Readonly<{ episode: Episode; na
           <EpisodeArt day={Number(episode.id.slice(-2))} />
           <div className="flex min-h-36 flex-col items-center gap-2">{text}</div>
         </>
+      )}
+      {player.held && (
+        <YourTurn
+          key={player.index}
+          text={texts[player.index] as string}
+          name={name}
+          full={full}
+          onReaction={setReaction}
+          onDone={() => {
+            setReaction(undefined);
+            player.resume();
+          }}
+        />
       )}
       <div
         className={
