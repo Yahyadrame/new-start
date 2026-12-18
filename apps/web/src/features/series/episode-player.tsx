@@ -6,6 +6,7 @@ import { Pause, Play, RotateCcw, SkipBack, SkipForward } from 'lucide-react';
 import { useState } from 'react';
 import fr from '../../shared/i18n/fr.json';
 import { EpisodeArt } from './episode-art';
+import { KaraokeLine } from './karaoke-line';
 import { RATES, type Rate, useLinePlayer } from './use-line-player';
 
 const t = fr.series.player;
@@ -31,9 +32,7 @@ export function EpisodePlayer({ episode, name }: Readonly<{ episode: Episode; na
           {fr.series.speakers[line.speaker]}
         </p>
         {subtitles !== 'none' && (
-          <p lang="en" className="text-xl">
-            {fill(line.en)}
-          </p>
+          <KaraokeLine text={fill(line.en)} progress={player.progress} className="text-xl" />
         )}
         {subtitles === 'both' && <p className="text-[15px] text-text-muted">{fill(line.fr)}</p>}
       </div>

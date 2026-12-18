@@ -1,6 +1,7 @@
 import type { Episode } from '@newstart/shared';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import manifest from './audio-manifest.json';
+import { timeLine } from '../../shared/character/visemes';
 import { nameRecording } from './name-lines';
 
 // Texte anglais → fichier enregistré (`pnpm --filter @newstart/ai audio`).
@@ -43,6 +44,8 @@ export function useLinePlayer(texts: readonly string[], speakers?: readonly Spea
   const player = useRef<HTMLAudioElement | null>(null);
 
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  // Début et vitesse de la réplique lue par la voix du téléphone, qui ne dit pas où elle en est.
+  const spoken = useRef({ at: 0, speed: 1 });
 
   const stop = useCallback(() => {
     clearTimeout(timer.current);
@@ -115,6 +118,7 @@ export function useLinePlayer(texts: readonly string[], speakers?: readonly Spea
       if (current.current === utterance) setPlaying(false);
     };
     current.current = utterance;
+    spoken.current = { at: performance.now(), speed };
     setPlaying(true);
     voice.speak(utterance);
   };
@@ -160,9 +164,22 @@ export function useLinePlayer(texts: readonly string[], speakers?: readonly Spea
     }
   };
 
+  /** Avancée de la voix dans la réplique, de 0 à 1 ; -1 quand rien n'est lu. */
+  const progress = useCallback(() => {
+    if (!playing) return -1;
+    const audio = player.current;
+    if (recording(texts[index]) && audio && audio.duration > 0) {
+      return Math.min(1, audio.currentTime / audio.duration);
+    }
+    const { at, speed } = spoken.current;
+    const total = timeLine(texts[index] ?? '').total / speed;
+    return Math.min(1, (performance.now() - at) / 1000 / total);
+  }, [playing, index, texts]);
+
   return {
     index,
     playing,
+    progress,
     ended,
     rate,
     voiceAvailable: voiceAvailable || !!recording(texts[index]),

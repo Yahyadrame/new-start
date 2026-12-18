@@ -322,4 +322,21 @@ describe('useLinePlayer avec des fichiers préparés', () => {
     act(() => result.current.next());
     expect(result.current.voiceAvailable).toBe(false);
   });
+
+  it("donne l'avancée de la voix du téléphone, de 0 à 1, et -1 à l'arrêt", () => {
+    const now = vi.spyOn(performance, 'now').mockReturnValue(1000);
+    const { result } = setup();
+    expect(result.current.progress()).toBe(-1);
+    act(() => result.current.play());
+    expect(result.current.progress()).toBe(0);
+    now.mockReturnValue(1100);
+    const early = result.current.progress();
+    expect(early).toBeGreaterThan(0);
+    expect(early).toBeLessThan(1);
+    now.mockReturnValue(60000);
+    expect(result.current.progress()).toBe(1);
+    act(() => result.current.pause());
+    expect(result.current.progress()).toBe(-1);
+    now.mockRestore();
+  });
 });
