@@ -5,7 +5,7 @@
   "sceneType": "cafe",
   "lines": [
     { "speaker": "sam", "en": "Good morning! Can I help you?", "fr": "Bonjour ! Je peux vous aider ?" },
-    { "speaker": "toi", "en": "Good morning. Yes, I'd like a coffee, please.", "fr": "Bonjour. Oui, je voudrais un café, s'il vous plaît." },
+    { "speaker": "toi", "en": "Good morning. Yes, I'd like a coffee, please.", "fr": "Bonjour. Oui, je voudrais un café, s'il vous plaît.", "practice": true },
     { "speaker": "sam", "en": "Of course. Small or large?", "fr": "Bien sûr. Petit ou grand ?" },
     { "speaker": "toi", "en": "Hmm… let me see. Large, please.", "fr": "Hmm… voyons. Un grand, s'il vous plaît." },
     { "speaker": "sam", "en": "Anything else?", "fr": "Autre chose ?" },

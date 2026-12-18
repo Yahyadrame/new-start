@@ -82,6 +82,7 @@ export function VideoStage({
   mouth,
   ended,
   full,
+  reaction,
   children,
 }: Readonly<{
   episode: Episode;
@@ -90,6 +91,8 @@ export function VideoStage({
   mouth: Speech;
   ended: boolean;
   full: boolean;
+  /** Réaction du personnage en face quand l'élève vient de parler (NS-807). */
+  reaction?: Mood | undefined;
   children: ReactNode;
 }>) {
   const id = useId().replaceAll(':', '');
@@ -167,7 +170,9 @@ export function VideoStage({
       <Plane shot={shot} depth={1}>
         {cast.map(({ who, yaw, ending, ...place }) => {
           const talking = who === speaker;
-          const mood: Mood = ended ? ending : talking ? 'idle' : 'listen';
+          const mood: Mood = ended
+            ? ending
+            : ((who === 'toi' ? undefined : reaction) ?? (talking ? 'idle' : 'listen'));
           return (
             <div key={who} className="absolute" style={place}>
               <TalkingCharacter

@@ -1,5 +1,5 @@
 import type { Episode } from '@newstart/shared';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import fr from '../../shared/i18n/fr.json';
 import { EPISODES } from './episodes';
@@ -163,5 +163,20 @@ describe('décors de la série', () => {
   it('joue « Le sac perdu » dans la rue', () => {
     render(<EpisodePlayer episode={lost} name="Awa" />);
     expect(screen.getByTestId('video-stage').dataset.set).toBe('adventure');
+  });
+});
+
+describe('le moment « À toi »', () => {
+  it('arrête la vidéo sur la réplique marquée et repart après « Passer »', () => {
+    const cafe = EPISODES[1] as Episode;
+    const at = cafe.lines.findIndex((line) => line.practice);
+    render(<EpisodePlayer episode={cafe} name="Awa" />);
+    click(`Réplique ${at + 1}`);
+    click(t.play);
+    act(() => (speak.mock.lastCall?.[0] as { onend: () => void }).onend());
+    expect(screen.getByRole('region', { name: fr.series.turn.title })).toBeTruthy();
+    click(fr.series.turn.skip);
+    expect(screen.queryByRole('region', { name: fr.series.turn.title })).toBeNull();
+    expect(screen.getByText(`${at + 2} sur ${cafe.lines.length}`)).toBeTruthy();
   });
 });
