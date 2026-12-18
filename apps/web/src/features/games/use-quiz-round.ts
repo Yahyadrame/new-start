@@ -43,6 +43,7 @@ export function useQuizRound<A, Q extends Gradable<A>>(
     answered: picked !== null,
     score,
     streak,
+    missed,
     startedAt,
     choose,
     next,

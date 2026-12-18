@@ -4,7 +4,7 @@ import type { MatchQuestion } from '@newstart/shared';
 import { Button } from '@newstart/ui';
 import { useState } from 'react';
 import fr from '../../shared/i18n/fr.json';
-import { GameEnd } from './game-end';
+import { GameEnd, reviewedFrom } from './game-end';
 import type { GameOutcome } from './games-api';
 
 const t = fr.games;
@@ -36,7 +36,17 @@ export function MatchGame({
   if (!board) {
     const total = questions.reduce((n, q) => n + q.pairs.length, 0);
     return (
-      <GameEnd score={correct} total={total} xp={xp} onReplay={onReplay} startedAt={startedAt}>
+      <GameEnd
+        reviewed={reviewedFrom(
+          questions.flatMap((q) => q.pairs.map((pair) => [pair.expressionId, pair.text] as const)),
+          missed,
+        )}
+        score={correct}
+        total={total}
+        xp={xp}
+        onReplay={onReplay}
+        startedAt={startedAt}
+      >
         <p>{t.match.mistakes.replace('{n}', String(mistakes))}</p>
       </GameEnd>
     );

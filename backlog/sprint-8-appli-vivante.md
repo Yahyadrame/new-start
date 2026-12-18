@@ -34,7 +34,7 @@ Ordre : NS-801, puis NS-802 et NS-803, puis NS-804 et NS-805, puis NS-806, NS-80
 - [x] Après la réplique, l'élève répète ; l'écran affiche « J'ai entendu… » et le personnage réagit (rit gentiment, corrige).
 
 ## NS-808 Fin de partie vivante (S)
-- [ ] Le personnage réagit, les progrès réels s'affichent (XP, ce qui a été revu), sans faux chiffres.
+- [x] Le personnage réagit, les progrès réels s'affichent (XP, ce qui a été revu), sans faux chiffres.
 
 ## NS-809 Écran « Aujourd'hui » (L)
 - [ ] Accueil du jour avec le personnage, épisode du jour, défi de 2 minutes, série de jours avec 2 jours de repos par semaine.

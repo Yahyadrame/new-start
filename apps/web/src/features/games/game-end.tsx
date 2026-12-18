@@ -1,6 +1,7 @@
 'use client';
 
 import { Button } from '@newstart/ui';
+import { Check, RotateCcw } from 'lucide-react';
 import { type ReactNode, useEffect, useState } from 'react';
 import { TalkingCharacter } from '../../shared/character/talking-character';
 import fr from '../../shared/i18n/fr.json';
@@ -13,6 +14,12 @@ const clock = (ms: number) => {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 };
 
+/** Ce qui a été revu pendant la partie : une ligne par expression, avec sa réussite. */
+export const reviewedFrom = (
+  items: readonly (readonly [id: number, label: string])[],
+  missed: readonly number[],
+) => items.map(([id, label]) => ({ label, ok: !missed.includes(id) }));
+
 /** Écran de fin d'une partie, commun à tous les jeux : fanfare, statistiques, bouton pour rejouer. */
 export function GameEnd({
   score,
@@ -22,6 +29,7 @@ export function GameEnd({
   replayLabel = t.replay,
   title = t.title,
   startedAt,
+  reviewed,
   children,
 }: Readonly<{
   score: number;
@@ -33,6 +41,7 @@ export function GameEnd({
   title?: string;
   /** Début de la partie (`Date.now()`), pour afficher sa durée. */
   startedAt?: number;
+  reviewed?: ReturnType<typeof reviewedFrom>;
   /** Lignes propres au jeu. */
   children?: ReactNode;
 }>) {
@@ -71,6 +80,26 @@ export function GameEnd({
           </div>
         ))}
       </dl>
+      {!!reviewed?.length && (
+        <div className="w-full text-left">
+          <h3 className="text-[13px] font-semibold text-text-muted">{t.reviewed}</h3>
+          <ul className="flex flex-col">
+            {reviewed.map(({ label, ok }, i) => (
+              <li key={i} className="flex items-center gap-2 border-b border-line py-2">
+                {ok ? (
+                  <Check aria-hidden="true" className="size-4 shrink-0" />
+                ) : (
+                  <RotateCcw aria-hidden="true" className="size-4 shrink-0" />
+                )}
+                <span lang="en" className="flex-1 wrap-break-word">
+                  {label}
+                </span>
+                <span className="text-[13px] text-text-muted">{ok ? t.right : t.again}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       <Button className="min-h-11 w-full" onClick={onReplay}>
         {replayLabel}
       </Button>

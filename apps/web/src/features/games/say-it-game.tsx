@@ -8,7 +8,7 @@ import fr from '../../shared/i18n/fr.json';
 import type { compareWords } from '../../shared/speech/compare-words';
 import { SpokenResult } from '../../shared/speech/spoken-result';
 import { useSpokenAttempt } from '../../shared/speech/use-spoken-attempt';
-import { GameEnd } from './game-end';
+import { GameEnd, reviewedFrom } from './game-end';
 import type { GameOutcome } from './games-api';
 import { say } from './listen-game';
 import { Translation } from './translation';
@@ -55,6 +55,10 @@ export function SayItGame({
   if (!question) {
     return (
       <GameEnd
+        reviewed={reviewedFrom(
+          questions.map((q) => [q.expressionId, q.answer]),
+          missed,
+        )}
         startedAt={startedAt}
         score={score}
         total={questions.length}
