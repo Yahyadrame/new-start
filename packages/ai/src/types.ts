@@ -46,6 +46,8 @@ export interface SttWord {
 export interface SttResponse {
   text: string;
   words?: SttWord[];
+  /** Durée de l'audio en secondes. */
+  duration?: number;
   /** Vrai quand la réponse vient de l'adaptateur factice : ce ne sont pas les paroles entendues. */
   fake?: true;
 }

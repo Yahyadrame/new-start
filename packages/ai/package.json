@@ -16,7 +16,8 @@
     "compare": "tsx --env-file=../../.env.ai.local scripts/compare.ts",
     "examples": "tsx --env-file=../../.env.ai.local scripts/gen-examples.ts",
     "stress": "tsx --env-file=../../.env.ai.local scripts/gen-stress.ts",
-    "audio": "tsx --env-file=../../.env.ai.local scripts/gen-audio.ts"
+    "audio": "tsx --env-file=../../.env.ai.local scripts/gen-audio.ts && pnpm audio:timings",
+    "audio:timings": "tsx --env-file=../../.env.ai.local scripts/gen-timings.ts"
   },
   "devDependencies": {
     "@newstart/config": "workspace:*",

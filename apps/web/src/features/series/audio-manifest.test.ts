@@ -2,6 +2,7 @@ import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import manifest from './audio-manifest.json';
+import words from './audio-words.json';
 
 describe('liste des voix préparées', () => {
   it('chaque entrée a son fichier dans public/', () => {
@@ -18,5 +19,14 @@ describe('liste des voix préparées', () => {
       .map((file) => `/audio/${String(file)}`)
       .filter((file) => file.endsWith('.mp3') && !listed.has(file));
     expect(orphans).toEqual([]);
+  });
+
+  // Sans ses heures, une voix s'allume au jugé : relancer `audio:timings`.
+  it('chaque voix a une heure par mot', () => {
+    const times = words as Record<string, number[] | undefined>;
+    const wrong = Object.keys(manifest).filter(
+      (text) => times[text]?.length !== text.split(/\s+/).filter(Boolean).length,
+    );
+    expect(wrong).toEqual([]);
   });
 });

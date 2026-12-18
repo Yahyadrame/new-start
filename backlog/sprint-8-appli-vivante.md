@@ -21,7 +21,7 @@ Ordre : NS-801, puis NS-802 et NS-803, puis NS-804 et NS-805, puis NS-806, NS-80
 ## NS-804 Mots qui s'allument (M)
 - [x] Les mots de la réplique s'allument quand ils sont dits (fond vert, texte noir) dans « Regarder », avec une durée estimée mot par mot. (PR1)
 - [ ] Même chose dans « Écouter ».
-- [ ] Les heures exactes des mots viennent de Groq Whisper, déjà utilisé, avec NS-805.
+- [x] Les heures exactes des mots viennent de Groq Whisper, déjà utilisé, avec NS-805. (NS-805 PR1)
 
 ## NS-805 Piste de bouche fabriquée avec les voix (M)
 - [ ] `gen-audio.ts` produit, pour chaque réplique, les ouvertures de bouche et les heures des mots, moins de 5 Ko par épisode.

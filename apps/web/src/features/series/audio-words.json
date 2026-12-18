@@ -1,0 +1,57 @@
+{
+  "Hey! You must be the new roommate.": [84, 322, 444, 521, 582, 618, 682],
+  "Hi! Yes, that's right.": [119, 368, 656, 776],
+  "Nice to meet you. I'm Jade. What's your name?": [61, 102, 171, 212, 341, 464, 614, 771, 805],
+  "Come in, come in! How are you? Long trip?": [85, 131, 269, 288, 420, 498, 570, 682, 774],
+  "I'm fine, thank you. A little tired.": [77, 147, 365, 400, 617, 617, 709],
+  "Oh my god, your bag is huge! Let me help.": [57, 102, 142, 306, 334, 436, 498, 731, 799, 827],
+  "Thank you so much.": [142, 248, 355, 509],
+  "No problem. So… where are you from?": [96, 136, 375, 607, 737, 792, 832],
+  "I'm from Senegal. What about you?": [48, 128, 265, 618, 723, 795],
+  "Chicago. Okay, here's your room. Sorry, it's small.": [45, 221, 491, 548, 559, 615, 840, 900],
+  "It's okay. I like it.": [112, 223, 457, 609, 700],
+  "Nice to meet you": [210, 361, 496, 586],
+  "What's your name?": [201, 387, 480],
+  "How are you?": [257, 367, 568],
+  "What about you?": [248, 354, 513],
+  "Thank you so much": [74, 199, 323, 484],
+  "No problem": [265, 389],
+  "It's okay": [222, 410],
+  "Oh my god": [160, 288, 416],
+  "Hey! So, tell me about you. What's your name?": [78, 240, 342, 432, 468, 534, 654, 793, 817],
+  "Okay, the party is on! How do you feel?": [88, 270, 299, 393, 487, 727, 768, 803, 815],
+  "Everyone, listen! Our new roommate wants to say something.": [
+    76, 214, 356, 468, 534, 646, 728, 768, 814
+  ],
+  "You look great! Are you ready for your speech?": [44, 88, 161, 447, 483, 535, 593, 674, 710],
+  "I think so… Oh my god, there are so many people.": [
+    43, 75, 150, 300, 440, 466, 595, 611, 649, 718, 788
+  ],
+  "Okay, calm down. What does your bag look like?": [93, 234, 322, 478, 628, 675, 712, 769, 831],
+  "Relax. You can do it.": [127, 456, 557, 633, 700],
+  "You? That's great! I love it.": [107, 256, 448, 690, 719, 804],
+  "Pretty good. A little scared, you know.": [107, 169, 368, 498, 559, 774, 820],
+  "We'll see.": [217, 444],
+  "Come on, Leo. Leave my roommate alone.": [46, 106, 292, 365, 565, 618, 704],
+  "Me. Let's go.": [137, 410, 683],
+  "You look great": [224, 336, 496],
+  "I think so": [170, 241, 482],
+  "You can do it": [0, 165, 329, 541],
+  "How's it going?": [92, 293, 367],
+  "Pretty good": [49, 296],
+  "Hey! So, how was your day?": [69, 395, 446, 626, 695, 764],
+  "Hi… Oh, what a day. I'm so tired.": [53, 165, 302, 414, 474, 592, 721, 793],
+  "Hey! What's up?": [146, 554, 686],
+  "Not much. I'm tired… and I'm hungry.": [53, 106, 240, 399, 539, 745, 792],
+  "Come here, I made pasta. You know, my famous pasta.": [
+    55, 92, 215, 243, 288, 361, 567, 650, 682, 801
+  ],
+  "Really? That's cool.": [151, 443, 659],
+  "So, you met Leo, right?": [118, 378, 449, 544, 792],
+  "Oh no, my bag! My passport is in it!": [109, 157, 280, 321, 628, 676, 785, 873, 914],
+  "Okay, calm down. What happened?": [77, 300, 409, 556, 760],
+  "I don't know! It was here. I need your help.": [68, 105, 166, 320, 388, 443, 609, 751, 800, 849],
+  "Don't worry, we'll find it. Hurry up, come with me.": [
+    74, 123, 301, 332, 412, 566, 621, 744, 781, 837
+  ]
+}
