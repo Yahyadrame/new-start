@@ -98,9 +98,14 @@ export class GroqStt implements SttProvider {
     });
     const d = (await res.json()) as {
       text?: string;
+      duration?: number;
       words?: { word: string; start: number; end: number }[];
     };
-    return { text: (d.text ?? '').trim(), ...(d.words ? { words: d.words } : {}) };
+    return {
+      text: (d.text ?? '').trim(),
+      ...(d.words ? { words: d.words } : {}),
+      ...(d.duration ? { duration: d.duration } : {}),
+    };
   }
 }
 

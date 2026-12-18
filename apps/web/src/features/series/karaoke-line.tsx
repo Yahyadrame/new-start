@@ -4,10 +4,18 @@ import { Fragment, useEffect, useMemo, useState } from 'react';
 import { useReducedMotion } from '../../shared/motion/motion';
 import { addTicker } from '../../shared/character/ticker';
 import { timeLine, wordAt } from '../../shared/character/visemes';
+import recorded from './audio-words.json';
 
-/** Mot à allumer pour une avancée de 0 à 1 dans la réplique ; -1 quand rien n'est dit. */
-export function activeWord(text: string, progress: number): number {
+// Heures des mots des voix enregistrées (`pnpm --filter @newstart/ai audio`).
+const times = recorded as Record<string, number[] | undefined>;
+
+/**
+ * Mot à allumer pour une avancée de 0 à 1 dans la réplique ; -1 quand rien n'est dit.
+ * `starts` : début relevé de chaque mot, en millièmes ; sans lui, la durée est estimée.
+ */
+export function activeWord(text: string, progress: number, starts?: readonly number[]): number {
   if (progress < 0 || progress > 1) return -1;
+  if (starts) return starts.filter((s) => s <= progress * 1000).length - 1;
   const tl = timeLine(text);
   return wordAt(tl, progress * tl.total);
 }
@@ -27,7 +35,7 @@ export function KaraokeLine({
 
   useEffect(() => {
     if (reduced) return;
-    const stop = addTicker(() => setActive(activeWord(text, progress())));
+    const stop = addTicker(() => setActive(activeWord(text, progress(), times[text])));
     return () => {
       stop();
       setActive(-1);

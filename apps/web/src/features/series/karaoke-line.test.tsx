@@ -18,6 +18,12 @@ describe('activeWord', () => {
     expect(activeWord('one two three', 0)).toBe(0);
     expect(activeWord('one two three', 1)).toBe(2);
   });
+  it('suit les heures relevées sur la voix quand elles existent', () => {
+    const starts = [100, 700, 800];
+    expect(activeWord('one two three', 0.05, starts)).toBe(-1);
+    expect(activeWord('one two three', 0.5, starts)).toBe(0);
+    expect(activeWord('one two three', 0.75, starts)).toBe(1);
+  });
   it('allume rien quand la voix ne parle pas', () => {
     expect(activeWord('one two', -1)).toBe(-1);
     expect(activeWord('one two', 1.5)).toBe(-1);
