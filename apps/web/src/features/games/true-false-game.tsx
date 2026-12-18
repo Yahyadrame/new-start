@@ -3,7 +3,7 @@
 import type { TrueFalseQuestion } from '@newstart/shared';
 import { Button } from '@newstart/ui';
 import fr from '../../shared/i18n/fr.json';
-import { GameEnd } from './game-end';
+import { GameEnd, reviewedFrom } from './game-end';
 import type { GameOutcome } from './games-api';
 import { Translation } from './translation';
 import { Verdict } from './verdict';
@@ -28,11 +28,15 @@ export function TrueFalseGame({
   /** Texte du bouton de fin (« Rejouer » par défaut). */
   replayLabel?: string;
 }>) {
-  const { index, question, picked, answered, score, streak, startedAt, choose, next } =
+  const { index, question, picked, answered, score, streak, startedAt, missed, choose, next } =
     useQuizRound<boolean, TrueFalseQuestion>(questions, onFinish);
   if (!question) {
     return (
       <GameEnd
+        reviewed={reviewedFrom(
+          questions.map((q) => [q.expressionId, q.text]),
+          missed,
+        )}
         startedAt={startedAt}
         score={score}
         total={questions.length}

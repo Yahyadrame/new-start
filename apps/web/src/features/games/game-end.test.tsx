@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { GameEnd } from './game-end';
+import { GameEnd, reviewedFrom } from './game-end';
 
 describe('GameEnd', () => {
   afterEach(cleanup);
@@ -37,5 +37,18 @@ describe('GameEnd', () => {
     expect(container.querySelector('[data-head]')).toBeTruthy();
     rerender(<GameEnd score={1} total={5} xp={null} onReplay={vi.fn()} />);
     expect(screen.getByText('Good try!')).toBeTruthy();
+  });
+
+  it('liste ce qui a été revu, réussi ou à revoir', () => {
+    const reviewed = reviewedFrom(
+      [
+        [1, 'Calm down'],
+        [2, 'Hurry up'],
+      ],
+      [2],
+    );
+    render(<GameEnd score={1} total={2} xp={null} onReplay={vi.fn()} reviewed={reviewed} />);
+    const rows = screen.getAllByRole('listitem').map((row) => row.textContent);
+    expect(rows).toEqual(['Calm downréussi', 'Hurry upà revoir']);
   });
 });

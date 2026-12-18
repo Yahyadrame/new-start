@@ -5,7 +5,7 @@ import { Button } from '@newstart/ui';
 import { useEffect } from 'react';
 import fr from '../../shared/i18n/fr.json';
 import { Translation } from './translation';
-import { GameEnd } from './game-end';
+import { GameEnd, reviewedFrom } from './game-end';
 import type { GameOutcome } from './games-api';
 import { QuizRoundView } from './quiz-round-view';
 import { useQuizRound } from './use-quiz-round';
@@ -39,7 +39,7 @@ export function StressGame({
   xp: number | null;
 }>) {
   // Les rangs sont ceux des mots, pas des expressions : rien à envoyer à la révision.
-  const { index, question, picked, answered, score, streak, startedAt, choose, next } =
+  const { index, question, picked, answered, score, streak, startedAt, missed, choose, next } =
     useQuizRound<string, StressQuestion>(questions, ({ correct }) =>
       onFinish({ correct, missedIds: [] }),
     );
@@ -47,6 +47,10 @@ export function StressGame({
   if (!question) {
     return (
       <GameEnd
+        reviewed={reviewedFrom(
+          questions.map((q) => [q.expressionId, q.word]),
+          missed,
+        )}
         startedAt={startedAt}
         score={score}
         total={questions.length}

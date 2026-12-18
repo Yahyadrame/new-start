@@ -3,7 +3,7 @@
 import type { MissingWordQuestion } from '@newstart/shared';
 import fr from '../../shared/i18n/fr.json';
 import { ChoicesTranslation } from './translation';
-import { GameEnd } from './game-end';
+import { GameEnd, reviewedFrom } from './game-end';
 import type { GameOutcome } from './games-api';
 import { QuizRoundView } from './quiz-round-view';
 import { useQuizRound } from './use-quiz-round';
@@ -24,11 +24,15 @@ export function MissingWordGame({
   /** L'XP gagné, une fois connu. */
   xp: number | null;
 }>) {
-  const { index, question, picked, answered, score, streak, startedAt, choose, next } =
+  const { index, question, picked, answered, score, streak, startedAt, missed, choose, next } =
     useQuizRound<string, MissingWordQuestion>(questions, onFinish);
   if (!question) {
     return (
       <GameEnd
+        reviewed={reviewedFrom(
+          questions.map((q) => [q.expressionId, q.answer]),
+          missed,
+        )}
         startedAt={startedAt}
         score={score}
         total={questions.length}

@@ -780,7 +780,10 @@
       "xpLabel": "XP gagnés",
       "accuracy": "Réussite",
       "percent": "{n} %",
-      "time": "Temps"
+      "time": "Temps",
+      "reviewed": "Ce que tu as revu",
+      "right": "réussi",
+      "again": "à revoir"
     },
     "empty": "Pas assez d'expressions pour lancer une partie.",
     "error": "Impossible de charger la partie. Réessaie dans un instant.",
