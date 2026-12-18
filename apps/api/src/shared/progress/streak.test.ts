@@ -30,8 +30,22 @@ describe('nextStreak', () => {
     expect(nextStreak(state({ lastActiveDay: '2026-11-30' }), '2026-12-01')).toBe(5);
   });
 
-  it('repart à 1 après un jour manqué ou sans activité passée', () => {
-    expect(nextStreak(state({ lastActiveDay: '2026-11-18' }), '2026-11-21')).toBe(1);
+  // Le 16 novembre 2026 est un lundi.
+  it('pardonne 2 jours de repos par semaine, pas 3', () => {
+    expect(nextStreak(state({ lastActiveDay: '2026-11-18' }), '2026-11-21')).toBe(5);
+    expect(nextStreak(state({ lastActiveDay: '2026-11-17' }), '2026-11-21')).toBe(1);
+    const used = state({ restDays: ['2026-11-17', '2026-11-18'], lastActiveDay: '2026-11-19' });
+    expect(nextStreak(used, '2026-11-21')).toBe(1);
+  });
+
+  it('rend 2 jours à chaque nouvelle semaine', () => {
+    // Samedi et dimanche, puis lundi et mardi.
+    expect(nextStreak(state({ lastActiveDay: '2026-11-20' }), '2026-11-25')).toBe(5);
+    expect(nextStreak(state({ lastActiveDay: '2026-11-19' }), '2026-11-25')).toBe(1);
+  });
+
+  it('repart à 1 après une longue absence ou sans activité passée', () => {
+    expect(nextStreak(state({ lastActiveDay: '2026-11-01' }), '2026-11-21')).toBe(1);
     expect(nextStreak(state({ streakDays: 0, lastActiveDay: null }), '2026-11-21')).toBe(1);
   });
 
@@ -47,7 +61,7 @@ describe('currentStreak', () => {
   });
 
   it('la remet à 0 quand elle est rompue ou jamais commencée', () => {
-    expect(currentStreak(state({ lastActiveDay: '2026-11-18' }), '2026-11-21')).toBe(0);
+    expect(currentStreak(state({ lastActiveDay: '2026-11-17' }), '2026-11-21')).toBe(0);
     expect(currentStreak(state({ streakDays: 0, lastActiveDay: null }), '2026-11-21')).toBe(0);
   });
 
@@ -67,12 +81,28 @@ describe('streakUpdate', () => {
     const db = dbWith({
       streakDays: 4,
       lastActiveDay: new Date('2026-11-20T00:00:00Z'),
+      restDays: [],
       timezone: 'Africa/Dakar',
       pausedUntil: null,
     });
     expect(await streakUpdate(db, 'u1', now)).toEqual({
       streakDays: 5,
       lastActiveDay: new Date('2026-11-21T00:00:00Z'),
+      restDays: [],
+    });
+  });
+
+  it('note le jour de repos pris', async () => {
+    const db = dbWith({
+      streakDays: 4,
+      lastActiveDay: new Date('2026-11-19T00:00:00Z'),
+      restDays: [],
+      timezone: 'Africa/Dakar',
+      pausedUntil: null,
+    });
+    expect(await streakUpdate(db, 'u1', now)).toMatchObject({
+      streakDays: 5,
+      restDays: ['2026-11-20'],
     });
   });
 

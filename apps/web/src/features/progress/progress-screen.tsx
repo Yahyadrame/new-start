@@ -86,6 +86,7 @@ export function ProgressScreen({ today }: Readonly<{ today?: ReactNode }>) {
                   String(summary.streakDays),
                 )}
               </p>
+              <p className="text-[13px] text-text-muted">{t.rest}</p>
               {summary.streakDays === 0 && (
                 <p className="text-[13px] text-text-muted">{t.noStreak}</p>
               )}

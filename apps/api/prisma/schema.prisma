@@ -81,6 +81,8 @@ model User {
   xp                Int                @default(0)
   streakDays        Int                @default(0)
   lastActiveDay     DateTime?          @db.Date
+  /// Jours de repos pris cette semaine (AAAA-MM-JJ) : 2 ne cassent pas la série (NS-809).
+  restDays          String[]           @default([])
   createdAt         DateTime           @default(now())
   updatedAt         DateTime           @updatedAt
   identities        AuthIdentity[]
