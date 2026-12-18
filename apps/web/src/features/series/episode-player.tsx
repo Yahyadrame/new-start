@@ -5,6 +5,7 @@ import { Button, Select } from '@newstart/ui';
 import { Pause, Play, RotateCcw, SkipBack, SkipForward } from 'lucide-react';
 import { useState } from 'react';
 import fr from '../../shared/i18n/fr.json';
+import { CafeStage, hasCafeStage } from './cafe-stage';
 import { EpisodeArt } from './episode-art';
 import { KaraokeLine } from './karaoke-line';
 import { RATES, type Rate, useLinePlayer } from './use-line-player';
@@ -12,6 +13,7 @@ import { RATES, type Rate, useLinePlayer } from './use-line-player';
 const t = fr.series.player;
 // Ordre du bouton : EN+FR, aucun, EN.
 const MODES = ['both', 'none', 'en'] as const;
+const NAME = 'text-[13px] font-semibold text-text-muted';
 
 /** Étape « Regarder » : une réplique à la fois, lue par le navigateur (NS-403). */
 export function EpisodePlayer({ episode, name }: Readonly<{ episode: Episode; name: string }>) {
@@ -23,19 +25,39 @@ export function EpisodePlayer({ episode, name }: Readonly<{ episode: Episode; na
   const [mode, setMode] = useState(0);
   const line = episode.lines[player.index] as Episode['lines'][number];
   const subtitles = MODES[mode] as (typeof MODES)[number];
+  const video = hasCafeStage(episode);
+  const text = (
+    <>
+      <p className={video ? 'text-[11px] font-bold uppercase text-[#ccff00]' : NAME}>
+        {fr.series.speakers[line.speaker]}
+      </p>
+      {subtitles !== 'none' && (
+        <KaraokeLine
+          text={fill(line.en)}
+          progress={player.progress}
+          className={video ? 'text-[15px] font-bold leading-snug sm:text-xl' : 'text-xl'}
+        />
+      )}
+      {subtitles === 'both' && (
+        <p className={video ? 'text-xs text-white/80 sm:text-sm' : 'text-[15px] text-text-muted'}>
+          {fill(line.fr)}
+        </p>
+      )}
+    </>
+  );
 
   return (
     <div className="flex flex-col items-center gap-4 text-center">
-      <EpisodeArt day={Number(episode.id.slice(-2))} />
-      <div className="flex min-h-36 flex-col items-center gap-2">
-        <p className="text-[13px] font-semibold text-text-muted">
-          {fr.series.speakers[line.speaker]}
-        </p>
-        {subtitles !== 'none' && (
-          <KaraokeLine text={fill(line.en)} progress={player.progress} className="text-xl" />
-        )}
-        {subtitles === 'both' && <p className="text-[15px] text-text-muted">{fill(line.fr)}</p>}
-      </div>
+      {video ? (
+        <CafeStage speaker={line.speaker} mouth={player.mouth} ended={player.ended}>
+          {text}
+        </CafeStage>
+      ) : (
+        <>
+          <EpisodeArt day={Number(episode.id.slice(-2))} />
+          <div className="flex min-h-36 flex-col items-center gap-2">{text}</div>
+        </>
+      )}
       <p className="text-[13px] text-text-muted">
         {t.position
           .replace('{n}', String(player.index + 1))

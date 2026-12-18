@@ -11,6 +11,9 @@ vi.mock('./audio-manifest.json', () => ({
   default: { 'clip one': '/audio/one.mp3', 'clip two': '/audio/two.mp3' },
 }));
 
+// « clip one » a sa piste (bouche ouverte d'entrée), « clip two » non.
+vi.mock('./audio-mouths.json', () => ({ default: { 'clip one': 'aaaa' } }));
+
 class Utterance {
   lang = '';
   rate = 1;
@@ -338,5 +341,24 @@ describe('useLinePlayer avec des fichiers préparés', () => {
     act(() => result.current.pause());
     expect(result.current.progress()).toBe(-1);
     now.mockRestore();
+  });
+
+  it('donne la bouche de la voix, et rien quand elle se tait', () => {
+    const { result } = setup();
+    expect(result.current.mouth()).toBeNull();
+    act(() => result.current.play());
+    // Voix du téléphone : première lettre du premier mot.
+    expect(result.current.mouth()).toEqual([0.78, 0.82]);
+    act(() => result.current.pause());
+    expect(result.current.mouth()).toBeNull();
+  });
+
+  it('suit la piste de bouche d’une voix enregistrée', () => {
+    vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue();
+    vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {});
+    const { result } = renderHook(() => useLinePlayer(['clip one']));
+    act(() => result.current.play());
+    expect(result.current.mouth()).toEqual([0.9, 0.12]);
+    vi.restoreAllMocks();
   });
 });

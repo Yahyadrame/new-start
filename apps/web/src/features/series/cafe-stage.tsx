@@ -1,0 +1,124 @@
+'use client';
+
+import type { Episode } from '@newstart/shared';
+import { useId, type ReactNode } from 'react';
+import type { Mood } from '../../shared/character/pose';
+import { TalkingCharacter, type Speech } from '../../shared/character/talking-character';
+
+type Speaker = Episode['lines'][number]['speaker'];
+
+/** Le décor du café sert aux scènes jouées au comptoir par les deux visages qu'on a (NS-806). */
+export const hasCafeStage = (episode: Episode) =>
+  episode.sceneType === 'cafe' &&
+  episode.lines.every(({ speaker }) => speaker === 'toi' || speaker === 'sam');
+
+// Places dans l'image de 960 × 540 de la maquette (design/animations/scene.js).
+const CAST = [
+  { who: 'toi', yaw: 0.45, ending: 'happy', left: '8.3%', top: '15.9%', width: '40.6%' },
+  { who: 'sam', yaw: -0.45, ending: 'wave', left: '56.3%', top: '23.7%', width: '36.5%' },
+] as const;
+
+const CUPS = ['#ccff00', '#fff', '#e98f6b', '#fff'];
+const PRICES = [
+  ['COFFEE', '2.50'],
+  ['LATTE', '3.50'],
+  ['TEA', '2.00'],
+] as const;
+
+const Layer = ({ children }: Readonly<{ children: ReactNode }>) => (
+  <svg viewBox="0 0 960 540" aria-hidden="true" className="absolute inset-0 size-full">
+    {children}
+  </svg>
+);
+
+/** Image 16:9 du café : décor, les deux personnages, comptoir, puis les sous-titres. */
+export function CafeStage({
+  speaker,
+  mouth,
+  ended,
+  children,
+}: Readonly<{ speaker: Speaker; mouth: Speech; ended: boolean; children: ReactNode }>) {
+  const id = useId().replaceAll(':', '');
+  return (
+    <div
+      data-testid="cafe-stage"
+      className="relative aspect-video w-full overflow-hidden rounded-2xl bg-[#f1dcc4]"
+    >
+      <Layer>
+        <defs>
+          <linearGradient id={`${id}w`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#f1dcc4" />
+            <stop offset="1" stopColor="#dcbf9f" />
+          </linearGradient>
+          <linearGradient id={`${id}s`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#d8eef7" />
+            <stop offset="1" stopColor="#a8c8d8" />
+          </linearGradient>
+          <radialGradient id={`${id}g`}>
+            <stop offset="0" stopColor="#ffe2a0" stopOpacity=".45" />
+            <stop offset="1" stopColor="#ffdc96" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+        <rect width="960" height="540" fill={`url(#${id}w)`} />
+        <rect y="400" width="960" height="140" fill="#b98257" />
+        <rect y="372" width="960" height="14" fill="#6a4a35" opacity=".5" />
+        <g transform="translate(40 70)">
+          <rect width="250" height="230" rx="12" fill="#6a4a35" />
+          <rect x="12" y="12" width="226" height="206" rx="6" fill={`url(#${id}s)`} />
+          <ellipse cx="70" cy="56" rx="34" ry="12" fill="#fff" opacity=".7" />
+          <ellipse cx="170" cy="40" rx="24" ry="9" fill="#fff" opacity=".55" />
+          <path d="M12 218v-70h30v-30h34v50h26v-80h40v90h28v-40h36v80z" fill="#a8c8d8" />
+          <path d="M125 12v206M12 115h226" stroke="#6a4a35" strokeWidth="8" />
+        </g>
+        <g transform="translate(610 36)">
+          <rect width="300" height="160" rx="10" fill="#1f2a24" />
+          <g className="font-display font-bold" fontSize="24" fill="#e8f0e6">
+            {PRICES.map(([drink, price], i) => (
+              <g key={drink} transform={`translate(0 ${46 + i * 40})`}>
+                <text x="24">{drink}</text>
+                <text x="276" textAnchor="end">
+                  {price}
+                </text>
+              </g>
+            ))}
+          </g>
+          <path d="M24 58h70" stroke="#ccff00" strokeWidth="3" strokeLinecap="round" />
+        </g>
+        <rect x="610" y="286" width="230" height="10" rx="3" fill="#6a4a35" />
+        {CUPS.map((color, i) => (
+          <path key={i} d={`M${640 + i * 46} 262h26v14q0 10-13 10t-13-10z`} fill={color} />
+        ))}
+        <path d="M420 0v84" stroke="#222" strokeWidth="3" />
+        <path d="M392 112q0-28 28-28t28 28z" fill="#1e1e1e" />
+        <ellipse cx="420" cy="120" rx="120" ry="80" fill={`url(#${id}g)`} />
+        <circle cx="420" cy="114" r="8" fill="#ffe7a8" />
+      </Layer>
+      {CAST.map(({ who, yaw, ending, ...place }) => {
+        const talking = who === speaker;
+        const mood: Mood = ended ? ending : talking ? 'idle' : 'listen';
+        return (
+          <div key={who} className="absolute" style={place}>
+            <TalkingCharacter
+              who={who}
+              yaw={yaw}
+              mood={mood}
+              speech={talking ? mouth : undefined}
+              className="block w-full"
+            />
+          </div>
+        );
+      })}
+      <Layer>
+        <rect x="430" y="470" width="530" height="70" fill="#8b5a3a" />
+        <rect x="420" y="458" width="540" height="18" rx="5" fill="#b07a50" />
+        <g transform="translate(560 420)">
+          <path d="M0 0h40v24q0 16-20 16t-20-16z" fill="#fff" />
+          <path d="M40 6h8q8 0 8 8t-8 8h-8" fill="none" stroke="#fff" strokeWidth="5" />
+        </g>
+      </Layer>
+      <div className="absolute bottom-2 left-1/2 flex w-max max-w-[94%] -translate-x-1/2 flex-col items-center rounded-xl bg-black/70 px-3 py-1 text-white [&_p]:leading-tight">
+        {children}
+      </div>
+    </div>
+  );
+}
