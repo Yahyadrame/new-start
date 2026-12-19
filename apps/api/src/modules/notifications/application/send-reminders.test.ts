@@ -3,7 +3,8 @@ import type { PushSender } from '../../../shared/push/push.js';
 import type { PushSubscriptionsStore } from './push-subscriptions.js';
 import {
   REMINDER_URL,
-  REMINDER_BODY,
+  REMINDER_BODIES,
+  reminderBody,
   REMINDER_TITLE,
   SendReminders,
   type ReminderCandidate,
@@ -31,7 +32,12 @@ describe('SendReminders', () => {
   it('écrit le rappel du jour de la personne dont l’heure est passée', async () => {
     const { service, record } = make([candidate()]);
     expect(await service.execute(now)).toBe(1);
-    expect(record).toHaveBeenCalledWith('u1', '2026-11-21', REMINDER_TITLE, REMINDER_BODY);
+    expect(record).toHaveBeenCalledWith(
+      'u1',
+      '2026-11-21',
+      REMINDER_TITLE,
+      reminderBody('2026-11-21'),
+    );
   });
 
   it('ignore ceux qui ont pratiqué, déjà reçu leur rappel, sont en pause ou sans heure', async () => {
@@ -91,7 +97,7 @@ describe('SendReminders avec push', () => {
     expect(send).toHaveBeenCalledTimes(2);
     expect(send).toHaveBeenCalledWith(sub('0'), {
       title: REMINDER_TITLE,
-      body: REMINDER_BODY,
+      body: reminderBody('2026-11-21'),
       url: REMINDER_URL,
     });
   });
@@ -111,5 +117,13 @@ describe('SendReminders avec push', () => {
     };
     await new SendReminders(store, { sender: { send }, subscriptions }).execute(now);
     expect(send).not.toHaveBeenCalled();
+  });
+});
+
+describe('reminderBody', () => {
+  it('fait tourner les messages d’un jour à l’autre', () => {
+    const days = ['2026-12-19', '2026-12-20', '2026-12-21'].map(reminderBody);
+    expect(new Set(days)).toEqual(new Set(REMINDER_BODIES));
+    expect(reminderBody('2026-12-22')).toBe(days[0]);
   });
 });
