@@ -72,6 +72,9 @@
 | GET, POST | `/admin/announcements` | Réservé aux admins. Liste toutes les annonces, ou en publie une : `{ title, body, startsAt?, endsAt?, channels?, button? }` (`channels` : `status`, `banner`, `notification`, `status` par défaut ; `button` : `{ label, path }`, chemin interne seulement). La liste admin donne aussi `views`. Sans `startsAt`, elle paraît tout de suite ; la fin doit être dans le futur et après le début |
 | PATCH | `/admin/announcements/:id` | Réservé aux admins. Remplace titre, message et dates (même corps ; sans `startsAt`, le début ne change pas). Une fin passée termine l’annonce ; répond 204 |
 | DELETE | `/admin/announcements/:id` | Réservé aux admins. Supprime l’annonce ; répond 204 |
+| GET | `/surprises/today` | Jeton d'accès exigé. `{ surprise }` : l'expression du jour (NS-809), la même pour tous, une par jour UTC, ou `null` si la liste est vide |
+| GET, POST | `/admin/surprises` | Réservé aux admins. Liste les expressions du jour, ou en ajoute une : `{ expression, meaningFr, example, exampleFr }` |
+| PATCH, DELETE | `/admin/surprises/:id` | Réservé aux admins. Remplace (même corps) ou supprime ; répond 204 |
 | GET | `/admin/stats/overview` | Réservé aux admins. `{ users, activeDay, activeWeek, activeMonth }` : inscrits et personnes actives (au moins une action) aujourd’hui, sur 7 et 30 jours, jours UTC |
 | GET | `/admin/stats/daily?days=30` | Réservé aux admins. Un objet par jour, du plus ancien à aujourd’hui (365 au plus) : `{ day, signups, active, messages, games, episodes }`. Compteurs seulement, aucun message lu |
 | GET | `/admin/stats/retention?days=30` | Réservé aux admins. Inscrits de la période : `{ d1, d7, weeks }`, chaque total en `{ users, returned }` ; `weeks` donne le J7 par semaine d’inscription (lundi). Seuls les jours terminés comptent |

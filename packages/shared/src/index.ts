@@ -31,3 +31,4 @@ export * from './admin-plans.js';
 export * from './admin-settings.js';
 export * from './admin-ai-usage.js';
 export * from './admin-content.js';
+export * from './surprises.js';
