@@ -1564,5 +1564,11 @@
       "error": "Les chiffres ne sont pas arrivés.",
       "retry": "Réessayer"
     }
+  },
+  "surprise": {
+    "title": "Expression du jour",
+    "play": "Voir la scène bonus",
+    "replay": "Revoir la scène",
+    "scene": "Kiki dit la phrase"
   }
 }
