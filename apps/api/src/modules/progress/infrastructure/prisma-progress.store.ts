@@ -14,6 +14,7 @@ export class PrismaProgressStore implements ProgressStore {
         xp: true,
         streakDays: true,
         lastActiveDay: true,
+        restDays: true,
         timezone: true,
         pausedUntil: true,
       },
@@ -24,6 +25,7 @@ export class PrismaProgressStore implements ProgressStore {
         streakDays: user.streakDays,
         lastActiveDay: user.lastActiveDay?.toISOString().slice(0, 10) ?? null,
         paused: user.pausedUntil !== null && user.pausedUntil > now,
+        restDays: user.restDays,
       },
       localDay(now, user.timezone),
     );

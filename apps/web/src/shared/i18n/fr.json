@@ -583,6 +583,7 @@
     "barLabel": "Avancement vers le niveau suivant",
     "toNext": "Encore {n} XP pour passer au niveau {level}.",
     "streakLabel": "Série de jours",
+    "rest": "2 jours de repos par semaine.",
     "streakValue": "{n} jours",
     "streakValueOne": "{n} jour",
     "totalLabel": "XP au total",
