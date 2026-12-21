@@ -36,6 +36,16 @@ describe('DailyChallenge', () => {
     expect(screen.queryByText(t.done)).toBeNull();
   });
 
+  it('ne montre la surprise qu’une fois le défi fait', async () => {
+    const { unmount } = render(<DailyChallenge after={<p>surprise</p>} />);
+    await screen.findByRole('button', { name: t.play });
+    expect(screen.queryByText('surprise')).toBeNull();
+    unmount();
+    fetchDaily.mockResolvedValue({ done: true, questions: [question] });
+    render(<DailyChallenge after={<p>surprise</p>} />);
+    expect(await screen.findByText('surprise')).toBeTruthy();
+  });
+
   it('affiche la carte citron avec un bouton noir', async () => {
     render(<DailyChallenge />);
     const button = await screen.findByRole('button', { name: t.play });
