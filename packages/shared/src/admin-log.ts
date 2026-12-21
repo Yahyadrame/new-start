@@ -6,6 +6,7 @@ export const ADMIN_ACTIONS = [
   'state',
   'generate',
   'announcement',
+  'surprise',
   'account',
   'contact',
   'security',

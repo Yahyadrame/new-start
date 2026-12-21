@@ -1342,6 +1342,27 @@
       "meaning": "Sens",
       "situation": "Situation",
       "register": "Registre",
+      "surprises": {
+        "title": "Expression du jour",
+        "count": "{n} expressions, une par jour, en boucle",
+        "create": "Nouvelle expression",
+        "editTitle": "Modifier l’expression",
+        "hint": "Elle s’affiche sur « Aujourd’hui », après le défi.",
+        "edit": "Modifier",
+        "editFor": "Modifier {title}",
+        "add": "Ajouter",
+        "save": "Enregistrer",
+        "remove": "Supprimer",
+        "empty": "Aucune expression pour l’instant.",
+        "loadError": "Les expressions ne se sont pas chargées.",
+        "saveError": "L’enregistrement n’a pas marché. Réessayez.",
+        "fields": {
+          "expression": "Expression en anglais",
+          "meaningFr": "Sens en français",
+          "example": "Exemple en anglais",
+          "exampleFr": "Exemple en français"
+        }
+      },
       "finished": "{n} élèves, {rate} % des inscrits"
     },
     "agents": {
@@ -1489,6 +1510,7 @@
         "state": "Statuts",
         "generate": "Génération IA",
         "announcement": "Annonces",
+        "surprise": "Expression du jour",
         "account": "Comptes",
         "contact": "Contacts",
         "security": "Sécurité"
@@ -1542,5 +1564,11 @@
       "error": "Les chiffres ne sont pas arrivés.",
       "retry": "Réessayer"
     }
+  },
+  "surprise": {
+    "title": "Expression du jour",
+    "play": "Voir la scène bonus",
+    "replay": "Revoir la scène",
+    "scene": "Kiki dit la phrase"
   }
 }

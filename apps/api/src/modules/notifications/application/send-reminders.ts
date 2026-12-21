@@ -15,8 +15,17 @@ export interface RemindersStore {
   record(userId: string, day: string, title: string, body: string): Promise<boolean>;
 }
 
-export const REMINDER_TITLE = 'Ton rappel du jour';
-export const REMINDER_BODY = 'Quelques minutes d’anglais aujourd’hui ? Ta série compte sur toi.';
+export const REMINDER_TITLE = 'Kiki te fait signe';
+/** Le rappel reste une invitation : ni reproche, ni série à sauver (NS-809). */
+export const REMINDER_BODIES = [
+  'Deux minutes d’anglais, ça te dit ?',
+  'Une nouvelle expression t’attend.',
+  'L’épisode du jour est prêt quand tu veux.',
+] as const;
+
+/** Un message par jour, à tour de rôle. */
+export const reminderBody = (day: string): string =>
+  REMINDER_BODIES[(Date.parse(day) / 86_400_000) % REMINDER_BODIES.length] ?? REMINDER_BODIES[0];
 
 /** Où envoyer le push : l'adaptateur et la liste des appareils. Sans lui, le rappel reste dans l'écran Notifications. */
 export type ReminderPush = { sender: PushSender; subscriptions: PushSubscriptionsStore };
@@ -34,20 +43,20 @@ export class SendReminders {
     let sent = 0;
     for (const c of await this.store.candidates()) {
       if (!reminderDue(c, now)) continue;
-      if (
-        await this.store.record(c.userId, localDay(now, c.timezone), REMINDER_TITLE, REMINDER_BODY)
-      ) {
+      const day = localDay(now, c.timezone);
+      const body = reminderBody(day);
+      if (await this.store.record(c.userId, day, REMINDER_TITLE, body)) {
         sent += 1;
-        await this.pushTo(c.userId);
+        await this.pushTo(c.userId, body);
       }
     }
     return sent;
   }
 
   // ponytail: un push `failed` n'est pas réessayé (le rappel du jour est déjà écrit) ; ajouter une file si ça arrive souvent.
-  private async pushTo(userId: string): Promise<void> {
+  private async pushTo(userId: string, body: string): Promise<void> {
     if (!this.push) return;
-    const payload = { title: REMINDER_TITLE, body: REMINDER_BODY, url: REMINDER_URL };
+    const payload = { title: REMINDER_TITLE, body, url: REMINDER_URL };
     for (const subscription of await this.push.subscriptions.forUser(userId)) {
       const result = await this.push.sender.send(subscription, payload);
       if (result === 'gone') await this.push.subscriptions.remove(subscription.endpoint);

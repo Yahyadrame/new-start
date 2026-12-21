@@ -1,6 +1,7 @@
 import { DailyChallenge } from '../../features/games';
 import { ProgressScreen } from '../../features/progress';
 import { TodayEpisode } from '../../features/series';
+import { DailySurprise } from '../../features/surprise';
 
 export default function Page() {
   return (
@@ -8,7 +9,7 @@ export default function Page() {
       today={
         <>
           <TodayEpisode />
-          <DailyChallenge />
+          <DailyChallenge after={<DailySurprise />} />
         </>
       }
     />

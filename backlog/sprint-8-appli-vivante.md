@@ -38,5 +38,5 @@ Ordre : NS-801, puis NS-802 et NS-803, puis NS-804 et NS-805, puis NS-806, NS-80
 
 ## NS-809 Écran « Aujourd'hui » (L)
 - [x] Accueil du jour avec le personnage, épisode du jour, défi de 2 minutes, série de jours avec 2 jours de repos par semaine.
-- [ ] Surprise après le défi : expression du jour et scène bonus.
-- [ ] Rappel doux, jamais de message qui culpabilise.
+- [x] Surprise après le défi : expression du jour et scène bonus.
+- [x] Rappel doux, jamais de message qui culpabilise.
