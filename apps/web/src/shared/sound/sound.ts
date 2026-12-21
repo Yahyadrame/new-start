@@ -4,7 +4,7 @@ let context: AudioContext | undefined;
 export const isMuted = () => localStorage.getItem(KEY) === '1';
 export const setMuted = (muted: boolean) => {
   localStorage.setItem(KEY, muted ? '1' : '0');
-  if (muted) window.speechSynthesis?.cancel();
+  if (muted) stopSpeaking();
 };
 
 /** Le contexte audio de toute l'appli : un seul, réveillé s'il dort. */
@@ -36,14 +36,48 @@ function chime(notes: number[]) {
   });
 }
 
-/** Lit une phrase avec la voix anglaise de l'appareil. Demandée par un bouton : ignore le son coupé. */
-export function speak(text: string) {
-  if (!window.speechSynthesis) return;
-  window.speechSynthesis.cancel();
+/** La voix de l'appareil ; absente sur le serveur et certains navigateurs. */
+export const speechVoice = () =>
+  typeof window === 'undefined' ? undefined : (window.speechSynthesis ?? undefined);
+
+export const stopSpeaking = () => speechVoice()?.cancel();
+
+/** La liste des voix arrive en retard sur certains appareils : vide, on suppose l'anglais présent. */
+export function hasEnglishVoice() {
+  const device = speechVoice();
+  if (!device) return false;
+  const voices = device.getVoices?.() ?? [];
+  return voices.length === 0 || voices.some((v) => v.lang.startsWith('en'));
+}
+
+/**
+ * Seule façon de faire parler la voix de l'appareil, en anglais. Coupe la phrase en cours.
+ * Demandée par un bouton : ignore le son coupé.
+ */
+export function speak(
+  text: string,
+  {
+    rate = 0.9,
+    voice,
+    onEnd,
+    onError,
+  }: {
+    rate?: number;
+    voice?: SpeechSynthesisVoice | undefined;
+    onEnd?: () => void;
+    onError?: () => void;
+  } = {},
+) {
+  const device = speechVoice();
+  if (!device) return;
+  device.cancel();
   const utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = 'en-US';
-  utterance.rate = 0.9;
-  window.speechSynthesis.speak(utterance);
+  utterance.lang = voice?.lang ?? 'en-US';
+  utterance.rate = rate;
+  if (voice) utterance.voice = voice;
+  if (onEnd) utterance.onend = onEnd;
+  if (onError) utterance.onerror = onError;
+  device.speak(utterance);
 }
 
 /** Petit son de validation, puis le mot lu. */

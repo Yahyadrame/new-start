@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import manifest from './audio-manifest.json';
 import recordedMouths from './audio-mouths.json';
 import { mouthAt, timeLine, trackMouth, type Mouth } from '../../shared/character/visemes';
+import { hasEnglishVoice, speak, speechVoice, stopSpeaking } from '../../shared/sound/sound';
 import { nameRecording } from './name-lines';
 
 // Texte anglais → fichier enregistré (`pnpm --filter @newstart/ai audio`).
@@ -15,8 +16,6 @@ const recording = (text: string | undefined) =>
 
 /** Vrai si une voix préparée existe pour ce texte. */
 export const hasRecording = (text: string) => !!recording(text);
-
-const synth = () => (typeof window === 'undefined' ? undefined : window.speechSynthesis);
 
 export const RATES = [0.5, 0.75, 1, 1.25, 1.5, 2] as const;
 export type Rate = (typeof RATES)[number];
@@ -60,7 +59,7 @@ export function useLinePlayer(
     clearTimeout(timer.current);
     current.current = null;
     player.current?.pause();
-    synth()?.cancel();
+    stopSpeaking();
   }, []);
 
   // Fin d'une réplique : silence puis la suivante, sauf si c'est à l'élève de parler.
@@ -71,7 +70,7 @@ export function useLinePlayer(
     } else if (at < texts.length - 1) {
       timer.current = setTimeout(() => {
         setIndex(at + 1);
-        speak(at + 1, speedRef.current);
+        playLine(at + 1, speedRef.current);
       }, SILENCE);
     } else {
       setPlaying(false);
@@ -105,54 +104,46 @@ export function useLinePlayer(
   };
 
   // Appelé depuis le clic : iOS refuse le son en dehors d'un geste.
-  const speak = (at: number, speed: number) => {
+  const playLine = (at: number, speed: number) => {
     const file = recording(texts[at]);
     if (file) return playFile(file, at, speed);
-    const voice = synth();
-    if (!voice) return;
+    const device = speechVoice();
+    if (!device) return;
     stop();
-    const utterance = new SpeechSynthesisUtterance(texts[at]);
-    utterance.lang = 'en-US';
-    utterance.rate = speed;
     // Une personne sur deux, dans l'ordre d'entrée en scène ; les autres gardent la voix par défaut.
     const speaker = speakers?.[at];
-    if (speaker && [...new Set(speakers)].indexOf(speaker) % 2) {
-      const second = secondVoice(voice.getVoices());
-      if (second) {
-        utterance.voice = second;
-        utterance.lang = second.lang;
-      }
-    }
-    utterance.onend = () => {
-      if (current.current === utterance) advance(at);
-    };
-    utterance.onerror = () => {
-      if (current.current === utterance) setPlaying(false);
-    };
-    current.current = utterance;
+    const second = speaker && [...new Set(speakers)].indexOf(speaker) % 2;
+    const token = {};
+    current.current = token;
     spoken.current = { at: performance.now(), speed };
     setPlaying(true);
-    voice.speak(utterance);
+    speak(texts[at] ?? '', {
+      rate: speed,
+      voice: second ? secondVoice(device.getVoices()) : undefined,
+      onEnd: () => {
+        if (current.current === token) advance(at);
+      },
+      onError: () => {
+        if (current.current === token) setPlaying(false);
+      },
+    });
   };
 
   const go = (at: number) => {
     setHeld(null);
     setIndex(at);
     setEnded(false);
-    if (playing) speak(at, rate);
+    if (playing) playLine(at, rate);
   };
 
   useEffect(() => {
-    const voice = synth();
-    if (!voice) return setVoiceAvailable(false);
-    const check = () => {
-      const voices = voice.getVoices(); // vide tant que le navigateur charge
-      setVoiceAvailable(!voices.length || voices.some((v) => v.lang.startsWith('en')));
-    };
+    const device = speechVoice();
+    if (!device) return setVoiceAvailable(false);
+    const check = () => setVoiceAvailable(hasEnglishVoice());
     check();
-    voice.addEventListener('voiceschanged', check);
+    device.addEventListener('voiceschanged', check);
     return () => {
-      voice.removeEventListener('voiceschanged', check);
+      device.removeEventListener('voiceschanged', check);
       stop();
     };
   }, [stop]);
@@ -160,11 +151,11 @@ export function useLinePlayer(
   const play = () => {
     setHeld(null);
     setEnded(false);
-    speak(index, rate);
+    playLine(index, rate);
     // iOS ne débloque que pendant un toucher : on amorce aussi l'autre source de son.
     const file = texts.map(recording).find(Boolean);
     if (recording(texts[index])) {
-      if (texts.some((text) => !recording(text))) synth()?.speak(new SpeechSynthesisUtterance(''));
+      if (texts.some((text) => !recording(text))) speak('');
     } else if (file && !player.current) {
       const audio = (player.current = new Audio());
       audio.muted = true;
@@ -206,7 +197,7 @@ export function useLinePlayer(
     setHeld(null);
     if (index >= texts.length - 1) return setEnded(true);
     setIndex(index + 1);
-    speak(index + 1, rate);
+    playLine(index + 1, rate);
   };
 
   return {
@@ -242,7 +233,7 @@ export function useLinePlayer(
       if (recording(texts[index]) && player.current) {
         player.current.defaultPlaybackRate = speed;
         player.current.playbackRate = speed;
-      } else speak(index, speed);
+      } else playLine(index, speed);
     },
   };
 }

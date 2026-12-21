@@ -4,6 +4,7 @@ import type { MissingWordQuestion } from '@newstart/shared';
 import { Button } from '@newstart/ui';
 import { useEffect } from 'react';
 import fr from '../../shared/i18n/fr.json';
+import { speak, speechVoice, stopSpeaking } from '../../shared/sound/sound';
 import { ChoicesTranslation } from './translation';
 import { GameEnd, reviewedFrom } from './game-end';
 import type { GameOutcome } from './games-api';
@@ -11,18 +12,6 @@ import { QuizRoundView } from './quiz-round-view';
 import { useQuizRound } from './use-quiz-round';
 
 const t = fr.games;
-const synth = () => (typeof window === 'undefined' ? undefined : window.speechSynthesis);
-
-/** Dit la phrase en anglais avec la voix du navigateur (gratuite, déjà utilisée par la série). */
-export function say(text: string, rate: number) {
-  const voice = synth();
-  if (!voice) return;
-  voice.cancel();
-  const utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = 'en-US';
-  utterance.rate = rate;
-  voice.speak(utterance);
-}
 
 /** Écoute et choisis : on entend la phrase d'exemple, on choisit l'expression entendue. */
 export function ListenGame({
@@ -41,7 +30,7 @@ export function ListenGame({
   const { index, question, picked, answered, score, streak, startedAt, missed, choose, next } =
     useQuizRound<string, MissingWordQuestion>(questions, onFinish);
   // Une phrase qui parle encore ne doit pas déborder sur l'écran de fin ou un autre jeu.
-  useEffect(() => () => synth()?.cancel(), []);
+  useEffect(() => stopSpeaking, []);
   if (!question) {
     return (
       <GameEnd
@@ -58,7 +47,7 @@ export function ListenGame({
     );
   }
   const full = question.sentence.replace('___', question.answer);
-  const canSpeak = synth() !== undefined;
+  const canSpeak = speechVoice() !== undefined;
 
   return (
     <QuizRoundView
@@ -68,10 +57,14 @@ export function ListenGame({
       prompt={
         canSpeak ? (
           <div className="flex flex-wrap gap-3">
-            <Button className="min-h-11" onClick={() => say(full, 0.9)}>
+            <Button className="min-h-11" onClick={() => speak(full)}>
               {t.listen.play}
             </Button>
-            <Button className="min-h-11" variant="outline" onClick={() => say(full, 0.6)}>
+            <Button
+              className="min-h-11"
+              variant="outline"
+              onClick={() => speak(full, { rate: 0.6 })}
+            >
               {t.listen.slow}
             </Button>
           </div>

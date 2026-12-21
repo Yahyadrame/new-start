@@ -8,7 +8,7 @@ import { ensureSession } from '../../shared/auth/session';
 import { TalkingCharacter } from '../../shared/character/talking-character';
 import { mouthAt, timeLine } from '../../shared/character/visemes';
 import fr from '../../shared/i18n/fr.json';
-import { speak } from '../../shared/sound/sound';
+import { speak, stopSpeaking } from '../../shared/sound/sound';
 
 const t = fr.surprise;
 
@@ -33,7 +33,7 @@ export function DailySurprise() {
     void fetchSurprise()
       .then(setItem)
       .catch(() => undefined);
-    return () => window.speechSynthesis?.cancel();
+    return () => stopSpeaking();
   }, []);
 
   if (!item) return null;

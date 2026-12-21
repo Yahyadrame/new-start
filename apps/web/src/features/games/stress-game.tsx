@@ -4,6 +4,7 @@ import type { StressQuestion } from '@newstart/shared';
 import { Button } from '@newstart/ui';
 import { useEffect } from 'react';
 import fr from '../../shared/i18n/fr.json';
+import { speak, speechVoice, stopSpeaking } from '../../shared/sound/sound';
 import { Translation } from './translation';
 import { GameEnd, reviewedFrom } from './game-end';
 import type { GameOutcome } from './games-api';
@@ -11,18 +12,6 @@ import { QuizRoundView } from './quiz-round-view';
 import { useQuizRound } from './use-quiz-round';
 
 const t = fr.games;
-const synth = () => (typeof window === 'undefined' ? undefined : window.speechSynthesis);
-
-/** Dit le mot en anglais avec la voix du navigateur (gratuite, comme Écoute et choisis). */
-function say(word: string) {
-  const voice = synth();
-  if (!voice) return;
-  voice.cancel();
-  const utterance = new SpeechSynthesisUtterance(word);
-  utterance.lang = 'en-US';
-  utterance.rate = 0.8;
-  voice.speak(utterance);
-}
 
 /** Le bon temps : un mot coupé en syllabes, on touche celle qu'on accentue. */
 export function StressGame({
@@ -43,7 +32,7 @@ export function StressGame({
     useQuizRound<string, StressQuestion>(questions, ({ correct }) =>
       onFinish({ correct, missedIds: [] }),
     );
-  useEffect(() => () => synth()?.cancel(), []);
+  useEffect(() => stopSpeaking, []);
   if (!question) {
     return (
       <GameEnd
@@ -70,11 +59,11 @@ export function StressGame({
           <p className="rounded-2xl border border-line px-5 py-3 font-display text-2xl font-bold">
             {question.word}
           </p>
-          {synth() !== undefined && (
+          {speechVoice() !== undefined && (
             <Button
               className="min-h-11"
               variant="outline"
-              onClick={() => say(question.word)}
+              onClick={() => speak(question.word, { rate: 0.8 })}
               aria-label={t.stress.listen.replace('{word}', question.word)}
             >
               {t.stress.play}
