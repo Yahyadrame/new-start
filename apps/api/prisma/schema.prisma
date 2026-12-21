@@ -503,6 +503,17 @@ model StatusView {
   @@unique([userId, postId])
 }
 
+/// Les expressions du jour, gérées dans la console (NS-809).
+model Surprise {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  expression String
+  meaningFr  String
+  example    String
+  exampleFr  String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
 model Announcement {
   id          String             @id @default(uuid(7)) @db.Uuid
   title       String

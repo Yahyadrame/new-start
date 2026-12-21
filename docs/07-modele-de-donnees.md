@@ -271,4 +271,5 @@ model UsageCounter {
 - `StatusView` : les statuts déjà vus par une personne, effacés avec son compte.
 - `Announcement` : nos annonces, avec leur période. Elles forment aussi le fil du compte officiel (NS-714) ; `User.announcementsReadAt` garde la dernière ouverture du fil.
 - `AiUsage` : l'usage de l'IA par jour, type d'appel (`llm`, `stt`, `tts`, `vision`) et fournisseur : appels, échecs, replis, tokens. Aucun identifiant de personne ni contenu (NS-706).
+- `Surprise` : les expressions du jour (NS-809), gérées dans la console ; 30 sont remplies par la migration.
 - `AnnouncementView` : une ligne par personne et par annonce vue (clé unique), pour compter les vues sans doublon (NS-710). `Announcement.channels` dit où elle paraît (`status`, `banner`, `notification`) ; `buttonLabel` et `buttonPath` forment le bouton facultatif, vers une page de l’appli. `notifiedAt` marque l'envoi des notifications, fait une seule fois par le minuteur des rappels ; chaque envoi écrit une ligne `NotificationLog` de type `announcement` (clé unique par personne et par annonce).
