@@ -10,6 +10,7 @@ import { Button, Input, Skeleton, Tabs, TabsContent, TabsList, TabsTrigger } fro
 import { Search } from 'lucide-react';
 import { type FormEvent, useCallback, useEffect, useState } from 'react';
 import fr from '../../shared/i18n/fr.json';
+import { AdminSurprises } from './admin-surprises';
 import { getAdmin } from './stats-api';
 
 const t = fr.adminShell.content;
@@ -186,12 +187,15 @@ function Episodes() {
   );
 }
 
-/** Les mots, les expressions et la série : on les consulte ici, on les modifie dans le dépôt. */
+/** Les mots, les expressions et la série : consultés ici, modifiés dans le dépôt. Les expressions du jour se gèrent ici. */
 export function AdminContent() {
   return (
     <main className="p-3.5 md:px-6">
       <Tabs defaultValue="episodes">
-        <TabsList aria-label={t.tabsLabel} className="rounded-xl bg-surface-2">
+        <TabsList
+          aria-label={t.tabsLabel}
+          className="max-w-full overflow-x-auto rounded-xl bg-surface-2"
+        >
           <TabsTrigger value="episodes" className={tab}>
             {t.episodes}
           </TabsTrigger>
@@ -200,6 +204,9 @@ export function AdminContent() {
           </TabsTrigger>
           <TabsTrigger value="expressions" className={tab}>
             {t.expressions}
+          </TabsTrigger>
+          <TabsTrigger value="surprises" className={tab}>
+            {t.surprises.title}
           </TabsTrigger>
         </TabsList>
         <TabsContent value="episodes">
@@ -210,6 +217,9 @@ export function AdminContent() {
         </TabsContent>
         <TabsContent value="expressions">
           <CoreList path="expressions" label={t.expressions} columns={expressionColumns} />
+        </TabsContent>
+        <TabsContent value="surprises">
+          <AdminSurprises />
         </TabsContent>
       </Tabs>
     </main>
