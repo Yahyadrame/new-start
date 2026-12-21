@@ -1,5 +1,14 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { isMuted, playPick, playVerdict, setMuted, speak as say } from './sound';
+import {
+  hasEnglishVoice,
+  isMuted,
+  playPick,
+  playVerdict,
+  setMuted,
+  speak as say,
+  speechVoice,
+  stopSpeaking,
+} from './sound';
 
 const speak = vi.fn();
 const start = vi.fn();
@@ -67,5 +76,30 @@ describe('sound', () => {
     playVerdict(true);
     playVerdict(false);
     expect(start).toHaveBeenCalledTimes(5);
+  });
+  it('applique la vitesse, la voix et les rappels demandés', () => {
+    stubAudio();
+    const onEnd = vi.fn();
+    const onError = vi.fn();
+    const british = { lang: 'en-GB' } as SpeechSynthesisVoice;
+    say('Hi', { rate: 0.6, voice: british, onEnd, onError });
+    const said = speak.mock.calls[0]?.[0];
+    expect(said).toMatchObject({ rate: 0.6, voice: british, lang: 'en-GB' });
+    said.onend();
+    said.onerror();
+    expect(onEnd).toHaveBeenCalled();
+    expect(onError).toHaveBeenCalled();
+  });
+  it("sait si l'appareil peut parler anglais", () => {
+    expect(speechVoice()).toBeUndefined();
+    expect(hasEnglishVoice()).toBe(false);
+    expect(() => stopSpeaking()).not.toThrow();
+    const voices: { lang: string }[] = [];
+    vi.stubGlobal('speechSynthesis', { getVoices: () => voices });
+    expect(hasEnglishVoice()).toBe(true); // liste pas encore chargée
+    voices.push({ lang: 'fr-FR' });
+    expect(hasEnglishVoice()).toBe(false);
+    voices.push({ lang: 'en-US' });
+    expect(hasEnglishVoice()).toBe(true);
   });
 });

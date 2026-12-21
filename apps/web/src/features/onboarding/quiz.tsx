@@ -13,20 +13,13 @@ import { Volume2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Coach, Progress } from '../../shared/flow';
 import fr from '../../shared/i18n/fr.json';
-import { playPick, playVerdict, speak } from '../../shared/sound/sound';
+import { hasEnglishVoice, playPick, playVerdict, speak } from '../../shared/sound/sound';
 import { SoundToggle } from '../../shared/sound/sound-toggle';
 
 const t = fr.quiz;
 const tile =
   'min-h-14 rounded-2xl border-2 border-b-4 px-4 py-3 text-[16px] font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-text disabled:cursor-default';
 const look = (on: boolean) => (on ? 'border-accent bg-surface-2' : 'border-line bg-surface-1');
-
-/** La liste des voix arrive en retard sur certains appareils : vide, on suppose l'anglais présent. */
-function canListen() {
-  if (!window.speechSynthesis) return false;
-  const voices = window.speechSynthesis.getVoices?.() ?? [];
-  return voices.length === 0 || voices.some((v) => v.lang.startsWith('en'));
-}
 
 /** Indices des mots, mélangés, jamais dans le bon ordre. */
 function shuffle(length: number) {
@@ -36,7 +29,7 @@ function shuffle(length: number) {
 }
 
 function start(answers: QuizAnswer[]) {
-  const question = nextQuestion(answers, canListen());
+  const question = nextQuestion(answers, hasEnglishVoice());
   return {
     answers,
     question,

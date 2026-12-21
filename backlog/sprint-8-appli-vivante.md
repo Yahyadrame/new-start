@@ -7,7 +7,7 @@ Ordre : NS-801, puis NS-802 et NS-803, puis NS-804 et NS-805, puis NS-806, NS-80
 ## NS-801 Socle sonore et mouvement (S)
 - [x] Un seul contexte audio et la fanfare de fin respecte le son coupé. (PR1)
 - [x] Un petit module de mouvement partagé : durées, courbes, `useReducedMotion`. (PR1)
-- [ ] Une seule façon de faire parler la voix du téléphone : `listen-game`, `stress-game`, `say-it-game` et `use-line-player` lancent encore la leur. (PR2)
+- [x] Une seule façon de faire parler la voix du téléphone : `listen-game`, `stress-game`, `say-it-game` et `use-line-player` passent par `speak` de `shared/sound`. (PR2)
 
 ## NS-802 Juste ou raté vivant dans les jeux (M)
 - [x] Verdict animé (la bonne réponse rebondit, la mauvaise secoue doucement), son court qui respecte le son coupé et mot de Kiki en anglais (« Nice! », « Almost! », « 3 in a row! »), dans les 4 jeux à choix. (PR1)

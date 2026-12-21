@@ -6,7 +6,7 @@ const ensureSession = vi.fn();
 const speak = vi.fn();
 const fetchMock = vi.fn();
 vi.mock('../../shared/auth/session', () => ({ ensureSession }));
-vi.mock('../../shared/sound/sound', () => ({ speak }));
+vi.mock('../../shared/sound/sound', () => ({ speak, stopSpeaking: vi.fn() }));
 const { DailySurprise } = await import('./daily-surprise');
 
 const t = fr.surprise;

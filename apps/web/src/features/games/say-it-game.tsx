@@ -10,13 +10,12 @@ import { SpokenResult } from '../../shared/speech/spoken-result';
 import { useSpokenAttempt } from '../../shared/speech/use-spoken-attempt';
 import { GameEnd, reviewedFrom } from './game-end';
 import type { GameOutcome } from './games-api';
-import { say } from './listen-game';
+import { speak, speechVoice, stopSpeaking } from '../../shared/sound/sound';
 import { Translation } from './translation';
 
 const t = fr.games.sayIt;
 const speech = fr.series.repeat;
 const MAX_TRIES = 2;
-const synth = () => (typeof window === 'undefined' ? undefined : window.speechSynthesis);
 
 const count = (text: string) => text.split(/\s+/).filter(Boolean).length;
 
@@ -50,7 +49,7 @@ export function SayItGame({
   const [missed, setMissed] = useState<number[]>([]);
   const [startedAt] = useState(Date.now);
   const question = questions.at(index);
-  useEffect(() => () => synth()?.cancel(), []);
+  useEffect(() => stopSpeaking, []);
 
   if (!question) {
     return (
@@ -109,7 +108,7 @@ function Phrase({
       empty: speech.empty,
       unavailable: t.unavailable,
     },
-    onStart: () => synth()?.cancel(),
+    onStart: stopSpeaking,
   });
   const { recording, busy, words, tries, error } = attempt;
   const understood = words ? isUnderstood(question, words) : null;
@@ -133,13 +132,13 @@ function Phrase({
         {full}
       </p>
       <div className="flex flex-wrap justify-center gap-3">
-        {synth() && (
+        {speechVoice() && (
           // Pendant l'enregistrement, le micro capterait le modèle.
           <Button
             variant="outline"
             className="min-h-11"
             disabled={recording}
-            onClick={() => say(full, 0.9)}
+            onClick={() => speak(full)}
           >
             <Volume2 aria-hidden="true" className="size-4" />
             {fr.games.listen.play}
