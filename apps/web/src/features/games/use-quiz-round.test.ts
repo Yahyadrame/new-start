@@ -28,5 +28,6 @@ describe('useQuizRound', () => {
     act(() => result.current.next());
     act(() => result.current.choose('x'));
     expect(result.current.streak).toBe(0);
+    expect(result.current.results).toEqual([true, false]);
   });
 });
