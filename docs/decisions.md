@@ -375,3 +375,7 @@ Choix du porteur du projet, sur les recommandations du plan `docs/plan-animation
 ## 2026-12-18 : écran « Aujourd'hui » (NS-809)
 
 Choix du porteur du projet : l'onglet « Aujourd'hui » remplace « Progrès » dans la barre du bas et contient aussi les progrès.
+
+## 2026-12-19 : texte du rappel (NS-809)
+
+Choix du porteur du projet : titre « Kiki te fait signe » et trois messages qui tournent selon le jour, sans reproche ni série à sauver. Écarté : un message unique, ou un texte différent après plusieurs jours d'absence.
