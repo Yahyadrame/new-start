@@ -17,12 +17,14 @@ export function useQuizRound<A, Q extends Gradable<A>>(
   const [score, setScore] = useState(0);
   const [streak, setStreak] = useState(0);
   const [missed, setMissed] = useState<number[]>([]);
+  const [results, setResults] = useState<boolean[]>([]);
   const [startedAt] = useState(Date.now);
   const question = questions.at(index);
 
   const choose = (value: A) => {
     if (!question || picked !== null) return;
     setPicked(value);
+    setResults((r) => [...r, value === question.answer]);
     if (value === question.answer) {
       setScore((s) => s + 1);
       setStreak((s) => s + 1);
@@ -44,6 +46,7 @@ export function useQuizRound<A, Q extends Gradable<A>>(
     score,
     streak,
     missed,
+    results,
     startedAt,
     choose,
     next,

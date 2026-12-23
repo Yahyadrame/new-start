@@ -1,6 +1,7 @@
 import { Button } from '@newstart/ui';
 import type { ReactNode } from 'react';
 import fr from '../../shared/i18n/fr.json';
+import { QuizGauge } from './quiz-gauge';
 import { Verdict } from './verdict';
 
 const t = fr.games;
@@ -22,6 +23,7 @@ export function QuizRoundView({
   picked,
   answered,
   streak = 0,
+  results = [],
   onChoose,
   onNext,
 }: Readonly<{
@@ -37,6 +39,8 @@ export function QuizRoundView({
   answered: boolean;
   /** Bonnes réponses d'affilée, pour le mot de Kiki. */
   streak?: number;
+  /** Réponses données, dans l'ordre, pour la jauge. */
+  results?: readonly boolean[];
   onChoose: (choice: string) => void;
   onNext: () => void;
 }>) {
@@ -45,6 +49,7 @@ export function QuizRoundView({
       <p className="text-sm text-text-muted">
         {t.progress.replace('{n}', String(index + 1)).replace('{total}', String(total))}
       </p>
+      <QuizGauge total={total} results={results} streak={streak} />
       <p>{hint}</p>
       {prompt}
       <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">

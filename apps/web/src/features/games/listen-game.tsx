@@ -27,8 +27,19 @@ export function ListenGame({
   /** L'XP gagné, une fois connu. */
   xp: number | null;
 }>) {
-  const { index, question, picked, answered, score, streak, startedAt, missed, choose, next } =
-    useQuizRound<string, MissingWordQuestion>(questions, onFinish);
+  const {
+    index,
+    question,
+    picked,
+    answered,
+    score,
+    streak,
+    results,
+    startedAt,
+    missed,
+    choose,
+    next,
+  } = useQuizRound<string, MissingWordQuestion>(questions, onFinish);
   // Une phrase qui parle encore ne doit pas déborder sur l'écran de fin ou un autre jeu.
   useEffect(() => stopSpeaking, []);
   if (!question) {
@@ -82,6 +93,7 @@ export function ListenGame({
       picked={picked}
       answered={answered}
       streak={streak}
+      results={results}
       onChoose={choose}
       onNext={next}
     />

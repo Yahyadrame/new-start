@@ -774,6 +774,11 @@
       "goodTry": "Good try!",
       "streak": "{n} in a row!"
     },
+    "gauge": {
+      "labelOne": "{n} bonne réponse sur {total}",
+      "labelMany": "{n} bonnes réponses sur {total}",
+      "streak": "{n} de suite"
+    },
     "next": "Question suivante",
     "finish": "Voir mon score",
     "end": {

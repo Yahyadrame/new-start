@@ -28,10 +28,21 @@ export function StressGame({
   xp: number | null;
 }>) {
   // Les rangs sont ceux des mots, pas des expressions : rien à envoyer à la révision.
-  const { index, question, picked, answered, score, streak, startedAt, missed, choose, next } =
-    useQuizRound<string, StressQuestion>(questions, ({ correct }) =>
-      onFinish({ correct, missedIds: [] }),
-    );
+  const {
+    index,
+    question,
+    picked,
+    answered,
+    score,
+    streak,
+    results,
+    startedAt,
+    missed,
+    choose,
+    next,
+  } = useQuizRound<string, StressQuestion>(questions, ({ correct }) =>
+    onFinish({ correct, missedIds: [] }),
+  );
   useEffect(() => stopSpeaking, []);
   if (!question) {
     return (
@@ -85,6 +96,7 @@ export function StressGame({
       picked={picked}
       answered={answered}
       streak={streak}
+      results={results}
       onChoose={choose}
       onNext={next}
     />

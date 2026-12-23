@@ -6,6 +6,7 @@ import fr from '../../shared/i18n/fr.json';
 import { GameEnd, reviewedFrom } from './game-end';
 import type { GameOutcome } from './games-api';
 import { Translation } from './translation';
+import { QuizGauge } from './quiz-gauge';
 import { Verdict } from './verdict';
 import { useQuizRound } from './use-quiz-round';
 
@@ -28,8 +29,19 @@ export function TrueFalseGame({
   /** Texte du bouton de fin (« Rejouer » par défaut). */
   replayLabel?: string;
 }>) {
-  const { index, question, picked, answered, score, streak, startedAt, missed, choose, next } =
-    useQuizRound<boolean, TrueFalseQuestion>(questions, onFinish);
+  const {
+    index,
+    question,
+    picked,
+    answered,
+    score,
+    streak,
+    startedAt,
+    missed,
+    results,
+    choose,
+    next,
+  } = useQuizRound<boolean, TrueFalseQuestion>(questions, onFinish);
   if (!question) {
     return (
       <GameEnd
@@ -54,6 +66,7 @@ export function TrueFalseGame({
       <p className="text-sm text-text-muted">
         {t.progress.replace('{n}', String(index + 1)).replace('{total}', String(questions.length))}
       </p>
+      <QuizGauge total={questions.length} results={results} streak={streak} />
       <div className="rounded-2xl border border-line p-5">
         <p className="font-display text-2xl font-bold">{question.text}</p>
         <p className="mt-2 text-text-muted">{t.trueFalse.means}</p>
