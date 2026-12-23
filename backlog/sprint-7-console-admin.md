@@ -7,7 +7,7 @@ Ordre : A, puis B et D (en parallèle possible), puis C, E, F. 28 PR.
 ## A. Socle et sécurité
 
 ### NS-701 Console : mise en page dédiée (M)
-- [ ] Barre latérale sur ordinateur, menu repliable sur mobile, deux thèmes, pas de barre du bas ; un non-admin voit « Réservé à l'équipe ».
+- [x] Barre latérale sur ordinateur, menu repliable sur mobile, deux thèmes, pas de barre du bas ; un non-admin voit « Réservé à l'équipe ».
 - PR1 : mise en page `/admin`, navigation, garde d'affichage.
 - PR2 : page des statuts dans le nouveau cadre, accueil, tests de bout en bout et d'accessibilité.
 
@@ -23,13 +23,13 @@ Ordre : A, puis B et D (en parallèle possible), puis C, E, F. 28 PR.
 - PR3 : écrans et commande de réinitialisation.
 
 ### NS-714 Arrivée directe dans la console (S)
-- [ ] Un administrateur arrive sur `/admin` à la connexion et à l'ouverture de l'appli ; « Voir l'application » le laisse dans l'appli jusqu'à la prochaine connexion ; un élève ne voit aucun changement.
+- [x] Un administrateur arrive sur `/admin` à la connexion et à l'ouverture de l'appli ; « Voir l'application » le laisse dans l'appli jusqu'à la prochaine connexion ; un élève ne voit aucun changement.
 - Une PR.
 
 ## B. Statistiques (après NS-701)
 
 ### NS-704 API des statistiques (M)
-- [ ] Inscrits, actifs (jour, 7 et 30 jours), activité par jour, rétention J1/J7, répartitions ; 365 jours au plus.
+- [x] Inscrits, actifs (jour, 7 et 30 jours), activité par jour, rétention J1/J7, répartitions ; 365 jours au plus.
 - PR1 : index, vue d'ensemble, séries par jour.
 - PR2 : rétention et répartitions.
 
@@ -87,9 +87,9 @@ Ordre : A, puis B et D (en parallèle possible), puis C, E, F. 28 PR.
 
 ### NS-715 Une console rangée, comme un vrai tableau de bord (L)
 Maquette validée par le porteur le 16/12 (menu repliable, cartes, courbes, onglets).
-- [ ] Cadre : logo, menu par groupes, réductible (Ctrl+B) et retenu ; tiroir sur mobile ; thème clair ou sombre.
-- [ ] Statuts en onglets, annonces sur leur page.
-- [ ] Tableau de bord avec les vrais chiffres et les courbes (Recharts), après NS-704.
+- [x] Cadre : logo, menu par groupes, réductible (Ctrl+B) et retenu ; tiroir sur mobile ; thème clair ou sombre.
+- [x] Statuts en onglets, annonces sur leur page.
+- [x] Tableau de bord avec les vrais chiffres et les courbes (Recharts), après NS-704.
 - PR1 : cadre. PR2 : statuts et annonces. PR3 : tableau de bord.
 
 ### NS-716 Réglages : limites et administrateurs en lecture (M)

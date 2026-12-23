@@ -23,9 +23,9 @@
 
 ## NS-105 — Écran Inscription (11) · M
 
-- [ ] Prénom (obligatoire, 2 à 30 caractères), numéro de téléphone (obligatoire, validé avec `libphonenumber-js`, enregistré en E.164, indicatif +221 par défaut, unique par compte), objectif, année de naissance, puis Google ou code par e-mail.
-- [ ] Case de consentement SMS séparée et décochée par défaut (`smsOptIn`) ; le numéro reste « non vérifié » jusqu'à l'activation des SMS.
-- [ ] Consentement aux conditions ; consentement séparé pour les enregistrements vocaux.
+- [x] Prénom (obligatoire, 2 à 30 caractères), numéro de téléphone (obligatoire, validé avec `libphonenumber-js`, enregistré en E.164, indicatif +221 par défaut, unique par compte), objectif, année de naissance, puis Google ou code par e-mail.
+- [x] Case de consentement SMS séparée et décochée par défaut (`smsOptIn`) ; le numéro reste « non vérifié » jusqu'à l'activation des SMS.
+- [x] Consentement aux conditions ; consentement séparé pour les enregistrements vocaux.
 
 ## NS-106 — Test de niveau (2) · L
 
