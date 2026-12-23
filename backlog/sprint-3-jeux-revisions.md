@@ -4,7 +4,7 @@
 
 _Fonctions pures dans `packages/shared/src/game-questions.ts` (faites, 2026-11-20). Reste : stocker les phrases d'exemple (colonne ou table, génération LLM relue) et la route qui sert les questions._
 
-- [ ] Questions générées depuis `Expression` : Vrai ou faux (traduction juste ou celle d'une autre expression), Mot manquant (phrase d'exemple + 3 leurres de la même semaine), Associer (4 paires).
+- [x] Questions générées depuis `Expression` : Vrai ou faux (traduction juste ou celle d'une autre expression), Mot manquant (phrase d'exemple + 3 leurres de la même semaine), Associer (4 paires).
 - [ ] Les phrases d'exemple sont générées une fois par le LLM, relues, et stockées (pas de génération à chaque partie).
 
 ## NS-302 — Écran Jeux (7) · S
@@ -24,14 +24,14 @@ _Découpé le 2026-11-20 : (1) API `GET /games/:type/questions` pour Vrai ou fau
 _Découpé le 2026-11-20 : (1) ordonnanceur `ts-fsrs` dans `modules/reviews/domain` (fait), (2) modèle `ReviewCard`, migration, stockage et service (fait), (3) routes `GET /reviews/due` et `POST /reviews/:id/grade` (faites), (4) cartes créées depuis le carnet et les jeux, (5) carte « À réviser » sur l'écran Jeux : séance carte par carte, notes À revoir / Difficile / Bien / Facile (faite le 2026-11-21)._
 _Décidé le 2026-11-20 : les cartes ne viennent que des expressions ratées dans les jeux ; le carnet n'en crée pas (voir `docs/decisions.md`). La tranche 4 attend donc NS-303._
 
-- [ ] Algorithme FSRS (librairie `ts-fsrs`) ; une carte est créée pour chaque expression ratée dans un jeu (faite : l'écran envoie les expressions ratées à `POST /reviews/missed`).
-- [ ] `GET /reviews/due`, `POST /reviews/:id/grade`.
+- [x] Algorithme FSRS (librairie `ts-fsrs`) ; une carte est créée pour chaque expression ratée dans un jeu (faite : l'écran envoie les expressions ratées à `POST /reviews/missed`).
+- [x] `GET /reviews/due`, `POST /reviews/:id/grade`.
 
 ## NS-305 — Hors connexion (17) · L
 
 - [ ] PWA (Serwist) : interface, jeux de base et 200 prochaines cartes en cache. _Interface en cache faite (tranche 1) ; jeux hors ligne faits (tranche 2, 60 dernières questions par jeu) ; cartes de révision restantes._
 - [x] File d'attente des réponses, synchronisée au retour du réseau. _Faite (tranche 3) : dans `localStorage` plutôt qu'IndexedDB, les envois étant de petits nombres (voir decisions.md)._
-- [ ] Écran et bandeau « Pas de connexion ». _Bandeau fait (2026-11-21, `shared/network`, sur toutes les pages). Écran dédié `/offline` et service worker Serwist faits le 2026-12-09 (tranche 1 sur 3)._
+- [x] Écran et bandeau « Pas de connexion ». _Bandeau fait (2026-11-21, `shared/network`, sur toutes les pages). Écran dédié `/offline` et service worker Serwist faits le 2026-12-09 (tranche 1 sur 3)._
 
 ## NS-306 — Argot récent · M
 

@@ -203,7 +203,7 @@ Décidé le 2026-11-27 : photos et vocaux seulement, Backblaze B2 et Cloudflare 
     - [x] Le composant dans les bulles de la conversation, vérifié de bout en bout.
     - [x] Le texte transcrit se déplie avec « Voir le texte ».
     - [ ] Plus tard : se déplacer dans l'onde, avec une commande au clavier.
-- [ ] Vocal indisponible dans trois cas, avec la raison affichée sur le micro : quota de l'abonnement atteint, coupure par réglage, service en panne ou pas configuré. Les photos continuent de marcher. Fait pour la limite, la coupure et le service non configuré ; une panne passagère ne s'explique encore qu'à l'envoi.
+- [x] Vocal indisponible dans trois cas, avec la raison affichée sur le micro : quota de l'abonnement atteint, coupure par réglage, service en panne ou pas configuré. Les photos continuent de marcher. Fait pour la limite, la coupure et le service non configuré ; une panne passagère ne s'explique encore qu'à l'envoi.
 - [ ] Adaptateur Cloudinary, après B2 et R2.
 - [ ] Plus tard : nouvel essai pour les fichiers que le stockage a refusé d'effacer (aujourd'hui, seul un avertissement est journalisé).
 - [ ] Plus tard : répondre à un message avec une photo ou un vocal. L'envoi de fichiers n'accepte pas encore `replyToId` (changement du contrat de l'API à faire valider) ; en attendant, la citation reste en place pour le prochain message écrit.

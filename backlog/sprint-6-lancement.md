@@ -14,7 +14,7 @@ _Tranche 1 faite le 2026-11-21 : axe-core sur Discussions, Explorer, Progrès et
 
 ## NS-610 — Contraste de la couleur danger · S
 
-- [ ] `--color-danger` (`#E5484D`, `docs/04-design-system.md`) n'atteint que 3,91:1 : texte d'erreur sur fond blanc (« Ton carnet ne se charge pas. ») et texte blanc du bouton de suppression sur l'écran Profil. La règle est 4,5:1. Trouvé par axe-core le 2026-11-21 ; l'écran Profil n'est pas encore dans `screens-accessibility.spec.ts` à cause de cela.
+- [x] `--color-danger` (`#E5484D`, `docs/04-design-system.md`) n'atteint que 3,91:1 : texte d'erreur sur fond blanc (« Ton carnet ne se charge pas. ») et texte blanc du bouton de suppression sur l'écran Profil. La règle est 4,5:1. Trouvé par axe-core le 2026-11-21 ; l'écran Profil n'est pas encore dans `screens-accessibility.spec.ts` à cause de cela.
 - [x] Décidé par le porteur du projet le 2026-11-21 : assombrir le jeton. `--color-danger` vaut `#C8363B` en clair et reste `#E5484D` en sombre (5,37:1 sur le noir) ; le nouveau `--color-danger-solid` (`#C8363B`) sert de fond aux boutons rouges, texte blanc dessus (5,19:1). Un test de contraste garde les valeurs.
 - [x] Profil ajouté au test d'accessibilité.
 

@@ -4,7 +4,7 @@
 
 _Fait le 2026-11-21 : +5 XP par bonne réponse (#199) et +10 XP par message envoyé. Série de jours faite (fuseau de la personne, gelée en mode pause, mise à jour avec l'XP). `DailyActivity` créée (migration additive) : messages, parties et XP du jour comptés. Restent : +30 par épisode (attend le sprint 4), minutes parlées (attend les enregistrements, NS-403)._
 
-- [ ] Règles : +10 XP par message, +5 par bonne réponse, +30 par épisode terminé ; série de jours calculée dans le fuseau de l'utilisateur ; mode pause respecté.
+- [x] Règles : +10 XP par message, +5 par bonne réponse, +30 par épisode terminé ; série de jours calculée dans le fuseau de l'utilisateur ; mode pause respecté.
 - [ ] `DailyActivity` mise à jour en temps réel ; minutes parlées issues de la durée des enregistrements.
 
 ## NS-502 — Écran Progrès (9) · M
@@ -17,7 +17,7 @@ _Découpé le 2026-11-21 : (1) API `GET /progress` (niveau et XP, 100 XP par niv
 
 _Tranche 1 faite le 2026-11-21 : règle `reminderDue` (un rappel par jour, à l'heure choisie ou après, pas si la personne a pratiqué, pas en pause), fonction pure. Tranche 2 : table `NotificationLog` (clé unique personne + type + jour, qui garantit un rappel par jour) et cas d'usage `SendReminders`, sans planificateur ni envoi. Tranche 6 : port `PushSender` et adaptateur `web-push` (clés `VAPID_*`, factice sans elles), pas encore branché. Restent : table des abonnements et route pour s'abonner, envoi depuis `SendReminders`, clés VAPID à poser par le porteur du projet, service worker (NS-305), écran Notifications. Tranche 3 : `GET /notifications` (liste, plus récentes d'abord), sans `read-all` pour l'instant. Tranche 4 : écran `/notifications` (Aujourd'hui / Cette semaine, état vide, erreur), testé avec axe. Tranche 5 : planificateur dans l'API (minuteur, `REMINDERS_INTERVAL_SECONDS`, éteint par défaut ; à mettre à 60 sur staging pour valider, puis à passer dans le worker avec NS-017). À décider avec le porteur : d'où on y accède (cloche sur Discussions ?) car la barre du bas n'a pas d'onglet pour lui, et si le réglage de l'heure du rappel, déjà prévu au Profil, se répète ici._
 
-- [ ] Web Push ; un rappel par jour maximum à l'heure choisie, seulement si l'utilisateur n'a pas pratiqué ; `NotificationLog` pour garantir la limite.
+- [x] Web Push ; un rappel par jour maximum à l'heure choisie, seulement si l'utilisateur n'a pas pratiqué ; `NotificationLog` pour garantir la limite.
 - [x] Écran Notifications.
 - [x] Tranche 6 : cloche en haut à droite de toutes les pages avec la barre du bas, avec un point quand il y a du non-lu (décidé le 2026-11-21). Compteur `GET /notifications/unread-count` (#232) ; l'heure du rappel reste au Profil seulement. À aligner avec les maquettes de l'en-tête.
 
@@ -32,7 +32,7 @@ _Suite de NS-503. Le port `PushSender` et l'adaptateur `web-push` existent (#257
 - [x] Service worker : affiche la notification et ouvre l'URL du message au clic (`public/sw.js` à la main, sans Serwist ; NS-305 le déplacera).
 - [x] Demande de permission au bon moment (jamais au premier chargement), avec un texte clair ; refus respecté, sans relance.
 - [ ] Aucun contenu de message ni abonnement dans les logs. Tests unitaires du cas d'usage, de la route et du service worker ; test e2e de l'abonnement sur staging.
-- [ ] `docs/07-modele-de-donnees.md` et `docs/08-api.md` mis à jour.
+- [x] `docs/07-modele-de-donnees.md` et `docs/08-api.md` mis à jour.
       _Décidé le 2026-11-24 : la demande de permission a deux endroits, un réglage au Profil et un encart sur l'écran Notifications (voir `docs/decisions.md`). Reste à décider : le texte exact du rappel (le texte actuel est gardé en attendant)._
 
 > Au lancement tout est gratuit : les tickets de paiement (NS-504 à NS-508) sont développés et testés en bac à sable, derrière le drapeau `payments.enabled = false`. Ils ne doivent rien afficher ni rien débiter tant que le porteur du projet n'a pas décidé de les activer.

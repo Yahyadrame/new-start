@@ -42,7 +42,7 @@ _Première version (B2, décisions du 2026-11-30 et du 2026-12-03) : texte seul,
 
 _Maquette retenue (2026-11-29) : liste puis plein écran, écran 18 de `docs/05`._
 
-- [ ] Après NS-307. Phrase du jour des contacts et nos annonces ; « Répondre » ouvre la discussion. Aucun statut publié par les utilisateurs, aucune publicité.
+- [x] Après NS-307. Phrase du jour des contacts et nos annonces ; « Répondre » ouvre la discussion. Aucun statut publié par les utilisateurs, aucune publicité.
 
 ## NS-510 — L'IA répète les réponses de la personne dans Jouer/Libre · S
 
@@ -136,9 +136,9 @@ _Ajouté le 2026-12-13 : le porteur ne veut plus de limite de 4 objectifs et 8 p
 
 _Ajouté le 2026-12-13. Conception : `docs/superpowers/specs/2026-12-13-NS-417-quiz-niveau-design.md`. Trois PR._
 
-- [ ] 8 questions variées qui montent ou descendent selon les réponses, avec correction immédiate.
-- [ ] 2 questions à Jade, puis le niveau (A1 à C1) fêté à l'écran.
-- [ ] Deux thèmes, clavier et lecteur d'écran.
+- [x] 8 questions variées qui montent ou descendent selon les réponses, avec correction immédiate.
+- [x] 2 questions à Jade, puis le niveau (A1 à C1) fêté à l'écran.
+- [x] Deux thèmes, clavier et lecteur d'écran.
 
 ### NS-418 Refaire le test de niveau depuis le profil (S)
 

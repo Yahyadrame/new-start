@@ -252,9 +252,9 @@ _Ajouté le 2026-11-24 : le porteur du projet juge l'interface actuelle trop mé
 
 ## NS-034 — Refonte de l'interface, mise en œuvre · L (à découper par écran)
 
-- [ ] Coquille d'application : navigation adaptative (barre latérale sur ordinateur, barre du bas sur mobile) et disposition à deux colonnes pour Discussions.
-- [ ] Discussions et conversation, puis Série, Jeux, Progrès, Notifications, Profil, un écran par PR.
-- [ ] Accessibilité (cibles ≥ 44 px, contrastes 4,5:1), thèmes clair et sombre, tests unitaires et e2e à chaque PR.
+- [x] Coquille d'application : navigation adaptative (barre latérale sur ordinateur, barre du bas sur mobile) et disposition à deux colonnes pour Discussions.
+- [x] Discussions et conversation, puis Série, Jeux, Progrès, Notifications, Profil, un écran par PR.
+- [x] Accessibilité (cibles ≥ 44 px, contrastes 4,5:1), thèmes clair et sombre, tests unitaires et e2e à chaque PR.
 
 ## NS-035 — Accès au Profil depuis la navigation · S
 
