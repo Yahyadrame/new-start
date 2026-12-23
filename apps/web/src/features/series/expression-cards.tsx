@@ -5,6 +5,7 @@ import { Button } from '@newstart/ui';
 import { Volume2 } from 'lucide-react';
 import { useState } from 'react';
 import fr from '../../shared/i18n/fr.json';
+import { KaraokeLine } from './karaoke-line';
 import { useLinePlayer } from './use-line-player';
 
 const t = fr.series.cards;
@@ -44,7 +45,7 @@ export function ExpressionCards({
 function Card({ expression, name }: Readonly<{ expression: Expression; name: string }>) {
   const [flipped, setFlipped] = useState(false);
   const fill = (text: string) => text.replaceAll('[prénom]', name);
-  const { replay, voiceAvailable } = useLinePlayer([fill(expression.en)]);
+  const { replay, voiceAvailable, progress } = useLinePlayer([fill(expression.en)]);
   return (
     <>
       <div aria-live="polite">
@@ -60,9 +61,12 @@ function Card({ expression, name }: Readonly<{ expression: Expression; name: str
             </>
           ) : (
             <>
-              <span lang="en" className="text-xl font-semibold">
-                {fill(expression.en)}
-              </span>
+              <KaraokeLine
+                as="span"
+                text={fill(expression.en)}
+                progress={progress}
+                className="text-xl font-semibold"
+              />
               <span className="text-[13px] text-text-muted">{t.see}</span>
             </>
           )}

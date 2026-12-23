@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import fr from '../../shared/i18n/fr.json';
 import { ExpressionCards } from './expression-cards';
@@ -96,6 +96,12 @@ describe('ExpressionCards', () => {
     utterance.onend();
     expect(screen.getByText(position(1))).toBeTruthy();
     expect(speak).toHaveBeenCalledTimes(1);
+  });
+
+  it('« Écouter » allume le mot dit', async () => {
+    show();
+    click(t.listen);
+    await waitFor(() => expect(screen.getByText('Nice').className).toContain('bg-accent'));
   });
 
   it('sans voix anglaise, la carte se retourne toujours', () => {

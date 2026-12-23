@@ -7,6 +7,7 @@ import { useState } from 'react';
 import fr from '../../shared/i18n/fr.json';
 import { SpokenResult } from '../../shared/speech/spoken-result';
 import { useSpokenAttempt } from '../../shared/speech/use-spoken-attempt';
+import { KaraokeLine } from './karaoke-line';
 import { useLinePlayer } from './use-line-player';
 
 const t = fr.series.repeat;
@@ -58,9 +59,7 @@ function Attempt({ line, name }: Readonly<{ line: Line; name: string }>) {
       <p className="text-[13px] font-semibold text-text-muted">
         {fr.series.speakers[line.speaker]}
       </p>
-      <p lang="en" className="text-xl">
-        {fill(line.en)}
-      </p>
+      <KaraokeLine text={fill(line.en)} progress={player.progress} className="text-xl" />
       <p className="text-[15px] text-text-muted">{fill(line.fr)}</p>
       <div className="flex flex-wrap justify-center gap-3">
         <Button

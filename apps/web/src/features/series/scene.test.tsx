@@ -175,6 +175,8 @@ describe('Scene', () => {
       class {
         play = play;
         pause = pause;
+        duration = 2;
+        currentTime = 1;
       },
     );
     show();
@@ -183,6 +185,7 @@ describe('Scene', () => {
     expect(screen.getAllByRole('button', { name: fr.series.cards.listen })).toHaveLength(1);
     press(fr.series.cards.listen);
     expect(play).toHaveBeenCalled();
+    await waitFor(() => expect(document.querySelector('li .bg-accent')).toBeTruthy());
     pause.mockClear();
     press(fr.series.repeat.start);
     await screen.findByRole('button', { name: fr.series.repeat.stop });

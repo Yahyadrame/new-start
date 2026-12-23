@@ -28,7 +28,14 @@ export function KaraokeLine({
   text,
   progress,
   className,
-}: Readonly<{ text: string; progress: () => number; className?: string }>) {
+  as: Tag = 'p',
+}: Readonly<{
+  text: string;
+  progress: () => number;
+  className?: string;
+  /** `span` dans un bouton, qui n'accepte pas de paragraphe. */
+  as?: 'p' | 'span';
+}>) {
   const reduced = useReducedMotion();
   const [active, setActive] = useState(-1);
   const words = useMemo(() => text.split(/\s+/).filter(Boolean), [text]);
@@ -44,13 +51,13 @@ export function KaraokeLine({
 
   if (active < 0) {
     return (
-      <p lang="en" className={className}>
+      <Tag lang="en" className={className}>
         {text}
-      </p>
+      </Tag>
     );
   }
   return (
-    <p lang="en" className={className}>
+    <Tag lang="en" className={className}>
       {words.map((word, i) => (
         // L'ordre des mots ne change jamais pendant une réplique : l'indice sert de clé.
         <Fragment key={i}>
@@ -61,6 +68,6 @@ export function KaraokeLine({
           </span>
         </Fragment>
       ))}
-    </p>
+    </Tag>
   );
 }
