@@ -21,10 +21,13 @@ const C = {
   accent: '#ccff00',
 };
 
+/** Liseré du casque et du sweat de Kiki, visible sur fond noir. */
+const RIM = '#5c5c5c';
+
 /** Boucles des cheveux : un arc de cercles sur le front et le dessus de la tête. */
 const CURLS = Array.from({ length: 13 }, (_, i) => {
   const a = ((192 + i * 13) * Math.PI) / 180;
-  return { x: 100 + 50 * Math.cos(a), y: 86 + 50 * Math.sin(a) };
+  return { x: 100 + 50 * Math.cos(a), y: 78 + 46 * Math.sin(a) };
 });
 
 /** La forme de la bouche à cet instant, ou `null` quand la voix se tait. */
@@ -174,7 +177,12 @@ export function TalkingCharacter({
       </defs>
       <g data-body="">
         <path d="M86 146h28v40q-14 8-28 0z" fill={C.skinD} />
-        <path d="M18 244c2-44 34-66 82-66s80 22 82 66z" fill={g('top')} />
+        <path
+          d="M18 244c2-44 34-66 82-66s80 22 82 66z"
+          fill={g('top')}
+          stroke={who === 'toi' ? RIM : undefined}
+          strokeWidth="1.5"
+        />
         {jade ? (
           <path
             d="M70 184q30 20 60 0"
@@ -203,6 +211,10 @@ export function TalkingCharacter({
               strokeWidth="4"
               strokeLinecap="round"
             />
+            <g data-badge="" transform="translate(128 208)">
+              <rect width="20" height="20" rx="6" fill={C.accent} />
+              <path d="M6 15V5l8 10V5" fill="none" stroke={C.top} strokeWidth="2.6" />
+            </g>
           </>
         )}
       </g>
@@ -315,7 +327,7 @@ export function TalkingCharacter({
             </g>
           ) : (
             <g fill={g('hair')}>
-              <ellipse cx="100" cy="60" rx="50" ry="26" />
+              <ellipse cx="100" cy="54" rx="50" ry="21" />
               {CURLS.map((c) => (
                 <circle key={c.x} cx={c.x.toFixed(1)} cy={c.y.toFixed(1)} r="14" />
               ))}
@@ -324,6 +336,13 @@ export function TalkingCharacter({
         </g>
         {who === 'toi' && (
           <g data-phones="">
+            <path
+              d="M46 100q0-70 54-70t54 70"
+              fill="none"
+              stroke={RIM}
+              strokeWidth="11"
+              strokeLinecap="round"
+            />
             <path
               d="M46 100q0-70 54-70t54 70"
               fill="none"
@@ -340,8 +359,8 @@ export function TalkingCharacter({
               strokeDashoffset="-70"
               strokeLinecap="round"
             />
-            <rect x="34" y="88" width="22" height="38" rx="10" fill="#1c1c1c" />
-            <rect x="144" y="88" width="22" height="38" rx="10" fill="#1c1c1c" />
+            <rect x="34" y="88" width="22" height="38" rx="10" fill="#1c1c1c" stroke={RIM} />
+            <rect x="144" y="88" width="22" height="38" rx="10" fill="#1c1c1c" stroke={RIM} />
           </g>
         )}
       </g>
