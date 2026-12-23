@@ -173,8 +173,9 @@ export function useLinePlayer(
   const progress = useCallback(() => {
     if (!playing) return -1;
     const audio = player.current;
-    if (recording(texts[index]) && audio && audio.duration > 0) {
-      return Math.min(1, audio.currentTime / audio.duration);
+    if (recording(texts[index]) && audio) {
+      // Durée pas encore connue : rien à allumer, plutôt qu'une estimation fausse.
+      return audio.duration > 0 ? Math.min(1, audio.currentTime / audio.duration) : -1;
     }
     const { at, speed } = spoken.current;
     const total = timeLine(texts[index] ?? '').total / speed;

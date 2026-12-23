@@ -10,9 +10,11 @@ import { LevelAnswerError, transcribeAnswer } from '../../shared/speech/transcri
 import { canRecord, useRecorder } from '../../shared/speech/use-recorder';
 import { useVoiceConsent } from '../../shared/voice-consent/use-voice-consent';
 import { SceneError, sendScene, translateScene } from './scene-api';
+import { KaraokeLine } from './karaoke-line';
 import { hasRecording, useLinePlayer } from './use-line-player';
 
 const t = fr.series.scene;
+const BUBBLE = 'max-w-[85%] rounded-2xl border border-line bg-surface-1 px-4 py-2 text-base';
 const mic = fr.series.repeat;
 
 interface Turn {
@@ -287,12 +289,13 @@ function Bubble({
       <p className="px-1 text-[13px] font-semibold text-text-muted">
         {fr.series.speakers[turn.speaker]}
       </p>
-      <p
-        lang={turn.support ? 'fr' : 'en'}
-        className="max-w-[85%] rounded-2xl border border-line bg-surface-1 px-4 py-2 text-base"
-      >
-        {turn.text}
-      </p>
+      {own || turn.support ? (
+        <p lang={turn.support ? 'fr' : 'en'} className={BUBBLE}>
+          {turn.text}
+        </p>
+      ) : (
+        <KaraokeLine text={turn.text} progress={player.progress} className={BUBBLE} />
+      )}
       {/* Pas de voix du téléphone ici : sans enregistrement, pas de bouton. */}
       {!own && !turn.support && hasRecording(turn.text) && (
         <Button variant="outline" disabled={muted} onClick={player.replay}>

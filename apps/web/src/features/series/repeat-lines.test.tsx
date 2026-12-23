@@ -78,6 +78,25 @@ describe('RepeatLines', () => {
     expect(screen.getByRole('button', { name: t.model })).toBeTruthy();
   });
 
+  it('« Écouter le modèle » allume le mot dit', async () => {
+    vi.stubGlobal('speechSynthesis', {
+      speak: vi.fn(),
+      cancel: vi.fn(),
+      getVoices: () => [],
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    });
+    vi.stubGlobal(
+      'SpeechSynthesisUtterance',
+      class {
+        constructor(public text: string) {}
+      },
+    );
+    show();
+    press(t.model);
+    await waitFor(() => expect(screen.getByText("You're").className).toContain('bg-accent'));
+  });
+
   it('enregistre, envoie et marque le mot non reconnu', async () => {
     show();
     await say("you're new right");

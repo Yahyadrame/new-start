@@ -282,6 +282,13 @@ describe('useLinePlayer avec des fichiers préparés', () => {
     expect(audio().pause).toHaveBeenCalled();
   });
 
+  it("avancée d'un fichier : -1 tant que sa durée est inconnue", () => {
+    const { result } = start();
+    expect(result.current.progress()).toBe(-1);
+    Object.assign(audio(), { duration: 4, currentTime: 1 });
+    expect(result.current.progress()).toBe(0.25);
+  });
+
   it('fichier illisible : la lecture se met en pause', () => {
     const { result } = start();
     act(() => audio().onerror?.());
