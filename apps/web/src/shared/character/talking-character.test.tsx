@@ -27,6 +27,15 @@ describe('TalkingCharacter', () => {
     expect(mute.container.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
   });
 
+  it("reprend le badge et le liseré du personnage de l'accueil, pour Kiki seulement", () => {
+    const kiki = render(<TalkingCharacter />);
+    expect(kiki.container.querySelector('[data-badge]')).toBeTruthy();
+    expect(kiki.container.querySelector('[data-body] path[stroke="#5c5c5c"]')).toBeTruthy();
+    const sam = render(<TalkingCharacter who="sam" />);
+    expect(sam.container.querySelector('[data-badge]')).toBeNull();
+    expect(sam.container.querySelector('[data-body] path[stroke="#5c5c5c"]')).toBeNull();
+  });
+
   it('dessine la bouche à chaque image et coupe la boucle en partant', () => {
     const { container, unmount } = render(<TalkingCharacter mood="happy" />);
     expect(addTicker).toHaveBeenCalledTimes(1);
