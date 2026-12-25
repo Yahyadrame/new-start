@@ -80,6 +80,7 @@ export class PrismaMeStore implements MeStore {
                 kind: true,
                 text: true,
                 translationFr: true,
+                mediaDescription: true,
                 createdAt: true,
                 correction: { select: { better: true, whyFr: true } },
               },
