@@ -108,6 +108,8 @@ describe('PrismaMeStore', () => {
     db.user.findUnique.mockResolvedValue({ firstName: 'Awa', conversations: [] });
     expect(await store.exportData('u')).toEqual({ firstName: 'Awa', conversations: [] });
     const args = db.user.findUnique.mock.calls[0]?.[0];
+    // NS-081 : ce que le contact voit d'une photo fait partie des données de la personne.
+    expect(args.include.conversations.select.messages.select.mediaDescription).toBe(true);
     expect(args.where).toEqual({ id: 'u' });
     expect(args.omit).toEqual({ id: true, updatedAt: true });
     expect(Object.keys(args.include).sort()).toEqual([
