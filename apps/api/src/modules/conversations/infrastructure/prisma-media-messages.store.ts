@@ -98,7 +98,9 @@ export class PrismaMediaMessagesStore implements MediaMessagesStore {
       userId,
       { conversationId, author: 'USER', ...file, ...(status && { statusPostId: status.id }) },
       await streakUpdate(this.db, userId),
-      media.kind === 'AUDIO' ? { voiceSent: 1 } : { photosSent: 1 },
+      media.kind === 'AUDIO'
+        ? { voiceSent: 1, spokenSeconds: media.mediaSeconds ?? 0 }
+        : { photosSent: 1 },
     );
   }
 }

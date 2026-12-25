@@ -102,7 +102,7 @@ describe('PrismaMediaMessagesStore.create', () => {
     });
     expect(db.user.update.mock.calls[0]?.[0].data).toMatchObject({ xp: { increment: 10 } });
     const counters = db.dailyActivity.upsert.mock.calls[0]?.[0].create;
-    expect(counters).toMatchObject({ voiceSent: 1, xpEarned: 10 });
+    expect(counters).toMatchObject({ voiceSent: 1, spokenSeconds: 4, xpEarned: 10 });
     expect(counters).not.toHaveProperty('photosSent');
     expect(counters).not.toHaveProperty('messagesSent');
     expect(db.$transaction.mock.calls[0]?.[0]).toHaveLength(4);
@@ -128,6 +128,7 @@ describe('PrismaMediaMessagesStore.create', () => {
     await store.create('u1', 'c1', { ...voice, kind: 'IMAGE', text: '', mediaSeconds: null });
     const counters = db.dailyActivity.upsert.mock.calls[0]?.[0].create;
     expect(counters).toMatchObject({ photosSent: 1 });
+    expect(counters).not.toHaveProperty('spokenSeconds');
     expect(counters).not.toHaveProperty('voiceSent');
   });
 
