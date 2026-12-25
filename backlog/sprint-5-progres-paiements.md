@@ -5,7 +5,9 @@
 _Fait le 2026-11-21 : +5 XP par bonne réponse (#199) et +10 XP par message envoyé. Série de jours faite (fuseau de la personne, gelée en mode pause, mise à jour avec l'XP). `DailyActivity` créée (migration additive) : messages, parties et XP du jour comptés. Restent : +30 par épisode (attend le sprint 4), minutes parlées (attend les enregistrements, NS-403)._
 
 - [x] Règles : +10 XP par message, +5 par bonne réponse, +30 par épisode terminé ; série de jours calculée dans le fuseau de l'utilisateur ; mode pause respecté.
-- [ ] `DailyActivity` mise à jour en temps réel ; minutes parlées issues de la durée des enregistrements.
+- [x] `DailyActivity` mise à jour en temps réel ; minutes parlées issues de la durée des enregistrements.
+
+_Fait le 2026-12-25 : la durée de chaque vocal envoyé s'ajoute au compteur du jour, dans la même transaction que le message._
 
 ## NS-502 — Écran Progrès (9) · M
 
