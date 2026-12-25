@@ -1,3 +1,4 @@
+import { isAdult } from '../../../shared/age.js';
 import { HttpException } from '@nestjs/common';
 import type { SttProvider } from '@newstart/ai';
 import { DailyCounter } from '../../../shared/daily-counter.js';
@@ -10,6 +11,7 @@ export type ConsentKind = 'voice' | 'photo';
 export interface VoiceStore {
   hasConsent(userId: string, kind?: ConsentKind): Promise<boolean>;
   setConsent(userId: string, accepted: boolean, kind?: ConsentKind): Promise<void>;
+  birthYear(userId: string): Promise<number | null | undefined>;
 }
 
 const fail = (status: number, code: string, message: string) =>
@@ -27,7 +29,15 @@ export class Voice {
   ) {}
 
   async consent(userId: string, kind: ConsentKind = 'voice') {
-    return { accepted: await this.store.hasConsent(userId, kind) };
+    // La lecture des photos est réservée aux personnes majeures (NS-081).
+    if (
+      kind === 'photo' &&
+      !isAdult(await this.store.birthYear(userId), new Date().getUTCFullYear())
+    ) {
+      return { accepted: false, allowed: false };
+    }
+    const accepted = await this.store.hasConsent(userId, kind);
+    return kind === 'photo' ? { accepted, allowed: true } : { accepted };
   }
 
   setConsent(userId: string, accepted: boolean, kind: ConsentKind = 'voice') {

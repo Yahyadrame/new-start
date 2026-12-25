@@ -40,6 +40,11 @@ describe('accord à la lecture des photos', () => {
     expect(call()[1].headers).toMatchObject({ authorization: 'Bearer tok' });
   });
 
+  it('rend null quand la lecture n’est pas proposée', async () => {
+    reply({ ok: true, json: async () => ({ accepted: false, allowed: false }) });
+    expect(await getPhotoConsent('tok')).toBeNull();
+  });
+
   it('l’enregistre', async () => {
     reply({ ok: true });
     await setPhotoConsent('tok', true);

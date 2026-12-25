@@ -51,6 +51,14 @@ describe('usePhotoConsent', () => {
     expect(api.getPhotoConsent).toHaveBeenCalledTimes(1);
   });
 
+  it('ne demande rien quand la lecture n’est pas proposée', async () => {
+    api.getPhotoConsent.mockResolvedValue(null);
+    render(<Host />);
+    expect((await begin()).done).toBe(true);
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(api.setPhotoConsent).not.toHaveBeenCalled();
+  });
+
   it('explique, attend le choix, puis enregistre l’accord', async () => {
     render(<Host />);
     const send = await begin();

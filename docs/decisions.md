@@ -379,3 +379,7 @@ Choix du porteur du projet : l'onglet « Aujourd'hui » remplace « Progrès » 
 ## 2026-12-19 : texte du rappel (NS-809)
 
 Choix du porteur du projet : titre « Kiki te fait signe » et trois messages qui tournent selon le jour, sans reproche ni série à sauver. Écarté : un message unique, ou un texte différent après plusieurs jours d'absence.
+
+## 2026-12-25 : photos et mineurs (NS-081)
+
+Choix du porteur du projet : pas de lecture des photos avant la majorité, ni si l'âge est inconnu ; la photo part quand même. Écartés : accord d'un parent, décider plus tard.

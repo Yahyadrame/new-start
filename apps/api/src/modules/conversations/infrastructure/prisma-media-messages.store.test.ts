@@ -157,16 +157,18 @@ describe('PrismaMediaMessagesStore.sentToday', () => {
 
 describe('PrismaMediaMessagesStore.hasPhotoConsent', () => {
   it.each([
-    [{ photoConsentAt: new Date() }, true],
-    [{ photoConsentAt: null }, false],
+    [{ photoConsentAt: new Date(), birthYear: 1990 }, true],
+    [{ photoConsentAt: new Date(), birthYear: new Date().getUTCFullYear() - 16 }, false],
+    [{ photoConsentAt: new Date(), birthYear: null }, false],
+    [{ photoConsentAt: null, birthYear: 1990 }, false],
     [null, false],
-  ])('lit l’accord de la personne pour ses photos (%j)', async (found, expected) => {
+  ])('lit l’accord, refusé aux mineurs (%j)', async (found, expected) => {
     const { db, store } = setup();
     db.user.findUnique.mockResolvedValue(found);
     expect(await store.hasPhotoConsent('u1')).toBe(expected);
     expect(db.user.findUnique).toHaveBeenCalledWith({
       where: { id: 'u1' },
-      select: { photoConsentAt: true },
+      select: { photoConsentAt: true, birthYear: true },
     });
   });
 });

@@ -1,3 +1,4 @@
+import { isAdult } from '../../../shared/age.js';
 import { Inject, Injectable } from '@nestjs/common';
 import { streakUpdate } from '../../../shared/progress/streak.js';
 import { PrismaService } from '../../../shared/prisma/prisma.service.js';
@@ -50,9 +51,9 @@ export class PrismaMediaMessagesStore implements MediaMessagesStore {
   async hasPhotoConsent(userId: string) {
     const user = await this.db.user.findUnique({
       where: { id: userId },
-      select: { photoConsentAt: true },
+      select: { photoConsentAt: true, birthYear: true },
     });
-    return user?.photoConsentAt != null;
+    return user?.photoConsentAt != null && isAdult(user.birthYear, new Date().getUTCFullYear());
   }
 
   async sentToday(userId: string, kind: NewMediaMessage['kind']) {
