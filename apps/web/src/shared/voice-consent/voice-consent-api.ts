@@ -24,7 +24,12 @@ const read = async (kind: Kind, token: string) =>
   ((await (await request(kind, token)).json()) as { accepted: boolean }).accepted;
 
 export const getVoiceConsent = (token: string) => read('voice', token);
-export const getPhotoConsent = (token: string) => read('photo', token);
+/** `null` : la lecture des photos n'est pas proposée à cette personne (mineure ou âge inconnu). */
+export async function getPhotoConsent(token: string): Promise<boolean | null> {
+  const res = await request('photo', token);
+  const { accepted, allowed } = (await res.json()) as { accepted: boolean; allowed?: boolean };
+  return allowed === false ? null : accepted;
+}
 
 export async function setVoiceConsent(token: string, accepted: boolean): Promise<void> {
   await request('voice', token, accepted);

@@ -53,3 +53,13 @@ describe('PrismaVoiceStore', () => {
     });
   });
 });
+
+describe('PrismaVoiceStore.birthYear', () => {
+  it('lit l’année de naissance', async () => {
+    const { db, store } = fake();
+    db.user.findUnique.mockResolvedValueOnce({ birthYear: 1990 });
+    expect(await store.birthYear('u')).toBe(1990);
+    db.user.findUnique.mockResolvedValueOnce(null);
+    expect(await store.birthYear('u')).toBeUndefined();
+  });
+});

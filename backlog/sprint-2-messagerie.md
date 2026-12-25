@@ -498,7 +498,7 @@ _Ajouté le 2026-11-28 : les conditions de l'API Gemini réservent son usage aux
 _Ajouté le 2026-11-29 à la relecture de NS-078. Le retrait de l'accord depuis le profil se fera avec NS-071._
 
 - [ ] L'export des données (`/me/export`) contient la description des photos.
-- [ ] Accord des personnes mineures pour la lecture des photos.
+- [x] Accord des personnes mineures pour la lecture des photos (25/12 : pas de lecture avant la majorité).
 - [ ] Transfert hors de l'Union européenne encadré.
 - [ ] Modèle de vision hors préversion, ou couvert par le contrat de traitement de données de Groq.
 - [ ] Le refus des images sexuelles ou violentes est vérifié sur le vrai modèle.

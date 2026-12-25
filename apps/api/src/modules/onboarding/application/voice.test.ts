@@ -6,6 +6,7 @@ import { Voice, type VoiceStore } from './voice.js';
 function setup(opts: { consent?: boolean; stt?: Partial<SttProvider> } = {}) {
   const store: VoiceStore = {
     hasConsent: vi.fn().mockResolvedValue(opts.consent ?? true),
+    birthYear: vi.fn().mockResolvedValue(1990),
     setConsent: vi.fn().mockResolvedValue(undefined),
   };
   const stt = {
@@ -97,9 +98,18 @@ describe('Voice', () => {
     expect(store.setConsent).toHaveBeenCalledWith('u', true, 'voice');
   });
 
+  it.each([null, new Date().getUTCFullYear() - 16])(
+    'n’autorise pas la lecture des photos (année %s)',
+    async (year) => {
+      const { voice, store } = setup({ consent: true });
+      vi.mocked(store.birthYear).mockResolvedValue(year);
+      expect(await voice.consent('u', 'photo')).toEqual({ accepted: false, allowed: false });
+    },
+  );
+
   it('lit et écrit le consentement aux photos', async () => {
     const { voice, store } = setup({ consent: false });
-    expect(await voice.consent('u', 'photo')).toEqual({ accepted: false });
+    expect(await voice.consent('u', 'photo')).toEqual({ accepted: false, allowed: true });
     expect(store.hasConsent).toHaveBeenLastCalledWith('u', 'photo');
     await voice.setConsent('u', true, 'photo');
     expect(store.setConsent).toHaveBeenCalledWith('u', true, 'photo');

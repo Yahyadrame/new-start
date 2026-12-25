@@ -17,6 +17,14 @@ export class PrismaVoiceStore implements VoiceStore {
     return user?.[column] != null;
   }
 
+  async birthYear(userId: string) {
+    const user = await this.db.user.findUnique({
+      where: { id: userId },
+      select: { birthYear: true },
+    });
+    return user?.birthYear;
+  }
+
   async setConsent(userId: string, accepted: boolean, kind: ConsentKind = 'voice') {
     const column = COLUMN[kind];
     // On garde la date du premier accord ; retirer le consentement efface la date.

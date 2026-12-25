@@ -40,7 +40,9 @@ export function usePhotoConsent(token: () => string) {
   const check = async () => {
     if (granted.current || hasDeclined()) return;
     try {
-      granted.current = await getPhotoConsent(token());
+      const accepted = await getPhotoConsent(token());
+      if (accepted === null) return;
+      granted.current = accepted;
     } catch {
       return;
     }
