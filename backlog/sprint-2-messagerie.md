@@ -419,9 +419,9 @@ _Ajouté le 2026-11-27 à la demande du porteur du projet. Après NS-047._
 
 _Ajouté le 2026-11-27 : le test de niveau dit « Tu peux retirer ton accord quand tu veux », mais aucun écran ne le permet (l'API accepte déjà `PUT /onboarding/voice-consent` avec `accepted: false`)._
 
-- [ ] Réglage dans le profil, compte ou confidentialité : voir et retirer l'accord aux enregistrements vocaux.
-- [ ] Après le retrait, le micro redemande l'accord.
-- [ ] Tests unitaires, deux thèmes, accessibilité.
+- [x] Réglage dans le profil, compte ou confidentialité : voir et retirer l'accord aux enregistrements vocaux.
+- [x] Après le retrait, le micro redemande l'accord.
+- [x] Tests unitaires, deux thèmes, accessibilité.
 
 ## NS-072 — API « base de données indisponible » juste après un déploiement · S
 
