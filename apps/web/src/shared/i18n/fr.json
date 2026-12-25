@@ -337,6 +337,11 @@
       "title": "Données",
       "saver": "Économie de données",
       "saverHint": "Images plus légères, audio compressé, pas de préchargement.",
+      "voice": "Vocaux",
+      "voiceHint": "Ta voix est envoyée à notre service de transcription. Si tu retires l'accord, le micro te le redemandera. Les vocaux déjà envoyés restent 30 jours.",
+      "photo": "Lecture des photos",
+      "photoHint": "Tes photos sont envoyées à Groq, notre prestataire d'IA, aux États-Unis, pour que ton contact puisse en parler.",
+      "photoMinor": "Réservé aux 18 ans et plus. Tu peux quand même envoyer des photos.",
       "export": "Exporter mes données",
       "exportHint": "Un fichier avec ton profil, tes réponses au test et tes conversations.",
       "exportAction": "Exporter",
@@ -375,7 +380,7 @@
       },
       "data": {
         "title": "Données et compte",
-        "hint": "Export et suppression"
+        "hint": "Accords, export et suppression"
       }
     },
     "openSection": "Ouvrir {title}"

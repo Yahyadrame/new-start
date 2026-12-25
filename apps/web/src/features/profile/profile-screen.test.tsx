@@ -13,6 +13,10 @@ const setSession = vi.fn();
 const listNotebook = vi.fn();
 const enable = vi.fn();
 const disable = vi.fn();
+const getVoiceConsent = vi.fn();
+const getPhotoConsent = vi.fn();
+const setVoiceConsent = vi.fn();
+const setPhotoConsent = vi.fn();
 let push = { status: 'off', busy: false, failed: false };
 // Un objet stable, comme le routeur de Next : sinon l'effet de chargement repart à chaque rendu.
 const router = { replace };
@@ -30,6 +34,13 @@ vi.mock('./profile-api', () => ({
   deleteMe,
   listNotebook,
   logout: logoutApi,
+}));
+vi.mock('../../shared/voice-consent/voice-consent-api', () => ({
+  PHOTO_DECLINED_KEY: 'ns.photo-consent-declined',
+  getVoiceConsent,
+  getPhotoConsent,
+  setVoiceConsent,
+  setPhotoConsent,
 }));
 const { ProfileScreen } = await import('./profile-screen');
 import type { Section } from './sections';
@@ -61,6 +72,10 @@ beforeEach(() => {
   document.documentElement.removeAttribute('data-theme');
   ensureSession.mockResolvedValue({ accessToken: 'tok' });
   listNotebook.mockResolvedValue([]);
+  getVoiceConsent.mockResolvedValue(true);
+  getPhotoConsent.mockResolvedValue(false);
+  setVoiceConsent.mockResolvedValue(undefined);
+  setPhotoConsent.mockResolvedValue(undefined);
   getMe.mockResolvedValue(me);
   patchMe.mockImplementation(async (_token: string, patch: object) => ({ ...me, ...patch }));
 });
@@ -374,5 +389,56 @@ describe('ProfileScreen : Mon compte', () => {
     fireEvent.change(screen.getByLabelText(t.account.firstName), { target: { value: 'Fatou' } });
     fireEvent.click(screen.getByRole('button', { name: t.account.save }));
     await waitFor(() => expect(patchMe).toHaveBeenCalledWith('tok', { firstName: 'Fatou' }));
+  });
+});
+
+describe('ProfileScreen, accords (NS-071)', () => {
+  const voice = () => screen.getByRole('switch', { name: t.data.voice });
+  const photo = () => screen.getByRole('switch', { name: t.data.photo });
+  const state = (el: HTMLElement) => [el.getAttribute('aria-checked'), el.hasAttribute('disabled')];
+  const loaded = () => waitFor(() => expect(state(voice())[1]).toBe(false));
+
+  it('montre les accords du compte', async () => {
+    await open('data');
+    await loaded();
+    expect(state(voice())).toEqual(['true', false]);
+    expect(state(photo())).toEqual(['false', false]);
+  });
+
+  it('retire et redonne un accord, et oublie le refus gardé sur l’appareil', async () => {
+    window.localStorage.setItem('ns.photo-consent-declined', 'u');
+    await open('data');
+    await loaded();
+    fireEvent.click(voice());
+    await waitFor(() => expect(setVoiceConsent).toHaveBeenCalledWith('tok', false));
+    expect(state(voice())[0]).toBe('false');
+    await waitFor(() => expect(state(photo())[1]).toBe(false));
+    fireEvent.click(photo());
+    await waitFor(() => expect(setPhotoConsent).toHaveBeenCalledWith('tok', true));
+    expect(window.localStorage.getItem('ns.photo-consent-declined')).toBeNull();
+  });
+
+  it('remet l’interrupteur et prévient quand l’enregistrement échoue', async () => {
+    setVoiceConsent.mockRejectedValue(new Error('500'));
+    await open('data');
+    await loaded();
+    fireEvent.click(voice());
+    expect((await screen.findByRole('alert')).textContent).toBe(t.errors.save);
+    expect(state(voice())[0]).toBe('true');
+  });
+
+  it('grise la lecture des photos pour une personne mineure', async () => {
+    getPhotoConsent.mockResolvedValue(null);
+    await open('data');
+    await loaded();
+    expect(state(photo())).toEqual(['false', true]);
+    expect(screen.getByText(t.data.photoMinor)).toBeTruthy();
+  });
+
+  it('prévient et laisse grisé quand l’accord ne se lit pas', async () => {
+    getVoiceConsent.mockRejectedValue(new Error('500'));
+    await open('data');
+    expect((await screen.findByRole('alert')).textContent).toBe(t.errors.load);
+    expect(state(voice())[1]).toBe(true);
   });
 });

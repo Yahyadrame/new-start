@@ -26,6 +26,13 @@ import type { PushStatus } from '../../shared/push/subscription';
 import { usePush } from '../../shared/push/use-push';
 import { ThemeSwitcher, applyTheme, isTheme, storeTheme, type Theme } from '../../shared/theme';
 import { UserAvatar } from '../../shared/avatar/user-avatar';
+import {
+  PHOTO_DECLINED_KEY,
+  getPhotoConsent,
+  getVoiceConsent,
+  setPhotoConsent,
+  setVoiceConsent,
+} from '../../shared/voice-consent/voice-consent-api';
 import { AccountSection } from './account-section';
 import { DeleteAccountDialog } from './delete-account-dialog';
 import { SECTIONS, type Section } from './sections';
@@ -283,6 +290,20 @@ export function ProfileScreen({ section }: { section?: Section }) {
         data: (
           <>
             <Group>
+              <ConsentRow
+                label={t.data.voice}
+                hint={t.data.voiceHint}
+                get={getVoiceConsent}
+                set={setVoiceConsent}
+                onError={setError}
+              />
+              <ConsentRow
+                label={t.data.photo}
+                hint={t.data.photoHint}
+                get={getPhotoConsent}
+                set={setPhotoConsent}
+                onError={setError}
+              />
               <Row label={t.data.saver} hint={t.data.saverHint}>
                 {(id) => (
                   <Switch
@@ -462,6 +483,69 @@ function Group({ title, children }: { title?: string; children: ReactNode }) {
       )}
       {children}
     </section>
+  );
+}
+
+/**
+ * Un accord donné à l'appli (NS-071), lu et enregistré à part du profil. Grisé tant qu'il charge,
+ * et quand l'API répond `null` : la lecture des photos n'est pas proposée avant 18 ans.
+ */
+function ConsentRow({
+  label,
+  hint,
+  get,
+  set,
+  onError,
+}: {
+  label: string;
+  hint: string;
+  get: (token: string) => Promise<boolean | null>;
+  set: (token: string, accepted: boolean) => Promise<void>;
+  onError: (message: string | null) => void;
+}) {
+  const [accepted, setAccepted] = useState<boolean | null | undefined>(undefined);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    void (async () => {
+      try {
+        const session = await ensureSession();
+        if (session) setAccepted(await get(session.accessToken));
+      } catch {
+        onError(t.errors.load);
+      }
+    })();
+  }, [get, onError]);
+
+  async function change(on: boolean) {
+    setAccepted(on);
+    setBusy(true);
+    onError(null);
+    try {
+      const session = await ensureSession();
+      if (!session) throw new Error('session');
+      await set(session.accessToken, on);
+      // La conversation gardait le « non » de l'appareil : elle doit suivre ce nouveau choix.
+      localStorage.removeItem(PHOTO_DECLINED_KEY);
+    } catch {
+      setAccepted(!on);
+      onError(t.errors.save);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Row label={label} hint={accepted === null ? t.data.photoMinor : hint}>
+      {(id) => (
+        <Switch
+          id={id}
+          checked={accepted === true}
+          disabled={busy || typeof accepted !== 'boolean'}
+          onCheckedChange={(on) => void change(on)}
+        />
+      )}
+    </Row>
   );
 }
 
